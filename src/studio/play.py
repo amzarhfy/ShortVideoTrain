@@ -15,6 +15,11 @@ from mcp import ROOT, CameraLock, Studio, show
 
 HERE = Path(__file__).parent
 SLOW = 5  # the full town draws about 10 frames a second, so film in slow motion and speed the recording up
+def slow(jobs):
+    """SLOW, or less for a long shot: Studio stops every recording at 30 seconds."""
+    return min(SLOW, 28 / (jobs[-1]["stop"] - jobs[0]["start"])) if jobs else SLOW
+
+
 LOCAL = {"Stage": "stage.luau", "Scene": "scene.luau", "Face": "face.luau"}
 DIRECTOR = """
 local RS, run = game:GetService("ReplicatedStorage"), game:GetService("RunService")
@@ -110,7 +115,7 @@ local d = Instance.new("LocalScript") d.Name = "Director" d.Source = {lua(DIRECT
 game:GetService("Players").CharacterAutoLoads = false
 workspace.StreamingEnabled = false
 workspace:SetAttribute("Go", nil)
-workspace:SetAttribute("Slow", {SLOW})""")
+workspace:SetAttribute("Slow", {slow(jobs)})""")
 
 
 # Edit mode caches required modules, so each still requires fresh copies.
@@ -161,7 +166,7 @@ def film(s, jobs, out, settle=4):
             CameraLock.path.touch()  # a lock older than 60 s counts as abandoned
             text("video_capture", datamodel_type="Client", is_start=True)
             luau(s, 'workspace:SetAttribute("Go", true)', "Client")
-            time.sleep(length * SLOW + 2.5)
+            time.sleep(length * slow(jobs) + 2.5)
             info = json.loads(text("video_capture", datamodel_type="Client", is_start=False))
         finally:
             text("start_stop_play", is_start=False)
@@ -169,7 +174,7 @@ def film(s, jobs, out, settle=4):
     print("RAW", raw, info.get("warnings"))
     start = slate_end(raw)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-i", raw, "-an", "-frames:v", str(round(length * 30)),
-                    "-vf", f"setpts=PTS/{SLOW},fps=30,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920", "-c:v", "libx264",
+                    "-vf", f"setpts=PTS/{slow(jobs)},fps=30,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920", "-c:v", "libx264",
                     "-crf", "16", "-preset", "fast", "-threads", "6", "-pix_fmt", "yuv420p", out], check=True)
     print("SAVED", out, f"{length:.2f}s, slate ended at {start:.3f}s")
 
