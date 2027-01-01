@@ -1,0 +1,325 @@
+-- Builds the story's characters as R6 models in ServerStorage.Cast. Faces are drawn here, switched by face.luau.
+-- Models pivot on HumanoidRootPart: PivotTo(CFrame.new(x, 3, z)) puts the feet at y = 0. They face -Z.
+local Players = game:GetService("Players")
+local rgb = Color3.fromRGB
+local INK = rgb(22, 18, 20)
+
+---------------------------------------------------------------- faces
+-- Units: 800 per stud, origin at the centre of the head, y down. Brow = {innerY, outerY, arch}; lower number = higher.
+local PX = 800
+local PLATE = 1.25
+
+local function at(x, y)
+	return UDim2.fromOffset(PLATE * PX / 2 + x, PLATE * PX / 2 + y)
+end
+
+local function blob(parent, x, y, w, h, color, radius, pos)
+	local f = Instance.new("Frame")
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Position = pos or at(x, y)
+	f.Size = UDim2.fromOffset(w, h)
+	f.BackgroundColor3 = color
+	f.BorderSizePixel = 0
+	local c = Instance.new("UICorner")
+	c.CornerRadius = radius or UDim.new(0.5, 0)
+	c.Parent = f
+	f.Parent = parent
+	return f
+end
+
+local function oval(parent, x, y, w, h, color)
+	return blob(parent, x, y, w, h, color, UDim.new(1, 0))
+end
+
+-- Curve from (x0,y0) to (x1,y1) pulled towards (cx,cy), with round ends.
+local function stroke(parent, x0, y0, cx, cy, x1, y1, thick, color)
+	local p = Instance.new("Path2D")
+	p.Thickness = thick
+	p.Color3 = color or INK
+	local k = 2 / 3
+	p:SetControlPoints({
+		Path2DControlPoint.new(at(x0, y0), UDim2.new(), UDim2.fromOffset((cx - x0) * k, (cy - y0) * k)),
+		Path2DControlPoint.new(at(x1, y1), UDim2.fromOffset((cx - x1) * k, (cy - y1) * k), UDim2.new()),
+	})
+	p.Parent = parent
+	oval(parent, x0, y0, thick, thick, color or INK)
+	oval(parent, x1, y1, thick, thick, color or INK)
+end
+
+local function eyes(g, kind, o)
+	local y, w, h = -145, o.eyeW or 68, o.eyeH or 108
+	for _, s in { -1, 1 } do
+		local x = s * 98 + (if kind == "aside" then 34 else 0)
+		if kind == "shut" then
+			stroke(g, x - 42, y + 12, x, y + 34, x + 42, y + 12, 15)
+		elseif kind == "happy" then
+			stroke(g, x - 42, y + 24, x, y - 42, x + 42, y + 24, 17)
+		elseif kind == "wide" then
+			local e = oval(g, x, y, w * 1.5, h * 1.35, rgb(255, 255, 255))
+			local u = Instance.new("UIStroke")
+			u.Thickness, u.Color, u.Parent = 11, INK, e
+			oval(g, x, y, w * 0.55, h * 0.5, INK)
+		elseif kind == "half" then
+			-- a clipped oval: the lid is the straight top edge
+			local clip = Instance.new("Frame")
+			clip.BackgroundTransparency = 1
+			clip.ClipsDescendants = true
+			clip.Position = at(x - 60, y - 8)
+			clip.Size = UDim2.fromOffset(120, 100)
+			clip.Parent = g
+			blob(clip, 0, 0, w, h, INK, UDim.new(1, 0), UDim2.fromOffset(60, 8))
+			stroke(g, x - 48, y - 8, x, y - 12, x + 48, y - 8, 13)
+		else
+			oval(g, x, y, w, h, INK)
+		end
+		if o.lash and kind ~= "shut" and kind ~= "happy" then
+			local top = if kind == "wide" then y - 46 else y - 28
+			local out = if kind == "wide" then 48 else 26
+			stroke(g, x + s * out, top, x + s * (out + 20), top - 4, x + s * (out + 32), top - 22, 11)
+		end
+	end
+end
+
+local function brows(g, b, o)
+	for _, s in { -1, 1 } do
+		stroke(g, s * 52, -252 + b[1], s * 105, -252 + (b[1] + b[2]) / 2 - b[3], s * 158, -252 + b[2], o.brow or 15, o.browColor)
+	end
+end
+
+local MOUTH_Y = 175
+local function mouth(g, m, o)
+	local kind, a, b = m[1], m[2], m[3]
+	local y = MOUTH_Y + (o.mouthDy or 0)
+	if kind == "line" then -- a = half width, b = sag (positive smiles)
+		stroke(g, -a, y - b / 2, 0, y + b * 1.5, a, y - b / 2, 15)
+	elseif kind == "smirk" then
+		stroke(g, -a, y + 10, a * 0.3, y + 30, a, y - b, 15)
+	elseif kind == "grin" then -- clenched teeth, as in the printed classic faces
+		local f = blob(g, 0, y, a * 2, b, rgb(255, 255, 255), UDim.new(0.34, 0))
+		local u = Instance.new("UIStroke")
+		u.Thickness, u.Color, u.Parent = 13, INK, f
+		stroke(g, -a + 4, y, 0, y + 6, a - 4, y, 9)
+	elseif kind == "open" then -- a = half width, b = height
+		local f = blob(g, 0, y, a * 2, b, rgb(96, 26, 32), UDim.new(0.5, 0))
+		f.ClipsDescendants = true
+		local u = Instance.new("UIStroke")
+		u.Thickness, u.Color, u.Parent = 13, INK, f
+		blob(f, 0, 0, a * 1.1, b * 0.5, rgb(214, 92, 92), UDim.new(1, 0), UDim2.new(0.5, 0, 1, 0))
+	end
+end
+
+-- expression = { eyes, brows, mouth, talking mouth }
+local TALK = { "open", 62, 82 }
+local FACES = {
+	flat = { "dot", { 0, 0, 6 }, { "line", 62, 0 }, TALK },
+	worried = { "dot", { -26, 18, -4 }, { "line", 58, -26 }, TALK },
+	angry = { "dot", { 44, -18, 0 }, { "line", 66, -34 }, { "open", 74, 92 } },
+	shocked = { "wide", { -52, -36, 20 }, { "open", 42, 96 }, { "open", 58, 124 } },
+	sad = { "half", { -30, 30, 0 }, { "line", 52, -36 }, { "open", 50, 64 } },
+	talking = { "dot", { -8, -4, 12 }, TALK, { "open", 50, 46 } },
+	neutral = { "dot", { 0, 0, 10 }, { "line", 62, 14 }, TALK },
+	grin = { "dot", { 6, -26, 14 }, { "grin", 92, 72 }, { "open", 88, 100 } },
+	cold = { "half", { 34, 30, 0 }, { "line", 54, -6 }, { "open", 54, 52 } },
+	furious = { "dot", { 62, -24, 0 }, { "grin", 84, 84 }, { "open", 88, 120 } },
+	sly = { "half", { 30, -34, 14 }, { "smirk", 70, 34 }, { "open", 60, 56 } },
+	tired = { "half", { -6, 18, 4 }, { "line", 48, -12 }, { "open", 50, 60 } },
+	guarded = { "aside", { -14, 12, 0 }, { "line", 38, -8 }, { "open", 42, 50 } },
+	happy = { "happy", { -24, -10, 20 }, { "line", 92, 56 }, { "open", 84, 104 } },
+}
+
+local function drawFaces(model, o)
+	local head = model.Head
+	head.face:Destroy()
+	local plate = Instance.new("Part")
+	plate.Name = "FacePlate"
+	plate.Size = Vector3.new(PLATE, PLATE, 0.02)
+	plate.Transparency = 1
+	plate.CanCollide, plate.CanQuery, plate.CanTouch, plate.CastShadow, plate.Massless = false, false, false, false, true
+	plate.CFrame = head.CFrame * CFrame.new(0, 0, -(o.faceZ or 0.62))
+	local w = Instance.new("WeldConstraint")
+	w.Part0, w.Part1, w.Parent = head, plate, plate
+	plate.Parent = model
+	local folder = Instance.new("Folder")
+	folder.Name = "Faces"
+	folder.Parent = model
+	local function draw(name, eye, brow, mth)
+		local g = Instance.new("SurfaceGui")
+		g.Name = name
+		g.Face = Enum.NormalId.Front
+		g.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+		g.CanvasSize = Vector2.new(PLATE * PX, PLATE * PX)
+		g.LightInfluence = 1
+		g.Enabled = name == o.faces[1]
+		g.Adornee = plate
+		eyes(g, eye, o)
+		brows(g, brow, o)
+		mouth(g, mth, o)
+		g.Parent = folder
+	end
+	for _, name in o.faces do
+		local f = FACES[name]
+		draw(name, f[1], f[2], f[3])
+		draw(name .. "_talk", f[1], f[2], f[4])
+		draw(name .. "_blink", "shut", f[2], f[3])
+	end
+end
+
+---------------------------------------------------------------- printed clothing extras
+-- Draws flat shapes straight onto a body part, 200 px per stud, so they move with the limb.
+local function paint(part, face, w, h, draw)
+	local g = Instance.new("SurfaceGui")
+	g.Name = "Paint" .. face
+	g.Face = Enum.NormalId[face]
+	g.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+	g.CanvasSize = Vector2.new(w * 200, h * 200)
+	g.LightInfluence = 1
+	g.ClipsDescendants = true
+	draw(function(x, y, sx, sy, color, rot, round)
+		local f = blob(g, 0, 0, sx, sy, color, UDim.new(round or 0, 0), UDim2.fromOffset(x, y))
+		f.Rotation = rot or 0
+		return f
+	end)
+	g.Parent = part
+end
+
+local function apronSkirt(m, color, trim, len)
+	for _, leg in { m["Left Leg"], m["Right Leg"] } do
+		paint(leg, "Front", 1, 2, function(rect)
+			rect(100, len / 2, 200, len, color)
+			rect(100, len - 9, 200, 6, trim)
+		end)
+	end
+end
+
+-- Wider, deeper torso for the big men; the joints move out to match.
+local function widen(m, w, d)
+	local torso = m.Torso
+	torso.Size = Vector3.new(w, 2, d)
+	for _, j in { "Right Shoulder", "Left Shoulder", "Right Hip", "Left Hip" } do
+		local c = torso[j].C0
+		local side = if j:find("Right") then -1 else 1
+		torso[j].C0 = CFrame.new(-side * w / 2, c.Y, 0) * c.Rotation
+	end
+end
+
+local function sash(m)
+	local purple, edge, gold = rgb(104, 44, 148), rgb(232, 190, 84), rgb(240, 196, 76)
+	local w = m.Torso.Size.X
+	local function band(dir)
+		return function(rect)
+			local cx, rot = w * 100, dir * 48
+			rect(cx, 200, 900, 104, edge, rot)
+			rect(cx, 200, 900, 86, purple, rot)
+			if dir == 1 then
+				rect(cx, 200, 92, 92, gold, 0, 0.5)
+				rect(cx, 200, 64, 64, rgb(196, 140, 40), 0, 0.5)
+				rect(cx, 200, 30, 30, gold, 45)
+			end
+		end
+	end
+	paint(m.Torso, "Front", w, 2, band(1))
+	paint(m.Torso, "Back", w, 2, band(-1))
+end
+
+---------------------------------------------------------------- characters
+local TOWN = { "neutral", "happy", "shocked" }
+local CAST = {
+	Juno = {
+		skin = rgb(255, 208, 165), torso = rgb(214, 158, 14), shirtTint = rgb(255, 205, 255),
+		Shirt = 3122161273, Pants = 16095067598, HairAccessory = "88049607315374", hairMove = Vector3.new(0, 0.2, 0.03), hairScale = Vector3.new(1.03, 0.9, 1.03),
+		lash = true, eyeW = 74, eyeH = 116,
+		faces = { "flat", "worried", "angry", "shocked", "sad", "talking" },
+	},
+	Mayor = {
+		skin = rgb(255, 200, 160), Shirt = 92967243554255, Pants = 114039879096400, FaceAccessory = "78123628176588",
+		brow = 24, mouthDy = 50, faces = { "grin", "cold", "furious", "sly", "talking" },
+		extra = function(m) widen(m, 2.5, 1.5) sash(m) end,
+	},
+	Mom = {
+		skin = rgb(255, 210, 172), Shirt = 14788609561, Pants = 85720712185422, HairAccessory = "102516465885509",
+		lash = true, browColor = rgb(92, 42, 26), faces = { "tired", "guarded", "sad", "talking" },
+		extra = function(m) apronSkirt(m, rgb(26, 128, 190), rgb(235, 240, 245), 190) end,
+	},
+	Dad = {
+		skin = rgb(244, 194, 150), Shirt = 117607472280681, Pants = 85720712185422, HairAccessory = "9244021842",
+		NeckAccessory = "119694632032293", brow = 19, faces = TOWN,
+	},
+	Barber = {
+		skin = rgb(255, 205, 168), Shirt = 7019607574, Pants = 7019616782, HairAccessory = "136563949678515",
+		FaceAccessory = "13674549370", brow = 20, mouthDy = 40, faces = TOWN,
+	},
+	Fishmonger = {
+		skin = rgb(238, 178, 138), Shirt = 5318191953, Pants = 136511046622093, HatAccessory = "110050567314495",
+		FaceAccessory = "106723475551438", brow = 24, browColor = rgb(70, 46, 32), faces = TOWN,
+		extra = function(m) widen(m, 2.4, 1.3) apronSkirt(m, rgb(214, 212, 198), rgb(150, 150, 140), 210) end,
+	},
+	TownA = { -- grandmother in lilac
+		skin = rgb(255, 214, 184), Shirt = 6258389026, Pants = 183008826, HairAccessory = "134988931540034",
+		FaceAccessory = "13794874676", browColor = rgb(150, 146, 146), faces = TOWN,
+	},
+	TownB = { -- young man, curls, sailor stripes
+		skin = rgb(176, 118, 78), Shirt = 5063584165, Pants = 139573724057527, HairAccessory = "93594235279324", faces = TOWN,
+	},
+	TownC = { -- blonde woman in red
+		skin = rgb(255, 212, 176), Shirt = 88364003157332, Pants = 13188099605, HairAccessory = "7870359249",
+		lash = true, browColor = rgb(150, 104, 50), faces = TOWN,
+	},
+	TownD = { -- bearded man, cap, rust jumper
+		skin = rgb(122, 78, 52), Shirt = 112377571558713, Pants = 6100825538, HatAccessory = "121482141020900",
+		FaceAccessory = "117521306481515", brow = 22, faces = TOWN,
+	},
+}
+
+local function build(name, o)
+	local d = Instance.new("HumanoidDescription")
+	for _, k in { "Shirt", "Pants", "GraphicTShirt", "HairAccessory", "HatAccessory", "FaceAccessory", "NeckAccessory", "WaistAccessory" } do
+		if o[k] then d[k] = o[k] end
+	end
+	for _, k in { "HeadColor", "LeftArmColor", "RightArmColor", "LeftLegColor", "RightLegColor" } do
+		d[k] = o.skin
+	end
+	d.TorsoColor = o.torso or o.skin
+	local m = Players:CreateHumanoidModelFromDescriptionAsync(d, Enum.HumanoidRigType.R6)
+	for _, x in m:GetDescendants() do
+		if x:IsA("LuaSourceContainer") then x:Destroy() end
+	end
+	m.Name = name
+	m.PrimaryPart = m.HumanoidRootPart
+	m.HumanoidRootPart.Anchored = true
+	m.Humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	m.Humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	if o.shirtTint then m.Shirt.Color3 = o.shirtTint end
+	if o.hairMove then
+		local handle = m:FindFirstChildWhichIsA("Accessory").Handle
+		handle.AccessoryWeld.C1 = CFrame.new(o.hairMove) * handle.AccessoryWeld.C1
+		handle:FindFirstChildWhichIsA("SpecialMesh").Scale *= o.hairScale
+	end
+	drawFaces(m, o)
+	if o.extra then o.extra(m) end
+	m:PivotTo(CFrame.new(0, 3, 0))
+	return m
+end
+
+local folder = game.ServerStorage:FindFirstChild("Cast")
+if not folder then
+	folder = Instance.new("Folder")
+	folder.Name = "Cast"
+	folder.Parent = game.ServerStorage
+end
+local log, left = {}, 0
+for name, o in CAST do
+	left += 1
+	task.spawn(function()
+		local ok, m = pcall(build, name, o)
+		if ok then
+			while folder:FindFirstChild(name) do folder[name]:Destroy() end
+			m.Parent = folder
+		end
+		table.insert(log, name .. ": " .. (if ok then "ok" else "FAILED " .. tostring(m)))
+		left -= 1
+	end)
+end
+local t = os.clock()
+while left > 0 and os.clock() - t < 90 do task.wait(0.2) end
+table.sort(log)
+return table.concat(log, "\n") .. (if left > 0 then `\nSTILL RUNNING: {left}` else "")
