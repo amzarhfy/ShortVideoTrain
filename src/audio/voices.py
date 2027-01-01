@@ -42,6 +42,7 @@ MAX_PAUSE = 0.26  # longer pauses inside a line are shortened to this
 ENGINE = Path(os.path.expandvars(r"%APPDATA%/OmniVoice/engines/voxcpm2/voxcpm2/.venv/Scripts/python.exe"))  # runs speak.py
 LISTENER = Path(os.path.expandvars(r"%APPDATA%/VoiceStudio/runtime/project/.venv/Scripts/python.exe"))  # runs hear.py
 NARRATOR = OUT / "narrator.mp3"  # the user's own recording of every narrator line in order, at normal speed
+BREATHY = {34: (0.9, 0.9)}  # narrator lines told deep and breathy: {shot: (speed, breath 0-1)}
 THREADS = "4"  # of 14: this laptop has crashed under heavy load
 # speed (raises the pitch with it, like the viral narrator: a deep voice at 1.4x), level dB
 STYLE = {"narrator": (1.4, 0), "juno": (1.0, 0), "mayor": (1.0, 0), "mom": (1.0, -1.5), "dad": (1.0, -1), "seamstress": (1.0, 0)}
@@ -178,12 +179,14 @@ def narration(lines):
     return jobs
 
 
-def timed(raw, speed):
+def timed(raw, speed, breath=0):
     """Cleaned samples at the final speed and [word, start, end] of each word heard in them."""
     wav = raw.with_name(raw.stem + "-clean.wav")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af",
                     f"aresample={SR},asetrate={SR * speed:.0f},aresample={SR},highpass=f=70,acompressor=threshold=-22dB:ratio=3:attack=4:release=90",
                     "-ar", str(SR), "-ac", "1", wav], check=True)
+    if breath:
+        subprocess.run([LISTENER, ROOT / "src/audio/breathy.py", wav, str(breath)], check=True)
     return read_wav(wav), [[w, a / speed, b / speed] for w, a, b in json.loads(raw.with_suffix(".json").read_text("utf-8"))]
 
 
@@ -328,7 +331,7 @@ def build(shots_arg=None):
         length = s["hold_s"]
         if s["line"]:
             shot["mode"] = "narration" if s["speaker"] == "narrator" else "dialogue"
-            clip, spoken = tighten(*timed(Path(lines[n]["out"]), STYLE[s["speaker"]][0]))
+            clip, spoken = tighten(*timed(Path(lines[n]["out"]), *BREATHY.get(n, (STYLE[s["speaker"]][0],))))
             clip = level(clip, STYLE[s["speaker"]][1] + (LINE[n][1] if n in acted else 0))
             path = OUT / "clips" / f"{n:02d}-{s['speaker']}.wav"
             write_wav(path, clip)
