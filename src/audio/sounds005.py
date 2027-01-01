@@ -298,8 +298,8 @@ def lies():
 
 def whisper_hold():
     """Juno's "Hold still", up close: mostly breath, with enough of her voice left to understand it."""
-    x = clip("75-*.wav")[:int(0.74 * SR)]   # without "Dad"
-    x[-2000:] *= np.linspace(1, 0, 2000)
+    x = clip("75-*.wav")[:int(0.68 * SR)]   # without "Dad"
+    x[-4000:] *= np.linspace(1, 0, 4000)
     both = unit(x) * 0.75 + whispered(x)[1024:1024 + len(x)] * 0.45
     return room(np.interp(np.arange(0, len(x), 0.93), np.arange(len(x)), both), 1.8, 0.2, 7000)
 
