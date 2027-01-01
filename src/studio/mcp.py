@@ -3,7 +3,7 @@
 python src/studio/mcp.py list                         list tools and their arguments
 python src/studio/mcp.py call TOOL '{"a": 1}'         call one tool
 python src/studio/mcp.py luau FILE.luau               run a Luau file in the open place
-python src/studio/mcp.py shot NAME X,Y,Z X,Y,Z        photo from a camera position, looking at a point
+python src/studio/mcp.py shot NAME X,Y,Z X,Y,Z [LOOK] photo from a camera position, looking at a point, lit as day, dusk, gloom, night or office
 Images are saved to renders/. Photos take turns through a lock file, because all callers share one viewport.
 """
 import ctypes
@@ -151,9 +151,15 @@ if __name__ == "__main__":
             show(s.call(sys.argv[2], json.loads(sys.argv[3]) if len(sys.argv) > 3 else {}), sys.argv[2])
         elif mode == "shot":
             name, eye, look = sys.argv[2], *([float(v) for v in a.split(",")] for a in sys.argv[3:5])
+            look_as = lambda n: s.call("execute_luau", {"datamodel_type": "Edit", "code": f'require(game.ReplicatedStorage.Looks)("{n}")'})
             with CameraLock():
+                if sys.argv[5:]:
+                    look_as(sys.argv[5])
+                    time.sleep(1)
                 show(s.call("screen_capture", {"datamodel_type": "Edit", "capture_id": name,
                                                "camera_position": eye, "look_at_position": look}), name)
+                if sys.argv[5:]:
+                    look_as("day")
         elif mode == "luau":
             show(s.call("execute_luau", {"datamodel_type": "Edit", "code": Path(sys.argv[2]).read_text(encoding="utf-8")}), "luau")
         else:
