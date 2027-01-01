@@ -1,0 +1,186 @@
+"""Stage shots from scene.luau in Roblox Studio.
+
+python src/studio/play.py still 1:0.8 9:0.5            photos of shot 1 at 0.8 s and shot 9 at 0.5 s (Edit mode)
+python src/studio/play.py film 1-6 renders/out.mp4     plays shots 1 to 6 and records them, trimmed to start exactly on shot 1
+Shot lengths and mouth movement come from renders/audio/timeline.json when it exists.
+"""
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from mcp import ROOT, CameraLock, Studio, show
+
+HERE = Path(__file__).parent
+LOCAL = {"Stage": "stage.luau", "Scene": "scene.luau", "Face": "face.luau"}
+DIRECTOR = """
+local RS, run = game:GetService("ReplicatedStorage"), game:GetService("RunService")
+pcall(function() game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All, false) end)
+local Stage, scene, job = require(RS:WaitForChild("Stage")), require(RS:WaitForChild("Scene")), require(RS:WaitForChild("Job"))
+local look = require(RS:WaitForChild("Looks"))
+local gui = Instance.new("ScreenGui")
+gui.IgnoreGuiInset, gui.DisplayOrder = true, 100
+local slate = Instance.new("Frame")
+slate.Size, slate.BorderSizePixel, slate.BackgroundColor3, slate.Parent = UDim2.fromScale(1, 1), 0, Color3.new(0, 1, 0), gui
+gui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+local cam, now, current, currentLook = workspace.CurrentCamera, 0, nil, nil
+local LEAD = 1.2 -- green slate first, so the recording can be cut exactly where the story starts
+local function enter(i)
+	local s = scene[job[i].n]
+	s.length = job[i].stop - job[i].start
+	for _, a in s.actors or {} do if a.talk then a.mouth = job[i].mouth; a.talkAt, a.talkEnd = job[i].talkAt, job[i].talkEnd end end
+	if s.look ~= currentLook then look(s.look); currentLook = s.look end
+	Stage.setup(s)
+	current = i
+end
+workspace:GetAttributeChangedSignal("Go"):Connect(function() now = -LEAD end)
+run:BindToRenderStep("Director", Enum.RenderPriority.Camera.Value + 1, function(dt)
+	cam.CameraType = Enum.CameraType.Scriptable
+	if workspace:GetAttribute("Go") then now += dt end
+	local i = current or 1
+	while i < #job and now >= job[i].stop - job[1].start do i += 1 end
+	if i ~= current then enter(i) end
+	local t = now - (job[i].start - job[1].start)
+	local cf, fov = Stage.step(math.max(0, t))
+	cam.CFrame, cam.FieldOfView = cf, fov
+	slate.Visible = now < 0 or not workspace:GetAttribute("Go")
+end)
+"""
+
+
+def lua(v):
+    if isinstance(v, dict):
+        return "{" + ",".join(f"[{lua(k)}]={lua(x)}" for k, x in v.items()) + "}"
+    if isinstance(v, (list, tuple)):
+        return "{" + ",".join(map(lua, v)) + "}"
+    return json.dumps(v) if v is not None else "nil"
+
+
+def job(first, last):
+    """Start, stop and mouth times per shot; 2 seconds each until the voices exist."""
+    path = ROOT / "renders/audio/timeline.json"
+    if not path.exists():
+        return [{"n": n, "start": 2.0 * (n - first), "stop": 2.0 * (n - first + 1)} for n in range(first, last + 1)]
+    return [shot_times(s) for s in json.loads(path.read_text(encoding="utf-8"))["shots"] if first <= s["n"] <= last]
+
+
+def shot_times(s):
+    out = {"n": s["n"], "start": s["start"], "stop": s["end"]}
+    if s["mode"] == "dialogue":  # mouths move only for spoken lines, in seconds from the start of the shot
+        out |= {"mouth": [[a - s["start"], b - s["start"]] for a, b in s["mouth"]],
+                "talkAt": s["clip_start"] - s["start"], "talkEnd": s["clip_end"] - s["start"]}
+    return out
+
+
+def luau(s, code, model="Edit"):
+    r = s.call("execute_luau", {"datamodel_type": model, "code": code})
+    text = "\n".join(c.get("text", "") for c in r["content"])
+    if r.get("isError"):
+        raise SystemExit(text)
+    return text
+
+
+def install(s, jobs):
+    mods = {n: (HERE / f).read_text(encoding="utf-8") for n, f in LOCAL.items() if (HERE / f).exists()}
+    mods["Job"] = "return " + lua(jobs)
+    for name, src in mods.items():
+        luau(s, f"""local RS = game:GetService("ReplicatedStorage")
+for _, o in RS:GetChildren() do if o.Name == {lua(name)} then o:Destroy() end end
+local m = Instance.new("ModuleScript") m.Name = {lua(name)} m.Source = {lua(src)} m.Parent = RS""")
+    luau(s, f"""local RS, SS = game:GetService("ReplicatedStorage"), game:GetService("ServerStorage")
+if RS:FindFirstChild("Cast") then RS.Cast:Destroy() end
+SS.Cast:Clone().Parent = RS
+local sps = game:GetService("StarterPlayer").StarterPlayerScripts
+if sps:FindFirstChild("Director") then sps.Director:Destroy() end
+local d = Instance.new("LocalScript") d.Name = "Director" d.Source = {lua(DIRECTOR)} d.Parent = sps
+game:GetService("Players").CharacterAutoLoads = false
+workspace.StreamingEnabled = false
+workspace:SetAttribute("Go", nil)""")
+
+
+# Edit mode caches required modules, so each still requires fresh copies.
+STILL = """
+local RS = game:GetService("ReplicatedStorage")
+local copies = {}
+local function fresh(n) local c = RS[n]:Clone() c.Name = n == "Face" and "Face" or n .. "Tmp" c.Parent = RS table.insert(copies, c) return require(c) end
+local stage, scene = fresh("Stage"), fresh("Scene")
+local s, t = scene[%d], %f
+s.length = %f
+fresh("Looks")(s.look)
+stage.setup(s)
+local cf, fov = stage.step(t)
+workspace.CurrentCamera.FieldOfView = fov
+for _, c in copies do c:Destroy() end
+task.wait(0.6)
+local e, l = cf.Position, cf.Position + cf.LookVector * 10
+return game:GetService("HttpService"):JSONEncode({ e.X, e.Y, e.Z, l.X, l.Y, l.Z })
+"""
+AFTER = """for _, n in {"Actors"} do local f = workspace:FindFirstChild(n) if f then f:Destroy() end end
+for _, a in workspace.Terrain:GetChildren() do if a:IsA("Attachment") and a.Name == "Hold" then a:Destroy() end end
+workspace.CurrentCamera.FieldOfView = 70"""
+
+
+def still(s, picks):
+    for pick in picks:
+        n, _, t = pick.partition(":")
+        length = next((j["stop"] - j["start"] for j in job(int(n), int(n))), 2.0)
+        with CameraLock():
+            e = json.loads(luau(s, STILL % (int(n), float(t or 0.5), length)))
+            show(s.call("screen_capture", {"datamodel_type": "Edit", "capture_id": "still",
+                                           "camera_position": e[:3], "look_at_position": e[3:]}), f"shot{int(n):02d}")
+            luau(s, AFTER)
+
+
+def film(s, jobs, out):
+    def text(tool, **a):
+        r = s.call(tool, a)
+        t = "\n".join(c.get("text", "") for c in r["content"])
+        if r.get("isError"):
+            raise SystemExit(f"{tool}: {t}")
+        return t
+    length = jobs[-1]["stop"] - jobs[0]["start"]
+    with CameraLock():
+        text("start_stop_play", is_start=True)
+        try:
+            time.sleep(4)  # textures and lighting settle
+            text("video_capture", datamodel_type="Client", is_start=True)
+            luau(s, 'workspace:SetAttribute("Go", true)', "Client")
+            time.sleep(length + 2.5)
+            info = json.loads(text("video_capture", datamodel_type="Client", is_start=False))
+        finally:
+            text("start_stop_play", is_start=False)
+    raw = info["artifacts"]["video"]
+    print("RAW", raw, info.get("warnings"))
+    start = slate_end(raw)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-i", raw, "-t", f"{length:.3f}", "-an", "-r", "30",
+                    "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920", "-c:v", "libx264",
+                    "-crf", "16", "-preset", "fast", "-pix_fmt", "yuv420p", out], check=True)
+    print("SAVED", out, f"{length:.2f}s, slate ended at {start:.3f}s")
+
+
+def slate_end(raw):
+    """Time of the first frame after the green slate."""
+    w = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "frame=pts_time", "-of", "csv=p=0", raw],
+                       capture_output=True, text=True, check=True).stdout.split()
+    px = subprocess.run(["ffmpeg", "-v", "error", "-i", raw, "-vf", "scale=1:1", "-fps_mode", "passthrough", "-f", "rawvideo",
+                         "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    green = [px[i + 1] > 150 and px[i] < 90 and px[i + 2] < 90 for i in range(0, len(px), 3)]
+    if True not in green:
+        raise SystemExit("no green slate in the recording, so the start can't be found")
+    i = len(green) - green[::-1].index(True)
+    return float(w[i].strip(","))
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    if sys.argv[1] == "still":
+        with Studio() as st:
+            install(st, [])
+            still(st, sys.argv[2:])
+    else:
+        a, _, b = sys.argv[2].partition("-")
+        todo = job(int(a), int(b or a))
+        with Studio() as st:
+            install(st, todo)
+            film(st, todo, sys.argv[3])
