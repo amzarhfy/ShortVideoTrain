@@ -371,10 +371,31 @@ section(office, "DeskProps", function(m)
 	for i = 1, 3 do P(m, V(1.5 - 0.15 * i, 0.3, 1.1), -4, TOP - 0.15 + 0.3 * i, -3.2, books[i], M.Leather, 0, 15 * i - 30, 0) end
 	asset(m, 13543144177, 2.4, 4.3, TOP, -3.5, nil, "Candelabra")
 	asset(m, 11838381880, 4, -8, 0, -6.2, yaw(20), "Globe")
-	local chair = asset(m, 13292963760, 7.4, 0, 0, -8.1, nil, "MayorChair")
-	for _, d in chair and chair:GetDescendants() or {} do
-		if d:IsA("MeshPart") and d.Name:find("seat") then d.Color, d.Material = PURPLE, M.Fabric end
+end)
+section(office, "MayorChair", function(m) -- a throne: padded arched back in a gold frame with pearls and a crest
+	local z = -8.3
+	P(m, V(4.1, 3.9, 0.4), 0, 3.75, z - 0.2, GOLD, M.Metal)
+	disk(m, 4.1, 0.4, 0, 5.7, z - 0.2, GOLD, M.Metal)
+	P(m, V(3.4, 3.7, 0.5), 0, 3.85, z, PURPLE, M.Fabric)
+	disk(m, 3.4, 0.5, 0, 5.7, z, PURPLE, M.Fabric)
+	for row = 0, 4 do for col = -1, 1 do -- buttons, every other row shifted
+		local x = (col + (row % 2) * 0.5) * 0.95
+		if math.abs(x) < 1.2 then blob(m, V(0.2, 0.2, 0.14), x, 3.2 + row * 0.8, z + 0.26, GOLD, M.Metal) end
+	end end
+	for i = 0, 12 do -- pearls around the arch
+		local t = rad(i * 15)
+		blob(m, V(0.34, 0.34, 0.34), math.cos(t) * 1.98, 5.7 + math.sin(t) * 1.98, z + 0.08, GOLD, M.Metal)
 	end
+	for s = -1, 1, 2 do
+		for i = 0, 6 do blob(m, V(0.3, 0.3, 0.3), s * 1.98, 2.2 + i * 0.5, z + 0.08, GOLD, M.Metal) end
+		blob(m, V(0.7, 0.9, 0.5), s * 0.62, 7.85, z - 0.1, GOLD, M.Metal, 0, s * 35) -- leaves of the crest
+		P(m, V(0.5, 0.4, 2.6), s * 2, 3.5, z + 1.4, GOLD, M.Metal)
+		P(m, V(0.4, 3.4, 0.4), s * 2, 1.7, z + 2.5, GOLD, M.Metal)
+		P(m, V(0.4, 2, 0.4), s * 2, 1, z, GOLD, M.Metal)
+	end
+	blob(m, V(0.8, 1.2, 0.5), 0, 8.05, z - 0.1, GOLD, M.Metal)
+	blob(m, V(0.42, 0.62, 0.3), 0, 8, z + 0.14, rgb(190, 20, 40), M.Glass)
+	P(m, V(3.8, 0.5, 2.8), 0, 2, z + 1.5, PURPLE, M.Fabric)
 end)
 section(office, "ScissorStand", function(m)
 	can(m, 1.1, 0.16, 2.7, TOP, -3.2, DARK, M.Wood)
