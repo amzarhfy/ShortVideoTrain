@@ -349,11 +349,11 @@ local CHAIR = { 1195.4, -3, 28 }
 scene[51] = onRoof({ from = V(1198.4, 5.2, 4), to = V(1200, 5.6, 15), look = V(1195.6, 4.6, -3), lookTo = V(1198.2, 6.2, -9), fov = 46 }, { her(CHAIR, { y = 0.5, pose = "sit" }) })
 
 ---------------------------------------------------------------- 52-64 the man who climbed
-scene[52] = onRoof({ from = V(1199.6, 4.8, -0.6), to = V(1199, 4.8, -1.4), look = V(1194.4, 4.4, -8.4), fov = 42 }, { { who = "Dad", at = { 1194, -9, 34 }, pose = "present", face = "neutral" } })
+scene[52] = onRoof({ from = V(1199.6, 4.8, -0.6), to = V(1199, 4.8, -1.4), look = V(1194.4, 4.4, -8.4), fov = 42 }, { { who = "Dad", at = { 1194, -10.6, 34 }, pose = "present", face = "neutral" } }, { lamp = 0.2 })
 scene[52].fx = function(f, m)
 	local lamp, frame = block(f, V(0.5, 0.6, 0.5), rgb(255, 196, 96), Enum.Material.Neon), block(f, V(0.7, 0.12, 0.7), rgb(50, 36, 28))
 	local glow = Instance.new("PointLight")
-	glow.Color, glow.Range, glow.Brightness, glow.Parent = rgb(255, 180, 90), 12, 0.5, lamp
+	glow.Color, glow.Range, glow.Brightness, glow.Parent = rgb(255, 180, 90), 12, 0.2, lamp
 	return function()
 		local h = hand(m[1], "Right", 1.1).Position
 		lamp.Position, frame.Position = h - V(0.6, 1.15, 0), h - V(0.6, 0.8, 0)
