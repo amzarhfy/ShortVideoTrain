@@ -12,3 +12,4 @@ renders/
 .env
 .DS_Store
 Thumbs.db
+backups/
