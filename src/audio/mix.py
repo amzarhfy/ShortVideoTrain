@@ -36,19 +36,19 @@ CUES = [
     (3, 0.35, "balloon", -9),
     (4, 0.25, "snip", -15),
     (4, 0.62, "snip", -17),
-    (5, 1.0, "balloon", -11),
+    (5, 0.7, "balloon", -11),
     (6, 0.75, "balloon", -14),
     (10, -0.22, "whoosh", -13),
     (13, 0.3, "balloon", -13),
     (14, 0.45, "snip", -5),
     (14, 0.95, "whoosh", -19),
-    (16, 3.45, "snip", -7),
+    (16, 3.6, "snip", -7),
     (17, -0.22, "whoosh", -15),
     (19, -0.22, "whoosh", -17),
     (20, -0.22, "whoosh", -17),
     (23, -0.22, "whoosh", -13),
     (23, 0.0, "murmur", -19),
-    (25, 0.7, "whoosh", -14),
+    (25, 0.85, "whoosh", -14),
     (26, 0.05, "gasp", -9),
     (26, 0.35, "murmur", -15),
     (30, 0.3, "balloon", -8),
@@ -168,7 +168,7 @@ def mix(video, shots, out):
            "[0:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,setsar=1,"
            f"fps={FPS},tpad=stop=-1:stop_mode=clone,ass=captions.ass[v]",
            "-map", "[v]", "-map", "1:a", "-frames:v", round(length * FPS), "-t", f"{length:.3f}",
-           "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
+           "-c:v", "libx264", "-threads", "4", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-b:a", "192k", "-ar", SR, "-movflags", "+faststart", out, cwd=OUT)
     lufs, peak = loudness(out)
     print(f"{out}  {length:.2f}s  {lufs} LUFS  true peak {peak} dB")

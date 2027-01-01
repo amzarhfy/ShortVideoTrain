@@ -6,6 +6,7 @@ One Studio window is shared by everyone working on this. Python: `/c/Users/yifah
 PY src/studio/mcp.py luau FILE.luau              run a Luau file in the open place (Edit mode)
 PY src/studio/mcp.py shot NAME 0,6,12 0,3,0      photo: camera position, look-at point -> renders/NAME-*.jpeg
 PY src/studio/mcp.py call TOOL '{"json": 1}'     any Studio tool; PY src/studio/mcp.py list shows them
+PY src/studio/produce.py [--shots A-B] [-o OUT]  film in short sections, join and mix; run it again after a crash
 ```
 In Git Bash, prefix a command with `MSYS_NO_PATHCONV=1` if an argument gets mangled. WARN lines about WebSocket resets are harmless.
 

@@ -2,6 +2,7 @@
 
 python src/studio/play.py still 1:0.8 9:0.5            photos of shot 1 at 0.8 s and shot 9 at 0.5 s (Edit mode)
 python src/studio/play.py film 1-6 renders/out.mp4     plays shots 1 to 6 and records them, trimmed to start exactly on shot 1
+                                                       (a number after the file name = seconds to settle first, default 4)
 Shot lengths and mouth movement come from renders/audio/timeline.json when it exists.
 """
 import json
@@ -137,7 +138,7 @@ def still(s, picks):
             luau(s, AFTER)
 
 
-def film(s, jobs, out):
+def film(s, jobs, out, settle=4):
     def text(tool, **a):
         r = s.call(tool, a)
         t = "\n".join(c.get("text", "") for c in r["content"])
@@ -148,7 +149,8 @@ def film(s, jobs, out):
     with CameraLock():
         text("start_stop_play", is_start=True)
         try:
-            time.sleep(4)  # textures and lighting settle
+            time.sleep(settle)  # textures and lighting, on the first shot behind the green slate
+            CameraLock.path.touch()  # a lock older than 60 s counts as abandoned
             text("video_capture", datamodel_type="Client", is_start=True)
             luau(s, 'workspace:SetAttribute("Go", true)', "Client")
             time.sleep(length * SLOW + 2.5)
@@ -158,9 +160,9 @@ def film(s, jobs, out):
     raw = info["artifacts"]["video"]
     print("RAW", raw, info.get("warnings"))
     start = slate_end(raw)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-i", raw, "-an", "-t", f"{length:.3f}", "-r", "30",
-                    "-vf", f"setpts=PTS/{SLOW},scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920", "-c:v", "libx264",
-                    "-crf", "16", "-preset", "fast", "-pix_fmt", "yuv420p", out], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-i", raw, "-an", "-frames:v", str(round(length * 30)),
+                    "-vf", f"setpts=PTS/{SLOW},fps=30,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920", "-c:v", "libx264",
+                    "-crf", "16", "-preset", "fast", "-threads", "6", "-pix_fmt", "yuv420p", out], check=True)
     print("SAVED", out, f"{length:.2f}s, slate ended at {start:.3f}s")
 
 
@@ -188,4 +190,4 @@ if __name__ == "__main__":
         todo = job(int(a), int(b or a))
         with Studio() as st:
             install(st, todo)
-            film(st, todo, sys.argv[3])
+            film(st, todo, sys.argv[3], *map(float, sys.argv[4:5]))
