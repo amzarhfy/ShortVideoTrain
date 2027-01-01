@@ -6,7 +6,7 @@ where the captions say it does (start of each clip, and after each pause inside 
 import json
 
 from mix import CUES, MUSIC
-from sounds import EFFECTS, MUSIC as LOOPS
+from sounds import EFFECTS
 from voices import FPS, ROOT, SCRIPT, SR, load, read_wav, rms_bins
 
 shots = load()[0]
@@ -43,8 +43,9 @@ for shot, src in zip(shots, script):
             pauses.append(off)
         worst = max(worst, (abs(off), f"shot {n}, {off:+.3f}s"))
 assert worst[0] < 0.15, f"caption and speech disagree: {worst[1]}"
-for first, last, name, _ in MUSIC:
-    assert 1 <= first <= last <= len(shots) and name in LOOPS
+credits = (ROOT / "docs/CREDITS.md").read_text("utf-8")
+for first, last, name, *_ in MUSIC:
+    assert 1 <= first <= last <= len(shots) and name in credits, f"{name} is not credited"
 for n, offset, name, _ in CUES:
     assert name in EFFECTS and offset < shots[n - 1]["end"] - shots[n - 1]["start"], f"cue {n} {name} is after its shot"
 print(f"ok: {len(shots)} shots, {t:.2f}s; worst caption error {worst[1]}; "

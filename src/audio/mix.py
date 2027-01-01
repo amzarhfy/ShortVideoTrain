@@ -7,7 +7,7 @@ VIDEO must start on the first frame of shot A; its own sound is dropped, and if 
 frame is held. The whole soundtrack is mastered every time and a section is cut out of it, so sections
 made alone match each other in level and music.
 """
-import argparse, json, math, re, subprocess
+import argparse, json, math, re, subprocess, urllib.parse, urllib.request
 from array import array
 from pathlib import Path
 
@@ -18,14 +18,17 @@ LUFS = -15       # master target
 DUCK = -8        # music under speech, dB, on top of the level below
 FADE = 0.25      # seconds for the music to dip and come back
 
-# first shot, last shot, loop, dB
+# Kevin MacLeod, incompetech.com, CC BY 4.0: free for commercial use, but docs/CREDITS.md must go in the video's description
+TRACK_URL = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/"
+TRACKS = OUT / "tracks"
+# first shot, last shot, track, where in the track to start (s), dB. Every track is brought to the same loudness first.
 MUSIC = [
-    (1, 9, "street", -8),
-    (10, 16, "uneasy", -5),
-    (17, 22, "sad", -7),
-    (23, 29, "uneasy", -5),
+    (1, 9, "Marty Gots a Plan", 0, -6),
+    (10, 16, "Sneaky Snitch", 0, -7),
+    (17, 22, "Heartbreaking", 0, -7),
+    (23, 29, "Stay the Course", 0, -6),
     # shot 30, the reveal, has no music
-    (31, 33, "sad", -7),
+    (31, 33, "Bittersweet", 0, -6),
 ]
 # shot, seconds from its start, effect, dB
 CUES = [
@@ -75,6 +78,19 @@ def loudness(path):
     return float(re.search(r"I:\s*(\S+) LUFS", log)[1]), float(re.search(r"Peak:\s*(\S+) dBFS", log)[1])
 
 
+def track(name, start, seconds):
+    """That part of the track at -20 LUFS, as stereo samples. Downloads the track the first time."""
+    mp3 = TRACKS / f"{name}.mp3"
+    if not mp3.exists():
+        TRACKS.mkdir(parents=True, exist_ok=True)
+        data = urllib.request.urlopen(TRACK_URL + urllib.parse.quote(mp3.name), timeout=60).read()
+        mp3.write_bytes(data)
+    cut = TRACKS / "cut.wav"
+    ffmpeg("-ss", start, "-t", seconds, "-i", mp3, "-ar", SR, "-ac", 2, cut)
+    gain = db(-20 - loudness(cut)[0])
+    return [s * gain for s in read_wav(cut)]
+
+
 def stems(shots):
     """voice.wav, music.wav and effects.wav for the whole video."""
     frames = round(shots[-1]["end"] * SR)
@@ -89,9 +105,9 @@ def stems(shots):
     talk = [(s["clip_start"], s["clip_end"]) for s in shots if s["clip"]]
     under = [max(0.0, max(1 - max(a - t / 100, t / 100 - b, 0) / FADE for a, b in talk)) for t in range(frames // (SR // 100) + 2)]
     music = array("d", bytes(16 * frames))
-    for first, last, name, level in MUSIC:
-        loop = read_wav(sounds.DIR / f"{name}.wav")
+    for first, last, name, begin, level in MUSIC:
         a, b = round(shots[first - 1]["start"] * SR), round(shots[last - 1]["end"] * SR)
+        loop = track(name, begin, (b - a) / SR + 0.1)
         for i in range(a, b):
             if (i - a) % 480 == 0:
                 gain = db(level + DUCK * under[i // 480]) * min(1, (i - a + 480) / SR / 0.15, (b - i) / SR / 0.3)
@@ -111,7 +127,7 @@ def stems(shots):
 
 def soundtrack(shots):
     """renders/audio/soundtrack.wav, mastered with one fixed gain and a limiter."""
-    if any(not (sounds.DIR / f"{n}.wav").exists() for n in {**sounds.MUSIC, **sounds.EFFECTS}):
+    if any(not (sounds.DIR / f"{n}.wav").exists() for n in sounds.EFFECTS):
         sounds.build()
     stems(shots)
     room = "aecho=0.9:0.9:31|47|71:0.22|0.16|0.1"   # a little space, so the synths are less dry than the voice

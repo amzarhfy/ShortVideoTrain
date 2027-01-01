@@ -7,7 +7,7 @@ local M = Enum.Material
 local CRIMSON, WINE, DEEP = rgb(158, 14, 36), rgb(92, 8, 24), rgb(52, 6, 18)
 local RED, IVORY, SHADE = rgb(214, 24, 44), rgb(244, 232, 208), rgb(214, 192, 158)
 local GOLD, STEEL, DARK = rgb(232, 172, 58), rgb(214, 222, 236), rgb(26, 20, 32)
-local HAIR, SKIN, PORCELAIN = rgb(226, 226, 238), rgb(238, 200, 184), rgb(252, 250, 248)
+local HAIR, SKIN, PORCELAIN = rgb(226, 226, 238), rgb(252, 214, 194), rgb(252, 250, 248)
 
 -- Base body -------------------------------------------------------------------------------------------------
 local desc = Instance.new("HumanoidDescription")

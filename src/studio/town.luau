@@ -21,7 +21,7 @@ local IMG = { -- free Creator Store decals, resolved to their image ids
 	red1 = "rbxassetid://115407821414517", red2 = "rbxassetid://1457439533",
 	shutter = "rbxassetid://9233674479", azulejo = "rbxassetid://101168917842843",
 }
-local STONE, STONE2, IRON, GLASS = rgb(232, 219, 192), rgb(208, 192, 162), rgb(26, 26, 30), rgb(38, 62, 88)
+local STONE, STONE2, IRON, GLASS = rgb(222, 203, 168), rgb(200, 180, 144), rgb(26, 26, 30), rgb(38, 62, 88)
 local CLAY, GREEN = rgb(190, 96, 58), rgb(62, 110, 48)
 
 local cur -- the model being filled; flushed into Town one building at a time
@@ -303,7 +303,13 @@ local function awning(F, x, y, w, c1, c2)
 end
 
 local function pot(cf, s, tall)
-	clone(TKit.Pot, cf, s * 0.5) -- its own green plant is hidden by the flowers
+	local glaze = R:NextInteger(1, 3) == 1 and rgb(44, 92, 158) or nil -- some pots are glazed blue
+	for _, d in clone(TKit.Pot, cf, s * 0.5):GetDescendants() do -- its own green plant is hidden by the flowers
+		if glaze and d:IsA("BasePart") and d.Color.R > d.Color.G * 1.2 then
+			d.Color, d.Material = glaze, M.SmoothPlastic
+			if d:IsA("PartOperation") then d.UsePartColor = true end
+		end
+	end
 	bush(cf * C(0, s * 1.15, 0) * A(0, rnd(0, 6), 0), s * 2.5, s * 1.7, s * 2.5, tall)
 end
 
@@ -335,6 +341,9 @@ local function house(o)
 		local px = -w / 2 + (i - 0.5) * w / n
 		P(V(3.4, w / n * 0.98, w / n * 0.98), F * C(px, h + 0.25, 1.4) * A(slope, 0, 0) * A(0, PI / 2, 0),
 			(o.roof or CLAY):Lerp(rgb(226, 142, 92), rnd(0, 0.7)), M.Slate, "Cylinder")
+		if det >= 1 and o.hollow ~= false then -- dark core so the tile ends look hollow from below
+			P(V(0.1, w / n * 0.66, w / n * 0.66), F * C(px, h + 0.25, 1.4) * A(slope, 0, 0) * C(0, 0, 1.68) * A(0, PI / 2, 0), rgb(72, 38, 26), M.SmoothPlastic, "Cylinder")
+		end
 	end
 	if det >= 1 then
 		for _, s in o.quoins and { -1, 1 } or {} do -- corner stones
@@ -445,7 +454,7 @@ house { name = "R4_Fish", side = 1, z = -25, w = 14, floors = 2, extra = 2, colo
 	window(F, 1.9, 2.2, 6, 5, { detail = d })
 	door(F, -4.4, 3, 7.4, false, rgb(44, 78, 128))
 	awning(F, 1.9, 9.2, 8, rgb(40, 96, 168), rgb(250, 246, 236))
-	hangSign(F, -0.6, 12, "FISH", rgb(24, 84, 120), 6.6)
+	hangSign(F, 2.75, 12, "FISH", rgb(24, 84, 120), 6.6)
 	balcony(F, -2, H + 0.6, 8, d, "pink", rgb(236, 232, 220))
 	window(F, 4.8, H + 2.8, 2.4, 4.6, { shutter = BLUES, box = "red", detail = d })
 	-- crates of fish on ice
@@ -460,7 +469,7 @@ house { name = "R4_Fish", side = 1, z = -25, w = 14, floors = 2, extra = 2, colo
 			b.MeshType = Enum.MeshType.Sphere
 			b.Parent = P(V(0.46, 0.42, 1.5), fish, c)
 			P(V(0.08, 0.55, 0.4), fish * C(0, 0, 0.8) * A(0, PI, 0), c, M.SmoothPlastic, "Wedge")
-			P(V(0.5, 0.09, 0.09), fish * C(0, 0.08, -0.52), rgb(20, 20, 24)) -- eyes
+			P(V(0.37, 0.07, 0.07), fish * C(0, 0.06, -0.52), rgb(20, 20, 24)) -- eyes
 		end
 		P(V(1.7, 1.5, 1.8), F * C(i * 2.1, 0.75, 2.3), rgb(128, 86, 52), M.WoodPlanks)
 	end
@@ -481,7 +490,7 @@ local far = {
 	{ 1, -50.5, 13, 2, 3, OCHRE, BROWN }, { 1, -63.5, 13, 3, 0, PINK, GREENS }, { 1, -76.5, 13, 2, 2, CREAM, BLUES }, { 1, -89.5, 13, 3, 1, CORAL, TEAL }, { 1, -102, 12, 2, 2, BLUE, BLUES },
 }
 for i, f in far do
-	house { name = (f[1] < 0 and "L" or "R") .. "far" .. i, side = f[1], z = f[2], w = f[3], floors = f[4], extra = f[5], color = f[6], detail = 1, setback = (i % 2) * 0.4, build = function(F, H, d, toCam)
+	house { name = (f[1] < 0 and "L" or "R") .. "far" .. i, side = f[1], z = f[2], w = f[3], floors = f[4], extra = f[5], color = f[6], detail = 1, hollow = f[2] > -70, setback = (i % 2) * 0.4, build = function(F, H, d, toCam)
 		local near = f[2] > -70
 		door(F, -toCam * 2.9, 3.4, 7.6, i % 2 == 0, i % 3 == 0 and rgb(44, 78, 128) or WOOD)
 		window(F, toCam * 2.9, 3, 3, 4.6, { grille = near, shutter = not near and f[7] or nil, detail = d })
@@ -497,7 +506,7 @@ begin("BellTower")
 do
 	local T = C(2, 0, -124) -- local +z faces the camera
 	local WALL, BLUETILE, GOLD = rgb(236, 190, 116), rgb(34, 84, 168), rgb(236, 186, 74)
-	P(V(40, 25, 10), C(0, 12.5, -119), rgb(240, 216, 170), M.Plaster)
+	P(V(40, 25, 10), C(0, 12.5, -119), rgb(244, 204, 150), M.Plaster)
 	local G = C(0, 0, -114)
 	P(V(40, 0.9, 1.4), G * C(0, 24.4, 0), STONE, M.Limestone)
 	P(V(40, 0.6, 2), G * C(0, 25.1, 0), STONE, M.Limestone)
@@ -571,7 +580,7 @@ local function tree(x, z, s, yaw)
 	end
 end
 local function lamp(x, z) clone(TKit.Lamp3, C(x, 0, z), 0.72) end
-local function bench(x, z, side) clone(Kit.Bench, C(x, 0, z) * A(0, side * -PI / 2, 0), 0.78) end
+local function bench(x, z, side) clone(Kit.Bench, C(x, 0, z) * A(0, side * -PI / 2, 0), 0.7) end
 local function car(x, z, yaw, paint)
 	local s = 0.85
 	local m = clone(Kit.Car, C(x, 0.7, z) * A(0, yaw, 0), s)
@@ -593,11 +602,11 @@ lamp(10.4, -32)
 lamp(-10.4, -46)
 lamp(10.4, -60)
 lamp(-10.4, -76)
-bench(-11, -13.6, -1)
+bench(-11.2, -16.4, -1)
 bench(11, -47, 1)
 car(-9, -68, 0.05, rgb(206, 60, 44))
 car(9.2, -72, PI, rgb(120, 190, 200))
-for _, p in { { -11.4, -4.5, 0.9 }, { -11.3, -17.2, 0.85 }, { -11.2, -21.6, 1.1, true }, { -11, -30, 1 }, { -11.3, -33.6, 0.75 }, { -11.2, -42, 1.1, true }, { -11.2, -51, 0.9 }, { -11.2, -63, 1 },
+for _, p in { { -11.4, -4.5, 0.9 }, { -11.6, -2.4, 0.65 }, { -11.3, 0.4, 1, true }, { -9.4, -22.4, 0.7 }, { -9.6, -43.2, 0.7 }, { 11.4, -13.2, 0.8 }, { 11.4, -3, 1, true }, { 9.7, -35.2, 0.7 }, { -11.4, -6.6, 0.85 }, { -11.2, -21.6, 1.1, true }, { -11, -30, 1 }, { -11.3, -33.6, 0.75 }, { -11.2, -42, 1.1, true }, { -11.2, -51, 0.9 }, { -11.2, -63, 1 },
 	{ 11.2, -17, 1, true }, { 11, -29.4, 0.9 }, { 11.2, -36.2, 1.1, true }, { 11.2, -44, 0.8 }, { 11.2, -54, 1, true }, { 11.2, -66, 0.9 } } do
 	pot(C(p[1], 0, p[2]), p[3], p[4])
 end

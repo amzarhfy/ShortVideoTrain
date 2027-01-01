@@ -319,6 +319,10 @@ local function build(name, o)
 	end
 	d.TorsoColor = o.torso or o.skin
 	local m = Players:CreateHumanoidModelFromDescriptionAsync(d, Enum.HumanoidRigType.R6)
+	local want, got = 0, 0
+	for k in o do if k:find("Accessory$") then want += 1 end end
+	for _, a in m:GetChildren() do if a:IsA("Accessory") then got += 1 end end
+	assert(got == want, `{got} of {want} accessories loaded, run again`)
 	for _, x in m:GetDescendants() do
 		if x:IsA("LuaSourceContainer") then x:Destroy() end
 	end

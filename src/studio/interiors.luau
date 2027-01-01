@@ -433,10 +433,10 @@ section(office, "Corner", function(m) -- town banner beside the window
 	disk(m, 1, 0.22, 9.6, 8, -8.3, CREAM, M.Fabric)
 end)
 section(office, "Lights", function(m)
-	light(m, "SpotLight", 4.5, 10.5, 7, { Color = rgb(255, 214, 160), Brightness = 0.8, Range = 36, Angle = 85, Shadows = true }, V(-1, 3.5, -5))
-	light(m, "PointLight", -7, 7, 6, { Color = rgb(255, 200, 160), Brightness = 0.5, Range = 24 })
+	light(m, "SpotLight", 4.5, 10.5, 7, { Color = rgb(255, 214, 160), Brightness = 1.2, Range = 36, Angle = 85, Shadows = true }, V(-1, 3.5, -5))
+	light(m, "PointLight", -7, 7, 6, { Color = rgb(255, 200, 160), Brightness = 0.75, Range = 24 })
 	light(m, "PointLight", 1.5, 5, 0, { Color = rgb(255, 214, 176), Brightness = 0.18, Range = 12 }) -- Juno's face in reverse angles
-	light(m, "PointLight", -0.6, 9.6, -2.5, { Color = rgb(255, 196, 110), Brightness = 0.5, Range = 18 })
+	light(m, "PointLight", -0.6, 9.6, -2.5, { Color = rgb(255, 196, 110), Brightness = 0.75, Range = 18 })
 	light(m, "SpotLight", WX + 0.5, 9.5, -12, { Color = rgb(190, 220, 255), Brightness = 1.6, Range = 24, Angle = 70, Shadows = true }, V(-1, 2.5, -3))
 	light(m, "PointLight", 4.3, 6, -3.2, { Color = rgb(255, 170, 80), Brightness = 0.25, Range = 9 })
 end)
