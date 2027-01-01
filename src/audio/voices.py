@@ -339,6 +339,12 @@ def build(shots_arg=None):
         if s["line"]:
             groups = chunks(words)
             starts = [said] + [g[0][1] for g in groups[1:]]
+            loud = rms_bins([round(x) for x in clip], SR // 100)
+            heard = [i for i, r in enumerate(loud) if r > max(loud) * 0.05]
+            for i in range(1, len(groups)):  # after a pause, a caption comes with the sound, which word times can miss
+                back = [said + b / 100 for a, b in zip(heard, heard[1:]) if b - a > 12 and 0.05 < starts[i] - said - b / 100 < 0.3]
+                if groups[i - 1][-1][0][-1] in ",.?!" and back:
+                    starts[i] = back[-1]
             stops = starts[1:] + [min(end, said + talk + 0.3)]
             shot["captions"] = [{"text": " ".join(w[0] for w in g), "start": r3(a), "end": r3(b)}
                                 for g, a, b in zip(groups, starts, stops)]
