@@ -76,7 +76,7 @@ scene[21] = bakery({ from = V(701.6, 4.1, 1.4), to = V(701.2, 4.1, 0.6), look = 
 	{ who = "Mom", at = { 700, -5, 14 }, pose = "knead", face = "guarded", talk = true } })
 scene[22] = bakery({ from = V(701, 5, 2.4), look = V(700, 4.4, -5), lookTo = V(700, 9, -5), fov = 42 }, {
 	{ who = "Mom", at = { 700, -5, 14 }, pose = "knead", face = "guarded" } })
-scene[19] = { look = "night", cam = { from = V(3.4, 3.6, 6), to = V(3.2, 3.6, 5.4), look = V(0.4, 3.5, 0), fov = 42 }, actors = {
+scene[19] = { look = "dusk", cam = { from = V(3.4, 3.6, 6), to = V(3.2, 3.6, 5.4), look = V(0.4, 3.5, 0), fov = 42 }, actors = {
 	{ who = "Dad", at = { -0.7, 0, 62 }, pose = "kneel", face = "happy", talk = true },
 	{ who = "Juno", at = { 1.9, 0.2, -70 }, pose = "idle", prop = "Scarf", face = "flat", y = -0.9 } } }
 
