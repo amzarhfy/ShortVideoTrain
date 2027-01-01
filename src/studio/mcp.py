@@ -6,6 +6,8 @@ python src/studio/mcp.py luau FILE.luau               run a Luau file in the ope
 python src/studio/mcp.py shot NAME X,Y,Z X,Y,Z        photo from a camera position, looking at a point
 Images are saved to renders/. Photos take turns through a lock file, because all callers share one viewport.
 """
+import ctypes
+import ctypes.wintypes
 import base64
 import json
 import os
@@ -99,6 +101,23 @@ def show(result, tag):
         sys.exit(1)
 
 
+def unminimise():
+    """Studio's photos are blank while it is minimised; put it back behind the other windows, without taking focus."""
+    user = ctypes.windll.user32
+    hwnd = ctypes.wintypes.HWND
+
+    @ctypes.WINFUNCTYPE(ctypes.c_bool, hwnd, ctypes.wintypes.LPARAM)
+    def each(h, _):
+        title = ctypes.create_unicode_buffer(200)
+        user.GetWindowTextW(hwnd(h), title, 200)
+        if title.value.endswith("- Roblox Studio") and user.IsIconic(hwnd(h)):
+            user.ShowWindow(hwnd(h), 4)  # SW_SHOWNOACTIVATE
+            user.SetWindowPos(hwnd(h), hwnd(1), 0, 0, 0, 0, 0x13)  # to the bottom; no move, resize or focus
+            time.sleep(1.5)
+        return True
+    user.EnumWindows(each, 0)
+
+
 class CameraLock:
     path = ROOT / "renders" / ".camera.lock"
 
@@ -107,6 +126,7 @@ class CameraLock:
         while True:
             try:
                 os.close(os.open(self.path, os.O_CREAT | os.O_EXCL))
+                unminimise()
                 return
             except FileExistsError:
                 try:
