@@ -37,10 +37,18 @@ local function enter(i)
 	Stage.setup(s)
 	current = i
 end
+Stage.keep = true
+local warm = 0 -- while the slate is up, show every shot once so nothing loads on camera
 workspace:GetAttributeChangedSignal("Go"):Connect(function() now = -LEAD end)
 run:BindToRenderStep("Director", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	cam.CameraType = Enum.CameraType.Scriptable
 	if workspace:GetAttribute("Go") then now += dt / SLOW end
+	if not workspace:GetAttribute("Go") then
+		warm += dt
+		local w = math.floor(warm / 1.2) + 1
+		if w > #job then w = 1 end
+		if w ~= current then enter(w) end
+	elseif now < 0 and current ~= 1 then enter(1) end
 	local i = current or 1
 	while i < #job and now >= job[i].stop - job[1].start do i += 1 end
 	if i ~= current then enter(i) end
