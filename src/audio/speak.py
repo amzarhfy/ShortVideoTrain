@@ -1,4 +1,6 @@
-"""Speak many lines with VoiceStudio's VoxCPM2 engine, its weights squeezed to 8 bits so this laptop can keep up.
+"""Speak many lines with VoiceStudio's VoxCPM2 engine, in a number format this laptop runs fast.
+
+8-bit weights were tried: the one test ran on for over 30 s on an 8 s line.
 
 Runs in the engine's own Python (voices.py starts it):  python speak.py JOBS.json [THREADS]
 JOBS.json: [{"text", "how" (acting direction or voice description), "ref" (voice sample or null), "seed", "out"}]
@@ -18,18 +20,16 @@ if jobs:
     t = time.time()
     path = glob.glob(os.path.expandvars(r"%LOCALAPPDATA%\OmniVoice\hf_cache\models--openbmb--VoxCPM2\snapshots\*"))[0]
     model = VoxCPM.from_pretrained(path, load_denoiser=False, optimize=False, device="cpu")
-    torch.backends.quantized.engine = "onednn"
-    for part in ("base_lm", "residual_lm", "feat_encoder", "feat_decoder"):
-        torch.ao.quantization.quantize_dynamic(getattr(model.tts_model, part), {torch.nn.Linear}, torch.qint8, inplace=True)
     print(f"loaded in {time.time() - t:.0f} s", flush=True)
 for j in jobs:
     t = time.time()
+    most = 25 + len(j["text"]) * 7 // 10  # steps of 0.16 s; about twice what the line needs
     torch.manual_seed(j["seed"])
     x = model.generate(text=f"({j['how']}){j['text']}", reference_wav_path=j["ref"], cfg_value=j.get("cfg", 2.0),
-                       inference_timesteps=10, max_len=max(60, len(j["text"]) * 2), retry_badcase=False, retry_badcase_max_times=1)
+                       inference_timesteps=10, max_len=most, retry_badcase=False, retry_badcase_max_times=1)
     with wave.open(j["out"] + ".part", "wb") as w:
         w.setparams((1, 2, model.tts_model.sample_rate, 0, "NONE", ""))
         w.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes())
     os.replace(j["out"] + ".part", j["out"])
     secs = len(x) / model.tts_model.sample_rate
-    print(f"{time.time() - t:4.0f} s for {secs:.1f} s  {j['out']}", flush=True)
+    print(f"{time.time() - t:4.0f} s for {secs:.1f} s  {j['out']}{'  RAN ON' if secs > most * 0.16 - 0.3 else ''}", flush=True)
