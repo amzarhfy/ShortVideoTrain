@@ -36,6 +36,7 @@ local PLUMB = { Glass = true, Scarf = true, Strings = true } -- held props that 
 
 local Stage = {}
 local shot, actors, folder, key
+local pieces = {}
 -- evening looks: a warm lamp beside the camera so faces stay readable { brightness, color }
 local KEYS = { dusk = { 1.6, Color3.fromRGB(255, 196, 146) }, gloom = { 2.2, Color3.fromRGB(255, 170, 128) } }
 
@@ -101,6 +102,7 @@ local function park()
 		end
 	end
 	for _, d in shot.dressing or {} do d.model:PivotTo(CFrame.new(0, -60, 0)) end
+	if shot.fx then shot.built.fx.Parent = nil end
 	if key then key.Position = V3(0, -60, 0) end
 end
 
@@ -113,12 +115,28 @@ function Stage.clear()
 	actors = {}
 end
 
+-- shot.sets names set pieces from ServerStorage.Sets that stand in the world only during the shots that ask for them.
+local function showSets(s)
+	local store = RS:FindFirstChild("Sets") or game:GetService("ServerStorage"):FindFirstChild("Sets")
+	local out = workspace:FindFirstChild("Sets") or Instance.new("Folder")
+	out.Name, out.Parent = "Sets", workspace
+	for _, m in out:GetChildren() do
+		if not table.find(s.sets or {}, m.Name) then m.Parent = nil end
+	end
+	for _, n in s.sets or {} do
+		pieces[n] = pieces[n] or store[n]:Clone()
+		pieces[n].Parent = out
+	end
+end
+
 function Stage.setup(s)
 	if Stage.keep then
 		if shot then park() end
 		shot = s
 		if s.built then
 			actors, folder, key = s.built.actors, s.built.folder, s.built.key
+			if s.fx then s.built.fx.Parent = workspace end
+			showSets(s)
 			return
 		end
 		actors = {}
@@ -164,7 +182,15 @@ function Stage.setup(s)
 		for n = 1, spec.balloons or 0 do a.balloons[n] = newBalloon(0.85 + 0.3 * (n * 0.618 % 1)) end
 		actors[i] = a
 	end
-	if Stage.keep then s.built = { actors = actors, folder = folder, key = key } end
+	showSets(s)
+	-- shot.fx(folder, models) builds what is special to this shot and returns step(t); models are the actors in order
+	if s.fx then
+		local f, models = Instance.new("Folder"), {}
+		f.Name, f.Parent = "Fx", if Stage.keep then workspace else folder
+		for i, a in actors do models[i] = a.model end
+		s.stepFx, s.fxFolder = s.fx(f, models), f
+	end
+	if Stage.keep then s.built = { actors = actors, folder = folder, key = key, fx = s.fxFolder } end
 end
 
 local ZERO = { 0, 0, 0 }
@@ -295,6 +321,7 @@ end
 function Stage.step(t)
 	setDressing(t)
 	for _, a in actors do stepActor(a, t) end
+	if shot.stepFx then shot.stepFx(t) end
 	local c = shot.cam
 	local u = smooth(t / (shot.length or 2))
 	local eye, look = c.from:Lerp(c.to or c.from, u), c.look:Lerp(c.lookTo or c.look, u)
