@@ -224,7 +224,7 @@ section(office, "Window", function(m)
 				pcall(function() p.DoubleSided = true end)
 				local lining = p:Clone()
 				lining:ClearAllChildren() -- drop the copied SurfaceAppearance
-				lining.Name, lining.CFrame, lining.Parent = "Lining", p.CFrame + V(0, -0.1, -0.12), p.Parent
+				lining.Name, lining.CFrame, lining.Parent = "Lining", p.CFrame + V(0, 0.35, -0.12), p.Parent
 			elseif p:IsA("SurfaceAppearance") then p:Destroy() end
 		end
 	end
