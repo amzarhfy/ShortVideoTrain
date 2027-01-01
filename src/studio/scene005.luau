@@ -123,7 +123,7 @@ scene[13] = { look = "day", cam = { from = V(-4.5, 5, 9), to = V(-3, 8.5, 11), l
 	{ who = "Barber", at = { 1, -4.2, 6 }, balloons = 4, face = "neutral" },
 	{ who = "TownB", at = { 1.9, -8.4, -6 }, balloons = 3, face = "happy" }, { who = "TownA", at = { 1.1, -12.6, 4 }, balloons = 2, face = "neutral" },
 	{ who = "TownD", at = { 1.8, -16.8 }, balloons = 5, face = "happy" }, { who = "Fishmonger", at = { 1.2, -21 }, balloons = 7, face = "happy" } } }
-scene[14] = inShop({ from = V(1001, 5.2, 8.2), to = V(1000.8, 5.2, 7.2), look = V(1000, 5, -0.6), fov = 44 }, { { who = "Baker", at = { 1000, -0.6, 6 }, pose = "present", face = "happy", face2 = "sly", faceAt = 0.9, talk = true, balloons = 1, balloonAt = 0.6, height = 1.4, offset = 1.3 } })
+scene[14] = inShop({ from = V(1001, 5.2, 8.2), to = V(1000.8, 5.2, 7.2), look = V(999.5, 5, -0.6), fov = 50 }, { { who = "Baker", at = { 1000, -0.6, 6 }, pose = "present", face = "happy", face2 = "sly", faceAt = 0.9, talk = true, balloons = 1, balloonAt = 0.6, height = 1.4, offset = 1.3 } })
 scene[14].fx = function(f, m)
 	local loaf = block(f, V(0.8, 0.7, 1.7), rgb(140, 146, 132), Enum.Material.Slate)
 	local mesh = Instance.new("SpecialMesh")
@@ -390,7 +390,7 @@ local function bloody(f, model)
 end
 scene[59] = atBridge({ from = V(1400.6, 5.6, 15.6), to = V(1400, 4.6, 14), look = V(1395, -1.6, 6), fov = 42 }, { her({ 1394, 5.4, 52 }, { y = -3.5, pose = "cradle" }), { who = "Dad", at = { 1396, 8 }, y = -3.5, face = "shocked" } }, { blood = gone, dark = gone })
 scene[59].fx = function(f, m)
-	return all(bloody(f, m[1]), function() lying(m[2], V(1395.4, -2.5, 7.2), -52) end)
+	return all(bloody(f, m[1]), function() lying(m[2], V(1395.4, -2.5, 7.2), -52) require(RS.Face)(m[2], "neutral_blink") end) -- eyes shut
 end
 scene[60] = atBridge({ from = V(1398.6, 2.6, 11), to = V(1398.2, 2.3, 10.5), look = V(1394.7, -0.3, 6.1), fov = 50 }, { her({ 1394, 5.4, 46 }, { y = -3.5, pose = "cradle", pose2 = "palms", when = 0.2, face = "wide-eyed" }) }, { blood = gone, dark = gone })
 scene[60].fx = function(f, m) return bloody(f, m[1]) end
