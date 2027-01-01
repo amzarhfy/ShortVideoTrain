@@ -17,5 +17,5 @@ Part 2:
 Music by Kevin MacLeod (incompetech.com)
 Licensed under Creative Commons: By Attribution 4.0
 http://creativecommons.org/licenses/by/4.0/
-"Hidden Agenda", "Marty Gots a Plan", "Unseen Horrors", "Bittersweet", "Hush", "Reign Supreme", "Sneaky Snitch", "Heartbreaking", "Echoes of Time v2"
+"Darkest Child", "Relent", "Ghost Processional", "Unseen Horrors", "Promising Relationship", "Long Note Two", "Hush", "Reign Supreme", "Dark Standoff", "Lost Time", "Wounded", "Past the Edge", "Seventh Seal", "Deep Noise"
 ```

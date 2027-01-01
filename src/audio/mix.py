@@ -7,7 +7,7 @@ VIDEO must start on the first frame of shot A; its own sound is dropped, and if 
 frame is held. The whole soundtrack is mastered every time and a section is cut out of it, so sections
 made alone match each other in level and music.
 """
-import argparse, json, math, re, subprocess, urllib.parse, urllib.request
+import argparse, json, math, re, subprocess, urllib.parse, urllib.request, wave
 from array import array
 from pathlib import Path
 
@@ -16,6 +16,7 @@ from voices import AUDIO, EPISODE, FPS, OUT, ROOT, SR, load, read_wav, write_wav
 
 LUFS = -15       # master target
 DUCK = -8        # music under speech, dB, on top of the level below
+FX_DUCK = 0      # the same for effects
 FADE = 0.25      # seconds for the music to dip and come back
 
 # Kevin MacLeod, incompetech.com, CC BY 4.0: free for commercial use, but docs/CREDITS.md must go in the video's description
@@ -66,38 +67,91 @@ CUES = [
     (35, 3.25, "boom", -3),
 ]
 
+BEDS = []  # like MUSIC, but runs on underneath it and is never turned down for speech; also takes sounds005.py's loops
+
 if EPISODE == "005":
+    DUCK, FX_DUCK = -4, -4
     MUSIC = [
-        (1, 3, "Hidden Agenda", 0, -6),
+        (1, 3, "Darkest Child", 0, -3),
         # shot 4, the page cut in half, has no music
-        (5, 18, "Marty Gots a Plan", 0, -8),
-        (19, 24, "Unseen Horrors", 0, -5),
-        (25, 30, "Bittersweet", 0, -7),
-        (31, 32, "Unseen Horrors", 30, -6),
-        (33, 34, "Bittersweet", 40, -6),
-        (35, 43, "Hush", 0, -5),
-        (44, 45, "Reign Supreme", 53.1, -3),  # the swell, at 60 s, lands as her dress finishes turning red
+        (5, 12, "Relent", 0, -5),
+        (13, 18, "Ghost Processional", 18, -4),
+        (19, 24, "Unseen Horrors", 148.3, -1),          # its hit, at 151.5 s, lands on shot 20, the full window
+        (25, 30, "Promising Relationship", 3, -5),
+        (31, 32, "Long Note Two", 30, -2),
+        (33, 34, "Promising Relationship", 27, -4),
+        (35, 44, "Hush", 75.8, -1),                     # its hit, at 94.3 s, lands on shot 43, everyone's balloons
+        (44, 45, "Reign Supreme", 53.1, 0),             # the swell, at 60 s, lands as her dress finishes turning red
         # shot 46, the Seamstress standing in the silence, has no music
-        (47, 49, "Sneaky Snitch", 0, -7),
-        (50, 55, "Heartbreaking", 0, -7),
-        (56, 58, "Hidden Agenda", 0, -6),
-        (59, 64, "Heartbreaking", 30, -6),
-        (65, 69, "Echoes of Time v2", 0, -6),
-        (71, 77, "Heartbreaking", 60, -6),
+        (47, 49, "Dark Standoff", 0, -3),
+        (50, 55, "Lost Time", 3, -3),
+        (56, 58, "Long Note Two", 120.7, -1),           # its hit, at 126 s, lands on shot 58, the river
+        (59, 64, "Wounded", 72, -2),
+        (65, 69, "Past the Edge", 19, -4),
+        (71, 77, "Seventh Seal", 29.5, 1),              # its peak, from 43.5 s, lands on shot 77, Juno changing; then it stops dead
     ]
+    BEDS = [
+        (1, 3, "amb_night", 0, -12),
+        (5, 18, "amb_shop", 0, -17), (5, 18, "Deep Noise", 0, -16),
+        (19, 24, "amb_night", 0, -9), (19, 24, "amb_dread", 0, -12),
+        (25, 30, "amb_shop", 0, -17), (25, 30, "Deep Noise", 20, -15),
+        (31, 32, "amb_night", 8, -9), (31, 32, "amb_dread", 9, -11),
+        (33, 42, "Deep Noise", 30, -12), (38, 43, "amb_dread", 4, -12),
+        (43, 46, "amb_storm", 0, -7),
+        (47, 49, "Deep Noise", 60, -12),
+        (50, 55, "amb_night", 3, -10), (50, 55, "Deep Noise", 70, -13),
+        (56, 61, "amb_river", 0, -11), (56, 61, "amb_dread", 2, -12),
+        (62, 62, "amb_dread", 11, -7),
+        (63, 77, "amb_night", 5, -13), (63, 77, "amb_dread", 0, -13),
+        (78, 78, "amb_night", 12, -6), (78, 79, "amb_dread", 15, -10),
+    ]
+    beats = lambda n, level, *at: [(n, x, "heartbeat", level) for x in at]
     CUES = [
-        (4, 0.3, "snip", -4), (4, 0.45, "whoosh", -14), (12, 0.25, "snip", -6), (12, 0.4, "balloon", -14),
-        (14, 0.3, "balloon", -12), (14, 1.3, "snip", -8), (15, 0.3, "balloon", -12), (15, 1.25, "snip", -8),
-        (18, -0.22, "whoosh", -17), (20, 0.0, "boom", -8), (22, 0.3, "heartbeat", -9), (22, 1.3, "heartbeat", -8),
-        (29, 1.3, "snip", -15), (33, 0.0, "murmur", -20), (35, 0.4, "balloon", -8), (35, 1.5, "heartbeat", -9),
-        (36, 0.9, "heartbeat", -10), (38, -0.22, "whoosh", -13), (38, 1.0, "snip", -5), (39, 0.1, "whoosh", -12),
-        (39, 1.2, "gasp", -8), (40, 0.1, "murmur", -15),
-        (43, 0.35, "balloon", -11), (43, 0.51, "balloon", -13), (43, 0.67, "balloon", -14), (43, 0.83, "balloon", -15), (43, 0.5, "gasp", -9),
-        (44, 0.1, "whoosh", -12), (44, 1.4, "heartbeat", -10), (44, 2.6, "heartbeat", -8), (44, 3.7, "heartbeat", -7),
-        (45, -0.2, "whoosh", -8), (45, 0.35, "whoosh", -9), (45, 0.9, "whoosh", -8), (45, 0.9, "boom", -7), (45, 1.45, "whoosh", -8), (45, 2.0, "whoosh", -7), (45, 2.55, "whoosh", -7),
-        (46, 0.0, "boom", -3), (46, 2.3, "heartbeat", -9),
-        (49, 2.0, "snip", -7), (58, 0.2, "boom", -10), (63, 0.3, "balloon", -10), (66, 0.1, "whoosh", -16),
-        (70, 0.4, "snip", -10), (70, 0.5, "boom", -6), (77, 0.4, "balloon", -9), (77, 1.6, "heartbeat", -8), (79, 2.0, "snip", -4), (79, 2.1, "boom", -4),
+        # the storybook
+        (1, 0.0, "hit", -12), (1, 0.1, "bell", -12), (2, 0.0, "creak", -9), (2, 1.0, "swell", -15), (3, 0.3, "snip", -9), (3, 0.45, "balloon", -10),
+        (3, 1.15, "stitch", -6), (3, 1.75, "stitch", -6), (4, -2.7, "riser", -10), (4, 0.3, "snip", -1), (4, 0.3, "hit", -6), (4, 0.45, "whoosh", -12),
+        # the shop
+        (8, 0.9, "creak", -18), (9, 0.0, "door", -8), (9, 0.5, "steps", -12), (10, 0.3, "rubber", -19), (11, 0.9, "breath", -18),
+        (12, 0.25, "snip", -4), (12, 0.4, "balloon", -9), (12, 0.3, "swell", -14), (13, 0.0, "murmur", -14), (13, 1.2, "rubber", -15),
+        (14, 0.3, "balloon", -10), (14, 1.3, "snip", -7), (15, 0.3, "balloon", -10), (15, 1.25, "snip", -7), (16, 1.0, "creak", -18),
+        (17, 0.1, "door", -14), (18, 0.2, "swell", -8),
+        # the first night
+        (19, 0.0, "hit", -10), (19, 0.6, "rubber", -10), (19, 2.0, "rubber", -8), (20, -3.0, "riser", -10), (20, 0.0, "hit", -2), (20, 0.0, "sting", -6),
+        *beats(21, -6, 0.4, 1.5, 2.6), (21, 1.2, "creak", -11), (22, 0.3, "stitch", -4), (22, 1.3, "stitch", -4), *beats(22, -6, 0.5, 1.5),
+        (23, 0.9, "stitch", -6), (23, 2.3, "stitch", -4), *beats(23, -6, 0.1, 1.2, 2.2), (24, 1.0, "breath", -11), (24, 0.3, "swell", -15),
+        (25, 0.9, "crack", -2), (25, 1.0, "sting", -11), (25, 2.5, "crack", -7),
+        # Edmund
+        (26, 0.0, "door", -7), (26, 0.4, "steps", -10), (29, 1.0, "crack", -13), (30, 1.5, "swell", -9),
+        (31, 0.0, "hit", -7), (31, 0.5, "rubber", -14), (31, 2.9, "rubber", -7), (32, 0.3, "stitch", -5), (32, 1.4, "stitch", -5), *beats(32, -7, 0.2, 1.3, 2.2),
+        # the wedding
+        (33, 0.0, "bell", -5), (33, 0.0, "murmur", -14), (34, 0.3, "bell", -12), (35, 0.4, "balloon", -3), (35, 0.4, "hit", -6), (35, 0.45, "sting", -9),
+        *beats(36, -5, 0.1, 1.1), *beats(37, -6, 0.0, 1.0, 2.0), (37, 0.4, "stitch", -7), (37, 1.1, "stitch", -7), (37, 1.8, "stitch", -7),
+        (38, -0.22, "whoosh", -10), (38, 1.0, "snip", -3), (38, 1.1, "swell", -8), (39, 0.0, "hit", -7), (39, 1.2, "gasp", -4),
+        (40, 0.0, "murmur", -13), (40, 1.4, "murmur", -14), *beats(41, -4, 0.1, 0.9), (42, 0.9, "swell", -5),
+        (43, 0.0, "hit", -2), (43, 0.35, "balloon", -6), (43, 0.51, "balloon", -7), (43, 0.67, "balloon", -8), (43, 0.83, "balloon", -8), (43, 0.5, "gasp", -4),
+        (43, 0.7, "rubber", -6), (44, 0.0, "lies", -8), (44, 0.1, "thunder", -11), *beats(44, -5, 0.5, 1.4, 2.2, 2.9, 3.5, 4.0),
+        (45, -0.2, "whoosh", -5), (45, 0.2, "thunder", -4), (45, 0.35, "whoosh", -6), (45, 0.3, "riser", -3), (45, 0.9, "whoosh", -5), (45, 0.9, "hit", -4),
+        (45, 0.5, "stitch", -4), (45, 1.1, "stitch", -4), (45, 1.6, "stitch", -4), (45, 1.45, "whoosh", -5), (45, 1.9, "crack", -4), (45, 2.0, "whoosh", -5), (45, 2.55, "whoosh", -5),
+        (46, 0.0, "hit", 0), (46, 0.0, "thunder", -5), *beats(46, -6, 1.2, 2.3), (46, 1.7, "bell", -11),
+        # thirty years
+        (48, 0.3, "creak", -14), (49, 2.0, "snip", -4), (49, 2.0, "hit", -9), (50, 0.2, "rubber", -14), (51, 0.9, "creak", -9),
+        (52, -1.1, "steps", -6), (52, 1.1, "creak", -6), (53, 1.3, "breath", -14), (54, 0.9, "heartbeat", -8), (55, 1.9, "stitch", -12),
+        # the river
+        (56, 0.6, "clink", -8), (57, 0.0, "sting", -12), (57, 0.8, "steps", -11), (58, -3.0, "riser", -7), (58, 0.0, "hit", -2), (58, 0.25, "splash", -1), (58, 0.9, "clink", -10),
+        *beats(59, -6, 0.3, 1.7), *beats(60, -7, 0.4, 2.0), *beats(61, -9, 1.0), (61, 1.0, "swell", -7),
+        (62, 0.0, "hit", -7), *((62, x, "stitch", -3) for x in (0.2, 0.95, 1.7, 2.45, 3.2)), *beats(62, -4, 0.5, 1.4, 2.2, 2.9, 3.6), (62, 2.8, "swell", -6),
+        (63, 0.0, "breath", -5), (63, 0.3, "balloon", -7), (64, 0.9, "sting", -14),
+        # now
+        (65, 1.6, "creak", -15), (66, 0.0, "swell", -12), (66, 0.1, "creak", -7), (67, 0.3, "heartbeat", -6), (68, 1.5, "crack", -11),
+        (69, 0.2, "swell", -4), (70, 0.35, "crack", -1), (70, 0.4, "hit", -3), (70, 0.4, "sting", -5), (71, 1.5, "crack", -6), *beats(71, -6, 0.6, 1.6, 2.6),
+        *((72, x, "snap", -5) for x in (0.8, 1.25, 1.7, 2.1, 2.45, 2.75, 3.1)), (72, 1.5, "creak", -8), *beats(72, -5, 0.3, 1.2, 2.0, 2.8),
+        (73, 0.3, "clink", -6), *beats(73, -4, 0.2, 0.9), (74, 0.5, "crack", -7), *beats(74, -4, 0.1, 0.8, 1.5), *beats(75, -3, 0.0, 0.6, 1.2),
+        (76, 0.0, "breath", -9), *beats(76, -3, 0.1, 0.65, 1.15, 1.6), (76, 1.4, "stitch", -1), (77, -1.0, "riser", -2), (77, 0.0, "hit", -4), (77, 0.4, "balloon", -6),
+        *beats(77, -2, 0.3, 0.75, 1.15, 1.5, 1.8), (77, 1.35, "crack", -2), (77, 2.0, "hit", 0), (77, 2.0, "sting", -3),
+        (78, 0.2, "bell", -9), *beats(78, -7, 1.0, 2.4),
+        # two pairs of eyes open in the dark, the shears close, and Juno says it
+        (79, 0.0, "hit", -7), (79, 0.75, "heartbeat", -3), (79, 1.15, "sting", -4), (79, 1.15, "hit", -3), (79, 1.4, "riser", -8),
+        (79, 2.9, "snip", 0), (79, 2.92, "hit", 1), (79, 3.55, "whisper_hold", -2),
     ]
 
 
@@ -121,12 +175,14 @@ def loudness(path):
 def track(name, start, seconds):
     """That part of the track at -20 LUFS, as stereo samples. Downloads the track the first time."""
     mp3 = TRACKS / f"{name}.mp3"
-    if not mp3.exists():
+    if (sounds.DIR / f"{name}.wav").exists():
+        mp3 = sounds.DIR / f"{name}.wav"
+    elif not mp3.exists():
         TRACKS.mkdir(parents=True, exist_ok=True)
         data = urllib.request.urlopen(TRACK_URL + urllib.parse.quote(mp3.name), timeout=60).read()
         mp3.write_bytes(data)
     cut = TRACKS / "cut.wav"
-    ffmpeg("-ss", start, "-t", seconds, "-i", mp3, "-ar", SR, "-ac", 2, cut)
+    ffmpeg("-stream_loop", -1, "-ss", start, "-t", seconds, "-i", mp3, "-ar", SR, "-ac", 2, cut)
     gain = db(-20 - loudness(cut)[0])
     return [s * gain for s in read_wav(cut)]
 
@@ -145,24 +201,29 @@ def stems(shots):
     talk = [(s["clip_start"], s["clip_end"]) for s in shots if s["clip"]]
     under = [max(0.0, max(1 - max(a - t / 100, t / 100 - b, 0) / FADE for a, b in talk)) for t in range(frames // (SR // 100) + 2)]
     music = array("d", bytes(16 * frames))
-    for first, last, name, begin, level in MUSIC:
+    for first, last, name, begin, level, duck, fade_in, fade_out in [(*m, DUCK, 0.15, 0.3) for m in MUSIC] + [(*b, 0, 0.5, 0.8) for b in BEDS]:
         a, b = round(shots[first - 1]["start"] * SR), round(shots[last - 1]["end"] * SR)
         loop = track(name, begin, (b - a) / SR + 0.1)
         for i in range(a, b):
             if (i - a) % 480 == 0:
-                gain = db(level + DUCK * under[i // 480]) * min(1, (i - a + 480) / SR / 0.15, (b - i) / SR / 0.3)
+                gain = db(level + duck * under[i // 480]) * min(1, (i - a + 480) / SR / fade_in, (b - i) / SR / fade_out)
             j = (i - a) * 2 % len(loop)
-            music[2 * i] = loop[j] * gain
-            music[2 * i + 1] = loop[j + 1] * gain
+            music[2 * i] += loop[j] * gain
+            music[2 * i + 1] += loop[j + 1] * gain
     write_wav(OUT / "music.wav", music, 2)
 
-    fx = array("d", bytes(8 * frames))
+    fx = array("d", bytes(16 * frames))
+    dips = [db(FX_DUCK * u) for u in under]
     for n, offset, name, level in CUES:
         at, gain = round((shots[n - 1]["start"] + offset) * SR), db(level)
-        for i, s in enumerate(read_wav(sounds.DIR / f"{name}.wav")):
-            if 0 <= at + i < frames:
-                fx[at + i] += s * gain
-    write_wav(OUT / "effects.wav", fx)
+        with wave.open(str(sounds.DIR / f"{name}.wav")) as w:
+            wide = w.getnchannels()
+        x = read_wav(sounds.DIR / f"{name}.wav")
+        for i in range(max(0, -at), min(len(x) // wide, frames - at)):
+            dip = gain * dips[(at + i) // 480]
+            fx[2 * (at + i)] += x[i * wide] * dip
+            fx[2 * (at + i) + 1] += x[i * wide + wide - 1] * dip
+    write_wav(OUT / "effects.wav", fx, 2)
 
 
 def soundtrack(shots):
@@ -172,7 +233,7 @@ def soundtrack(shots):
     stems(shots)
     room = "aecho=0.9:0.9:31|47|71:0.22|0.16|0.1"   # a little space, so the synths are less dry than the voice
     ffmpeg("-i", OUT / "voice.wav", "-i", OUT / "music.wav", "-i", OUT / "effects.wav", "-filter_complex",
-           f"[0]pan=stereo|c0=c0|c1=c0[v];[1]{room}[m];[2]pan=stereo|c0=c0|c1=c0,{room}[e];"
+           f"[0]pan=stereo|c0=c0|c1=c0[v];[1]{room}[m];[2]{room}[e];"
            "[v][m][e]amix=3:normalize=0:duration=first", "-c:a", "pcm_f32le", OUT / "premaster.wav")
     gain, out = LUFS - loudness(OUT / "premaster.wav")[0], OUT / "soundtrack.wav"
     for _ in range(3):   # the limiter takes a little loudness back, so correct for it

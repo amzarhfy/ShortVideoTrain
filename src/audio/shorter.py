@@ -11,7 +11,7 @@ import voices
 from voices import FPS, OUT, ROOT, load
 
 LIMIT = 179  # seconds; YouTube calls a vertical video a Short up to 180
-SKIP = {"005": {8, 14, 15, 16, 17, 18, 24, 50, 68}}[voices.EPISODE]
+SKIP = {"005": {8, 14, 15, 16, 17, 18, 24, 50, 63, 68}}[voices.EPISODE]
 
 
 def move(shot, n, by):
@@ -41,7 +41,8 @@ length = shots[-1]["end"]
 assert all(abs(a["end"] - b["start"]) < 0.002 for a, b in zip(shots, shots[1:])) and shots[0]["start"] == 0
 assert length <= LIMIT, f"{length:.1f}s: leave out more shots"
 mix.CUES = [(new[n], *rest) for n, *rest in mix.CUES if n in new]
-mix.MUSIC = [(min(kept), max(kept), *rest) for a, b, *rest in mix.MUSIC if (kept := [new[n] for n in range(a, b + 1) if n in new])]
+span = lambda plan: [(min(kept), max(kept), *rest) for a, b, *rest in plan if (kept := [new[n] for n in range(a, b + 1) if n in new])]
+mix.MUSIC, mix.BEDS = span(mix.MUSIC), span(mix.BEDS)
 print(f"{len(shots)} of {len(full)} shots, {length:.2f}s")
 
 if "--check" not in sys.argv:

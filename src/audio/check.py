@@ -5,8 +5,8 @@ where the captions say it does (start of each clip, and after each pause inside 
 """
 import json
 
-from mix import CUES, MUSIC
-from sounds import EFFECTS
+from mix import BEDS, CUES, MUSIC
+from sounds import DIR
 from voices import EPISODE, FPS, ROOT, SCRIPT, SR, load, read_wav, rms_bins
 
 shots = load()[0]
@@ -45,12 +45,12 @@ for shot, src in zip(shots, script):
 assert t > 61, f"only {t:.1f}s: part 1 must run a little over a minute"
 assert worst[0] < 0.15, f"caption and speech disagree: {worst[1]}"
 credits = (ROOT / "docs/CREDITS.md").read_text("utf-8")
-for first, last, name, *_ in MUSIC:
-    assert 1 <= first <= last <= len(shots) and name in credits, f"{name} is not credited"
+for first, last, name, *_ in MUSIC + BEDS:
+    assert 1 <= first <= last <= len(shots) and (name in credits or name.startswith("amb_")), f"{name} is not credited"
 if EPISODE == "004":
     swell = MUSIC[-1][3] + shots[-1]["clip_end"] - shots[MUSIC[-1][0] - 1]["start"]
     assert abs(swell - 59.6) < 0.3, f"the last track's swell misses the Seamstress by {swell - 59.6:+.1f}s: change its start in mix.py"
 for n, offset, name, _ in CUES:
-    assert name in EFFECTS and offset < shots[n - 1]["end"] - shots[n - 1]["start"], f"cue {n} {name} is after its shot"
+    assert (DIR / f"{name}.wav").exists() and offset < shots[n - 1]["end"] - shots[n - 1]["start"], f"cue {n} {name} is after its shot"
 print(f"ok: {len(shots)} shots, {t:.2f}s; worst caption error {worst[1]}; "
       f"after the {len(pauses)} pauses inside lines: " + ", ".join(f"{p:+.3f}" for p in pauses))
