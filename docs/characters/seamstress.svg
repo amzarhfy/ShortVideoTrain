@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1300" width="900" height="1300">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120b1c"/><stop offset="1" stop-color="#3a1426"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ff5a4a" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a4a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="coat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a3162e"/><stop offset="1" stop-color="#5c0a1d"/></linearGradient>
+    <linearGradient id="coatD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d1025"/><stop offset="1" stop-color="#3d0614"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe49a"/><stop offset=".5" stop-color="#d79a2e"/><stop offset="1" stop-color="#8a5a14"/></linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf4ec"/><stop offset="1" stop-color="#c9b6bf"/></linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f6fa"/><stop offset=".5" stop-color="#9aa3b5"/><stop offset="1" stop-color="#dfe4ee"/></linearGradient>
+    <radialGradient id="iris"><stop offset="0" stop-color="#ffd27a"/><stop offset=".5" stop-color="#ff4a3a"/><stop offset="1" stop-color="#7d0a1c"/></radialGradient>
+  </defs>
+  <rect width="900" height="1300" fill="url(#bg)"/>
+  <circle cx="450" cy="400" r="430" fill="url(#glow)"/>
+
+  <!-- captured balloons and threads -->
+  <g stroke="#ff8a7a" stroke-width="2.5" fill="none" opacity=".8">
+    <path d="M110 250 Q160 560 268 800"/><path d="M200 150 Q220 520 268 800"/><path d="M60 430 Q150 640 268 800"/>
+  </g>
+  <g fill="#c8142a"><ellipse cx="110" cy="195" rx="48" ry="58"/><ellipse cx="200" cy="95" rx="44" ry="54"/><ellipse cx="62" cy="375" rx="42" ry="52"/></g>
+  <g fill="#fff" opacity=".55"><ellipse cx="94" cy="172" rx="9" ry="16"/><ellipse cx="186" cy="74" rx="8" ry="15"/><ellipse cx="49" cy="355" rx="8" ry="14"/></g>
+
+  <!-- long ribbon-bound braids behind the body -->
+  <g fill="url(#hair)" stroke="#8d7480" stroke-width="4" stroke-linejoin="round">
+    <path d="M318 400 l-44 50 34 44 -46 50 34 46 -44 50 32 46 -38 52 30 44 -22 60 52 -50 28 -62 -14 -44 30 -52 -18 -46 30 -50 -14 -46 24 -60z"/>
+    <path d="M582 400 l44 50 -34 44 46 50 -34 46 44 50 -32 46 38 52 -30 44 22 60 -52 -50 -28 -62 14 -44 -30 -52 18 -46 -30 -50 14 -46 -24 -60z"/>
+  </g>
+  <g fill="#d41f38"><rect x="252" y="742" width="62" height="26" rx="6"/><rect x="586" y="742" width="62" height="26" rx="6"/></g>
+
+  <!-- coat tails -->
+  <path d="M296 770 L224 1130 L360 1060 L400 800z" fill="url(#coatD)" stroke="#f3e3cf" stroke-width="7" stroke-dasharray="16 9"/>
+  <path d="M604 770 L676 1130 L540 1060 L500 800z" fill="url(#coatD)" stroke="#f3e3cf" stroke-width="7" stroke-dasharray="16 9"/>
+
+  <!-- legs and boots -->
+  <g><rect x="330" y="800" width="114" height="330" rx="10" fill="#1d1424"/><rect x="456" y="800" width="114" height="330" rx="10" fill="#1d1424"/>
+    <rect x="322" y="1000" width="130" height="150" rx="12" fill="#f0e6da"/><rect x="448" y="1000" width="130" height="150" rx="12" fill="#f0e6da"/>
+    <g stroke="#a3162e" stroke-width="7"><path d="M350 1030h74M350 1062h74M350 1094h74M476 1030h74M476 1062h74M476 1094h74"/></g>
+    <rect x="318" y="1142" width="138" height="22" rx="6" fill="#1a0f16"/><rect x="444" y="1142" width="138" height="22" rx="6" fill="#1a0f16"/></g>
+
+  <!-- arms -->
+  <rect x="196" y="548" width="112" height="250" rx="14" fill="url(#coat)"/><rect x="592" y="548" width="112" height="250" rx="14" fill="url(#coat)"/>
+  <g fill="#f0e6da"><rect x="188" y="742" width="128" height="40" rx="8"/><rect x="584" y="742" width="128" height="40" rx="8"/></g>
+  <rect x="202" y="782" width="100" height="62" rx="14" fill="#1d1424"/><rect x="598" y="782" width="100" height="62" rx="14" fill="#1d1424"/>
+  <!-- pin-cushion shoulders -->
+  <g><ellipse cx="252" cy="548" rx="76" ry="46" fill="#d41f38"/><ellipse cx="648" cy="548" rx="76" ry="46" fill="#d41f38"/>
+    <g stroke="url(#steel)" stroke-width="5" stroke-linecap="round"><path d="M214 530l-26-52M240 514l-12-58M268 514l6-60M294 530l20-48M606 530l-20-48M632 514l-6-60M660 514l12-58M686 530l26-52"/></g>
+    <g fill="url(#gold)"><circle cx="188" cy="476" r="9"/><circle cx="228" cy="454" r="9"/><circle cx="274" cy="452" r="9"/><circle cx="314" cy="480" r="9"/><circle cx="586" cy="480" r="9"/><circle cx="626" cy="452" r="9"/><circle cx="672" cy="454" r="9"/><circle cx="712" cy="476" r="9"/></g></g>
+
+  <!-- torso -->
+  <rect x="308" y="540" width="284" height="280" rx="14" fill="url(#coat)"/>
+  <path d="M390 540 L450 800 L510 540z" fill="#f0e6da"/>
+  <g stroke="#a3162e" stroke-width="6" stroke-linecap="round"><path d="M408 580l84 34M492 580l-84 34M418 634l64 30M482 634l-64 30M430 688l42 24M472 688l-42 24"/></g>
+  <g fill="none" stroke="url(#gold)" stroke-width="6"><path d="M330 570q26 40 0 80t0 80q16 40 44 50"/><path d="M570 570q-26 40 0 80t0 80q-16 40 -44 50"/><path d="M390 540L450 800 510 540"/></g>
+  <!-- belt of thread spools -->
+  <rect x="300" y="778" width="300" height="34" rx="6" fill="#1d1424"/>
+  <g><g id="sp"><rect x="322" y="766" width="46" height="10" rx="3" fill="url(#gold)"/><rect x="327" y="776" width="36" height="42" fill="#e22b3f"/><rect x="322" y="818" width="46" height="10" rx="3" fill="url(#gold)"/></g>
+    <use href="#sp" x="70"/><use href="#sp" x="140"/><use href="#sp" x="210"/></g>
+
+  <!-- fan collar -->
+  <path d="M300 560 L216 400 L300 450 L330 372 L378 470 L450 500 L522 470 L570 372 L600 450 L684 400 L600 560 Q450 620 300 560z" fill="#f0e6da" stroke="url(#gold)" stroke-width="7" stroke-linejoin="round"/>
+
+  <!-- head -->
+  <rect x="346" y="286" width="208" height="204" rx="58" fill="#f4dccf"/>
+  <!-- porcelain half mask -->
+  <path d="M450 290 h48 q56 0 56 58 v62 q-46 26 -104 4z" fill="#fffaf5" stroke="url(#gold)" stroke-width="5"/>
+  <path d="M520 296l-14 32 16 18-12 26" fill="none" stroke="#b9a7ad" stroke-width="3"/>
+  <!-- eyes: needle pupils -->
+  <g><ellipse cx="405" cy="384" rx="23" ry="27" fill="url(#iris)"/><ellipse cx="405" cy="384" rx="4" ry="22" fill="#1a0508"/><circle cx="413" cy="373" r="5" fill="#fff"/>
+    <ellipse cx="498" cy="384" rx="23" ry="27" fill="url(#iris)"/><ellipse cx="498" cy="384" rx="4" ry="22" fill="#1a0508"/><circle cx="506" cy="373" r="5" fill="#fff"/></g>
+  <g stroke="#2a141c" stroke-width="7" stroke-linecap="round" fill="none"><path d="M376 366q26 -24 54 -4M472 362q28 -20 54 4"/><path d="M380 334l44 10M522 334l-44 10" stroke-width="6"/></g>
+  <!-- stitched smile -->
+  <path d="M398 440 Q450 478 504 438" fill="none" stroke="#a3162e" stroke-width="6" stroke-linecap="round"/>
+  <g stroke="#a3162e" stroke-width="4" stroke-linecap="round"><path d="M396 430v18M412 440v18M488 440v18M505 428v18"/></g>
+
+  <!-- hair: blunt fringe and top-knots pinned with giant bobbins -->
+  <path d="M334 380 Q318 246 450 240 Q582 246 566 380 L548 330 L524 352 L504 318 L478 346 L452 314 L426 346 L400 318 L378 352 L354 330z" fill="url(#hair)" stroke="#8d7480" stroke-width="4" stroke-linejoin="round"/>
+  <g fill="url(#hair)" stroke="#8d7480" stroke-width="4"><circle cx="350" cy="236" r="52"/><circle cx="550" cy="236" r="52"/></g>
+  <g fill="none" stroke="#b9a3ae" stroke-width="5"><path d="M322 236q28 -36 56 0M326 252q24 -22 48 0M522 236q28 -36 56 0M526 252q24 -22 48 0"/></g>
+  <g stroke="url(#steel)" stroke-width="8" stroke-linecap="round"><path d="M292 176L404 292M608 176L496 292"/></g>
+  <g fill="#d41f38" stroke="url(#gold)" stroke-width="5"><circle cx="290" cy="174" r="17"/><circle cx="610" cy="174" r="17"/></g>
+
+  <!-- giant shears -->
+  <g transform="translate(668 830) rotate(14)">
+    <path d="M-12 -20 L-34 -420 L8 -60z" fill="url(#steel)" stroke="#5a6273" stroke-width="3"/><path d="M12 -20 L38 -420 L-6 -60z" fill="url(#steel)" stroke="#5a6273" stroke-width="3"/>
+    <circle cx="0" cy="-44" r="13" fill="url(#gold)"/>
+    <g fill="none" stroke="url(#gold)" stroke-width="18"><ellipse cx="-40" cy="52" rx="34" ry="54" transform="rotate(18 -40 52)"/><ellipse cx="40" cy="52" rx="34" ry="54" transform="rotate(-18 40 52)"/></g>
+  </g>
+  <text x="450" y="1246" text-anchor="middle" font-family="Georgia, serif" font-size="46" fill="#f0e6da" letter-spacing="6">THE SEAMSTRESS</text>
+</svg>

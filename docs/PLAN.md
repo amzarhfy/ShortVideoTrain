@@ -8,7 +8,8 @@ Claude writes, builds and renders the videos. The earlier planner/executor split
 
 A continuing story with dialogue, in the "In this town" format, judged against the two reference videos. Characters, town and plot are original.
 
-- **Renderer:** Blender 5.3, scripted in Python (`src/blender/`). Replaces the three.js draft in `src/renderer/`.
+- **Renderer:** Roblox Studio, driven through its official Claude connection and screen-recorded live. Chosen for its asset library. The Blender still (`src/blender/`) is the fallback.
+- **Villain:** the Seamstress, an original design (`docs/characters/seamstress.svg`). She collects the balloons of people's lies.
 - **Voices:** edge-tts, one voice per character, plus music and effects.
 - **Captions:** short white phrases with a black outline.
 - **Script:** `scripts/004-the-one-who-never-lied.json` (Part 1, about 60s spoken).
