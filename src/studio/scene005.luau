@@ -253,11 +253,19 @@ scene[37].fx = function(f, m)
 	return function() for p, k in marks do p.CFrame = hand(m[1], k[1]) * k[2] end end
 end
 -- every morning, from behind: he smiles at her and cuts his own string with her scissors
-scene[38] = inShop({ from = V(1002, 4.9, 8), to = V(1001.4, 4.5, 6.4), look = V(1000, 4.7, -1), lookTo = V(1000.2, 4.2, 0), fov = 42 }, { clara({ at = { 999.4, -5, 4 }, pose = "clutch", face = "happy" }), edmund({ 1000.3, 0, 184 }, { pose = "behind", prop = "Scissors" }) }, { hook = false })
+scene[38] = inShop({ from = V(1000.4, 5, 12), to = V(1000.6, 4.6, 10.2), look = V(1000.2, 4.9, -1), lookTo = V(1000.4, 4.5, 0), fov = 42 }, { clara({ at = { 1002.2, -3.4, -24 }, pose = "clutch", face = "happy" }), edmund({ 999.2, 0, 160 }, { pose = "behind" }) }, { hook = false })
 scene[38].fx = function(f, m)
 	crack(m[1], 1)
-	local step = FX.snip(f, { at = V(1000.9, 4.2, 1.5), hold = V(1000.6, 3, 1), balloon = V(1001.3, 7.2, 1.3), scale = 1.1, drift = V(0.5, 0, 0.2) })
-	return function(t) step(t - 1) end
+	local step = FX.snip(f, { at = V(1000.4, 4.4, 1.7), hold = V(1000.3, 2.9, 1.5), balloon = V(1000.4, 7.4, 0.6), scale = 1, drift = V(0.2, 0, -0.1) })
+	local stolen = workspace.Shop.SmallScissors:Clone() -- the pair missing from her hook
+	stolen:ScaleTo(stolen:GetScale() * 1.5)
+	stolen.Parent = f
+	local turn = stolen:GetPivot().Rotation
+	return function(t)
+		step(t - 1)
+		local lift = ease(t, 0.3, 0.9) * 0.9 - ease(t, 1.2, 1.9) * 0.7
+		stolen:PivotTo(C(hand(m[2], "Right", 1.1).Position + V(0.1, 0.3 + lift, 0.75)) * CFrame.Angles(0, 0, rad(180 + math.sin(clamp(t - 0.9, 0, 0.3) * 20) * 9)) * turn)
+	end
 end
 local function unveil(model)
 	local weld = model.Veil.Crown:FindFirstChild("VeilWeld")
@@ -338,22 +346,22 @@ end
 scene[50] = onRoof({ from = V(1196, -1, 36), to = V(1199, 6, 24), look = V(1195.5, 1, 9), lookTo = V(1200.4, 5.6, 4), fov = 40 }, { her({ 1201.2, 4.6, -12 }, { pose = "idle", pose2 = "reach", when = 1.1 }) })
 scene[50].fx = function(f) return FX.rise(f, { from = V(1194, -5, 10), to = V(1199.6, 8.2, 7.4), hold = V(1199.4, 5, 7), length = 1.9, scale = 1.2 }) end
 local CHAIR = { 1195.4, -3, 28 }
-scene[51] = onRoof({ from = V(1198.4, 5.2, 4), to = V(1200, 5.6, 15), look = V(1195.6, 4.6, -3), lookTo = V(1199.8, 6.6, -9), fov = 44 }, { her(CHAIR, { y = 0.5, pose = "sit" }) })
+scene[51] = onRoof({ from = V(1198.4, 5.2, 4), to = V(1200, 5.6, 15), look = V(1195.6, 4.6, -3), lookTo = V(1198.2, 6.2, -9), fov = 46 }, { her(CHAIR, { y = 0.5, pose = "sit" }) })
 
 ---------------------------------------------------------------- 52-64 the man who climbed
 scene[52] = onRoof({ from = V(1199.6, 4.8, -0.6), to = V(1199, 4.8, -1.4), look = V(1194.4, 4.4, -8.4), fov = 42 }, { { who = "Dad", at = { 1194, -9, 34 }, pose = "present", face = "neutral" } })
 scene[52].fx = function(f, m)
 	local lamp, frame = block(f, V(0.5, 0.6, 0.5), rgb(255, 196, 96), Enum.Material.Neon), block(f, V(0.7, 0.12, 0.7), rgb(50, 36, 28))
 	local glow = Instance.new("PointLight")
-	glow.Color, glow.Range, glow.Brightness, glow.Parent = rgb(255, 180, 90), 14, 2, lamp
+	glow.Color, glow.Range, glow.Brightness, glow.Parent = rgb(255, 180, 90), 12, 0.5, lamp
 	return function()
 		local h = hand(m[1], "Right", 1.1).Position
-		lamp.Position, frame.Position = h - V(0, 0.55, 0), h - V(0, 0.2, 0)
+		lamp.Position, frame.Position = h - V(0.6, 1.15, 0), h - V(0.6, 0.8, 0)
 	end
 end
 scene[53] = onRoof({ from = V(1199.9, 5.2, 0.4), to = V(1199.5, 5.2, -0.3), look = V(1197.5, 5, -5), fov = 38 }, { { who = "Dad", at = { 1197.5, -5, 24 }, face = "neutral", pose = "idle", pose2 = "lean", when = 0.5, talk = true } })
-scene[54] = onRoof({ from = V(1198.4, 5.4, 2), to = V(1197.8, 5.4, 1), look = V(1195.4, 5.1, -3), fov = 36 }, { her(CHAIR, { y = 0.5, pose = "sit", face = "cold", face2 = "wide-eyed", faceAt = 0.9 }) })
-scene[55] = onRoof({ from = V(1200.9, 5.4, 10.4), to = V(1200.7, 5.2, 9), look = V(1200.4, 4.7, -2), fov = 42 }, { her({ 1198, -2, 62 }, { pose = "idle", pose2 = "present", when = 1.8, prop = "Scarf", face = "smile" }), { who = "Dad", at = { 1202.9, -2, -62 }, face = "neutral", face2 = "happy", faceAt = 2.6, pose = "idle", pose2 = "hold", when = 2.6 } })
+scene[54] = onRoof({ from = V(1198.6, 5.4, 3), to = V(1198.2, 5.4, 2), look = V(1195.4, 5.2, -3), fov = 40 }, { her(CHAIR, { y = 0.5, pose = "sit", face = "cold", face2 = "wide-eyed", faceAt = 0.9 }) })
+scene[55] = onRoof({ from = V(1200.6, 5.6, 11.6), to = V(1200.5, 5.4, 10), look = V(1200.3, 4.9, -2), fov = 46 }, { her({ 1198.2, -2, 56 }, { pose = "idle", pose2 = "present", when = 1.8, prop = "Scarf", face = "smile" }), { who = "Dad", at = { 1202.5, -2, -56 }, face = "neutral", face2 = "happy", faceAt = 2.6, pose = "idle", pose2 = "hold", when = 2.6 } })
 local function atBridge(cam, actors, more)
 	local s = { set = "bridge", look = "starry", cam = cam, actors = actors }
 	for k, v in more or {} do s[k] = v end
@@ -384,17 +392,17 @@ scene[59] = atBridge({ from = V(1400.6, 5.6, 15.6), to = V(1400, 4.6, 14), look 
 scene[59].fx = function(f, m)
 	return all(bloody(f, m[1]), function() lying(m[2], V(1395.4, -2.5, 7.2), -52) end)
 end
-scene[60] = atBridge({ from = V(1397.6, 1.8, 10.2), to = V(1397.2, 1.6, 9.8), look = V(1394.8, -0.3, 6.6), fov = 40 }, { her({ 1394, 5.4, 46 }, { y = -3.5, pose = "cradle", pose2 = "palms", when = 0.2, face = "wide-eyed" }) }, { blood = gone, dark = gone })
+scene[60] = atBridge({ from = V(1398.6, 2.6, 11), to = V(1398.2, 2.3, 10.5), look = V(1394.7, -0.3, 6.1), fov = 50 }, { her({ 1394, 5.4, 46 }, { y = -3.5, pose = "cradle", pose2 = "palms", when = 0.2, face = "wide-eyed" }) }, { blood = gone, dark = gone })
 scene[60].fx = function(f, m) return bloody(f, m[1]) end
-scene[61] = atBridge({ from = V(1397.4, 0.8, 9.6), to = V(1396.9, 0.9, 9), look = V(1394.9, -0.1, 6.3), fov = 38 }, { her({ 1394, 5.4, 46 }, { y = -3.5, pose = "sew", face = "wide-eyed", face2 = "cold", faceAt = 1.4 }) }, { blood = gone, dark = gone })
+scene[61] = atBridge({ from = V(1398.4, 2, 10.9), to = V(1397.9, 1.8, 10.2), look = V(1394.7, 0, 6.1), fov = 46 }, { her({ 1394, 5.4, 46 }, { y = -3.5, pose = "sew", face = "wide-eyed", face2 = "cold", faceAt = 1.4 }) }, { blood = gone, dark = gone })
 scene[61].fx = function(f, m)
-	local needle = block(f, V(0.07, 1, 0.07), rgb(232, 236, 244), Enum.Material.Metal)
+	local needle = block(f, V(0.05, 0.8, 0.05), rgb(232, 236, 244), Enum.Material.Metal)
 	local red = bloody(f, m[1])
-	local thread = FX.thread(f, { points = { V(1393.2, 2.4, 7), V(1394.1, 1, 7.4), V(1395, 0.5, 7.7), V(1395.6, 0.9, 7.6) }, length = 1.6 })
+	local thread = FX.thread(f, { points = { V(1396.6, 2.6, 4.6), V(1396.4, 0.9, 5.6), V(1395.9, 0.2, 6.6), V(1395.5, 0.3, 7.1) }, length = 1.6 })
 	return function(t)
 		red(t)
 		thread(t - 0.3)
-		needle.CFrame = C(1395.6, 0.5, 7.6) * CFrame.Angles(0.3, 0, -0.35)
+		needle.CFrame = C(1395.5, 0, 7.1) * CFrame.Angles(0.3, 0, -0.35)
 	end
 end
 -- nothing but the thread
@@ -424,12 +432,12 @@ local function lie(more) -- the Seamstress with her own balloon
 	more.balloons, more.height, more.offset = 1, 2.6, -1.2
 	return more
 end
-scene[65] = onRoof({ from = V(1200.6, 5.2, 7.4), to = V(1201.2, 5, 9), look = V(1195.6, 5, -3), lookTo = V(1204.6, 4.6, 2.2), fov = 42 }, { her(CHAIR, lie({ y = 0.5, pose = "sit", talk = true })), juno({ 1204.6, 2.2, -38 }, { pose = "sit", prop = "Scarf" }) })
-scene[66] = onRoof({ from = V(1203.2, 5.9, 5), to = V(1202.6, 5.7, 3.4), look = V(1200.2, 4.6, -9.6), fov = 42 }, { juno({ 1202.4, -1.6, 194 }, { pose = "idle", talk = true, height = 3.4 }), { who = "DadStitched", at = { 1200, -10.8 }, face = "sad" } }, { open = { 0.1, 1.5 } })
+scene[65] = onRoof({ from = V(1200.2, 5.2, 7.6), to = V(1200.4, 5, 11), look = V(1195.6, 5, -3), lookTo = V(1204.5, 4.9, 2.2), fov = 44 }, { her(CHAIR, lie({ y = 0.5, pose = "sit", talk = true })), juno({ 1204.6, 2.2, -38 }, { pose = "sit", prop = "Scarf" }) })
+scene[66] = onRoof({ from = V(1201.6, 6.1, 6.4), to = V(1201.2, 5.9, 4.6), look = V(1200.6, 4.9, -9.6), fov = 42 }, { juno({ 1202.9, -1.4, 200 }, { pose = "idle", talk = true, height = 3.4 }), { who = "DadStitched", at = { 1200, -10.8 }, face = "sad" } }, { open = { 0.1, 1.5 } })
 local DAD, GIRL = { 1198.9, -6, 70 }, { 1202.4, -6, -70 }
-scene[67] = onRoof({ from = V(1201.5, 5.1, 1), to = V(1201.3, 5, 0), look = V(1200.9, 4.6, -6), fov = 42 }, { { who = "DadStitched", at = DAD, face = "sad", face2 = "tear", faceAt = 1, pose = "idle", pose2 = "reach", when = 0.4 }, juno({ 1202.4, -6, -60 }, { pose = "clutch", prop = "Scarf" }) }, { open = CURTAINS_OPEN })
+scene[67] = onRoof({ from = V(1201.2, 5.3, 4), to = V(1201, 5.2, 2.6), look = V(1200.7, 4.8, -6), fov = 42 }, { { who = "DadStitched", at = DAD, face = "sad", face2 = "tear", faceAt = 1, pose = "idle", pose2 = "reach", when = 0.4 }, juno({ 1202.4, -6, -60 }, { pose = "clutch", prop = "Scarf" }) }, { open = CURTAINS_OPEN })
 scene[68] = onRoof({ from = V(1199.6, 5.3, 2.6), to = V(1199.2, 5.3, 1.8), look = V(1197, 5, -2), fov = 38 }, { her({ 1197, -2, 34 }, lie({ pose = "idle", face = "cold", talk = true })) })
-scene[69] = onRoof({ from = V(1200.6, 5.5, 9.4), to = V(1200.4, 5.3, 8.2), look = V(1200.2, 5, -1.5), fov = 44 }, { her({ 1197.9, -1.5, 62 }, lie({ pose = "idle", pose2 = "reach", when = 0.3, face = "smile", talk = true })), juno({ 1202.5, -1.5, -58 }, { face = "worried" }) })
+scene[69] = onRoof({ from = V(1200.5, 5.6, 11.4), to = V(1200.4, 5.4, 10), look = V(1200.3, 5, -1.5), fov = 46 }, { her({ 1198.3, -1.5, 56 }, lie({ pose = "idle", pose2 = "reach", when = 0.3, face = "smile", talk = true })), juno({ 1202.5, -1.5, -58 }, { face = "worried" }) })
 -- the hole in her face, `ago` seconds after the piece came loose
 local function broken(ago)
 	return function(f, m)
@@ -443,10 +451,10 @@ scene[70] = onRoof({ from = V(1200.2, 5, 4.4), to = V(1200, 4.4, 4), look = V(11
 scene[70].fx = broken(0)
 scene[71] = onRoof({ from = V(1199.9, 5.3, 2.4), to = V(1199.6, 5.3, 1.9), look = V(1198.4, 5.1, -1.5), fov = 36 }, { her(HURT, lie({ pose = "idle", face = "wide-eyed", talk = true })) })
 scene[71].fx = broken(3)
-scene[72] = onRoof({ from = V(1197, 5.5, 4.4), to = V(1197.6, 5.5, 3), look = V(1199, 5, -5), lookTo = V(1200, 4.8, -10), fov = 42 }, { her({ 1198, -2.4, 4 }, lie({ pose = "idle", face = "cold", talk = true })), { who = "DadStitched", at = { 1201.6, -7.4, -8 }, face = "tear", pose = "sulk" } }, { open = CURTAINS_OPEN })
+scene[72] = onRoof({ from = V(1199, 5.9, 6.4), to = V(1199.6, 5.7, 5), look = V(1198.4, 5, -3), lookTo = V(1200.4, 5, -7), fov = 46 }, { her({ 1197.4, -3, 18 }, lie({ pose = "idle", face = "cold", talk = true })), { who = "DadStitched", at = { 1202, -6, -12 }, face = "tear", pose = "sulk" } }, { open = CURTAINS_OPEN })
 scene[72].fx = function(f, m)
 	local hole, falls, r = broken(5)(f, m), {}, Random.new(3)
-	for i = 1, 12 do falls[i] = { block(f, V(0.06, r:NextNumber(0.4, 1), 0.06), rgb(206, 14, 30), Enum.Material.Neon), V(1201.6 + r:NextNumber(-1.6, 1.6), r:NextNumber(3, 5), -6.7), r:NextNumber(0.8, 3), r:NextNumber(-1, 1) } end
+	for i = 1, 12 do falls[i] = { block(f, V(0.06, r:NextNumber(0.4, 1), 0.06), rgb(206, 14, 30), Enum.Material.Neon), V(1202 + r:NextNumber(-1.6, 1.6), r:NextNumber(3, 5), -5.3), r:NextNumber(0.8, 3), r:NextNumber(-1, 1) } end
 	return function(t)
 		hole(t)
 		for _, x in falls do -- his stitches slip out
