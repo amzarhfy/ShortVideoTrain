@@ -1,43 +1,25 @@
 # ShortVideoTrain — Production Plan
 
-## Roles
+## Role
 
-- **Planner agent (this session):** trend analysis, scripts, plans, tickets, review. Does not run heavy rendering.
-- **Executor agent:** builds and runs the pipeline, renders videos, reports back.
+Claude writes, builds and renders the videos. The earlier planner/executor split is over.
 
-## Trend: "In this town" (last 30 days)
+## Direction
 
-Tracked since Nov 13, 2026 (origin: @larpniverse, 36M+ views in 6 days). Faceless, small accounts are breaking out (3.9M views on a 17.6K-follower account).
+A continuing story with dialogue, in the "In this town" format, judged against the two reference videos. Characters, town and plot are original.
 
-**Winning format:**
-1. Open with a one-sentence rule: *"In this town, everybody [does X]. Except me."* (or a strange law / emotional premise)
-2. Three escalating examples of the town following the rule
-3. Turn: narrator is the exception, punctuated with "huss huss huss" (training panting)
-4. Deadpan punchline or Part 2 cliffhanger bait
+- **Renderer:** Blender 5.3, scripted in Python (`src/blender/`). Replaces the three.js draft in `src/renderer/`.
+- **Voices:** edge-tts, one voice per character, plus music and effects.
+- **Captions:** short white phrases with a black outline.
+- **Script:** `scripts/004-the-one-who-never-lied.json` (Part 1, about 60s spoken).
 
-**Look:** blocky Roblox-style 3D characters, vertical 1080×1920, 30–60s, ~1 cut per second, word-by-word yellow captions, calm deadpan male narrator.
+## Checkpoints (each needs the user's OK)
 
-**Chosen directions:** strange-rule story + emotional twist (two scripts drafted in `scripts/`).
+1. Script
+2. One still frame beside a reference frame
+3. 10-second animated test with voices and captions
+4. Full video
 
-## Production route (decided)
+## Paused
 
-Code pipeline, fully local, no paid tools:
-
-1. **3D scenes** — three.js blocky town/characters (draft exists in `src/renderer/`), rendered headless via Puppeteer → PNG frames per shot.
-2. **Narration** — edge-tts (Microsoft neural voices, free) per shot; `en-US-ChristopherNeural` chosen for calm deadpan.
-3. **Captions** — word-by-word yellow pop captions synced to narration timing.
-4. **Assembly** — FFmpeg: frames × audio × captions → 1080×1920 MP4.
-
-Heavy artifacts (frames, MP4s) are gitignored; only code + scripts are committed.
-
-## Status / next steps
-
-See GitHub Issues (labels: `ready-for-agent`, `needs-triage`, etc.). Pipeline tickets have blocking edges: assembly waits on renderer + TTS; video 002 waits on a working assembly pass for 001.
-
-## Script drafts
-
-- `scripts/001-in-this-town-balloons.json` — strange rule: every lie makes a red balloon. 10 shots.
-- `scripts/002-in-this-town-brothers.json` — emotional twist: every man keeps one promise. 11 shots.
-- `scripts/003-in-this-town-dog.json` — locked-in dog variant: sits still, then scrambles on "huss huss huss". 21 shots.
-
-Each script JSON drives the whole pipeline: `shots[].scene` maps to a scene preset in `src/renderer/render.html`; `shots[].text` drives TTS and captions.
+Scripts 001–003 and issues #1–#7 belong to the old direction.

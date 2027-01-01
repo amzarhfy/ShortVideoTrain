@@ -17,8 +17,8 @@ Both are the **story-drama variant** of the trend — not the gym "huss huss" ve
 5. Payoff: *"your new champion!"* with a statue reveal and a "NEXT CHAMPION STATUE COMING SOON" sign (series bait)
 6. Night epilogue: kid running with a blue object, "to hold it" → cut to black
 
-**Video 2 — aristocrat drama (dark, emotional twist):**
-1. Recurring fancy protagonist: long blue hair, wide-brim hat with white feather, gold-buttoned dark coat, glowing orange eyes
+**Video 2 — continues video 1 (dark turn):** the blue-hoodie boy is the hero; the hat character is the villain who killed his mom.
+1. Antagonist: long blue hair, wide-brim hat with white feather, gold-buttoned dark coat, glowing orange eyes
 2. Conflict with a town/enforcer — *"Blood is so annoying!"*, blood splatter VFX, an attacker in armor
 3. Beaten and bloodied in the night arena — "you were special" (villain line)
 4. Fallen hero in coliseum at night, another character in red sitting amid blood-marked blocks
