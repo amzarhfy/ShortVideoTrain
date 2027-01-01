@@ -491,19 +491,15 @@ local function eye(g, s, lid, scale, tilt, look)
 	local iris = at(0, 0, w - 14, h - 14, Color3.new(1, 1, 1))
 	local grad = Instance.new("UIGradient")
 	grad.Rotation = 90
-	grad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(70, 0, 10)), ColorSequenceKeypoint.new(0.45, rgb(205, 8, 22)), ColorSequenceKeypoint.new(1, rgb(255, 58, 44)) })
+	grad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(70, 0, 10)), ColorSequenceKeypoint.new(0.45, rgb(205, 8, 22)), ColorSequenceKeypoint.new(1, rgb(255, 30, 40)) })
 	grad.Parent = iris
-	for _, a in { -58, -20, 20, 58 } do -- darker facets
-		at(0, 0, 7, h - 30, rgb(120, 0, 14)).Rotation = a
-	end
-	at(0, h * 0.3, w * 0.5, h * 0.2, rgb(255, 150, 130)).BackgroundTransparency = 0.45
 	local ring = at(0, 0, w - 46, h - 46, INK)
 	ring.BackgroundTransparency = 1
 	local stroke = Instance.new("UIStroke")
-	stroke.Color, stroke.Thickness, stroke.Transparency = rgb(255, 120, 110), 3, 0.35
+	stroke.Color, stroke.Thickness, stroke.Transparency = rgb(255, 70, 80), 3, 0.35
 	stroke.Parent = ring
 	look = look or 0
-	at(look, 4, 15, h - 24, INK)
+	at(look, 4, 24, h - 20, INK)
 	at(look, -h * 0.28, 5, 20, rgb(255, 90, 80)) -- the needle's eye
 	at(w * 0.24, -h * 0.2, 26, 32, Color3.new(1, 1, 1))
 	at(-w * 0.24, h * 0.24, 12, 14, rgb(255, 210, 190))
@@ -523,7 +519,7 @@ local function openMouth(g, y, w, h, threads) -- flat-topped mouth with teeth, h
 	m(0, w - 18, 2 * h - 18, rgb(40, 0, 8))
 	m(h * 0.68, w * 0.42, h * 0.38, rgb(200, 60, 70))
 	local inner = clip(win, 19, 0, w - 18, h * 0.34)
-	box(inner, (w - 18) / 2, 0, w - 18, 2 * h - 18, rgb(225, 215, 205))
+	box(inner, (w - 18) / 2, 0, w - 18, 2 * h - 18, rgb(150, 138, 132))
 	line(g, 300 - w / 2, y, 300 + w / 2, y, 12, THREAD)
 	for i = 1, threads do
 		local x = 300 - w / 2 + w * i / (threads + 1)
@@ -567,7 +563,7 @@ local function gui(name, e, shut, mouth)
 	local g = Instance.new("SurfaceGui")
 	g.Name, g.Adornee, g.Face = name, plate, Enum.NormalId.Front
 	g.SizingMode, g.CanvasSize = Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(600, 600)
-	g.LightInfluence, g.Brightness, g.Enabled = 0, 2.4, name == "smile"
+	g.LightInfluence, g.Brightness, g.Enabled = 0, 1.7, name == "smile"
 	g.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	mouth(g)
 	for _, s in { -1, 1 } do

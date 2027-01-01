@@ -427,9 +427,9 @@ house { name = "L4", side = -1, z = -23, w = 12, floors = 2, extra = 2, setback 
 	window(F, 2.6, 3, 2.6, 4.6, { grille = true, detail = d })
 	lantern(F, -0.3, 6.6)
 	-- the mayor waves from here: floor at y = 10, standing spot x = -9.4, z = -26
-	balcony(F, 2.6, 9.925, 6.5, d, nil, BLUES, 5)
-	flowerBox(F, 0.75, 12.3, 1.8, 5.5)
-	flowerBox(F, 5.25, 12.3, 1.3, 5.5)
+	balcony(F, 2.6, 9.925, 6.5, d, nil, BLUES, 6)
+	flowerBox(F, 0.75, 12.3, 1.8, 6.5)
+	flowerBox(F, 5.25, 12.3, 1.3, 6.5)
 	window(F, -3.3, H + 2.6, 2.4, 4.6, { shutter = BLUES, box = "pink", detail = d })
 	climber(F, 5.3, 3, H * 2, 1.8)
 end }
@@ -470,7 +470,7 @@ house { name = "R4_Fish", side = 1, z = -25, w = 14, floors = 2, extra = 2, colo
 	window(F, 4.8, H + 2.8, 2.4, 4.6, { shutter = BLUES, box = "red", detail = d })
 	-- crates of fish on ice
 	for i = 0, 2 do
-		local B = F * C(-2.1 + i * 2.1, 1.9, 2.1) * A(0.35, 0, 0)
+		local B = F * C(-2.4 + i * 2.1, 1.9, 2.1) * A(0.35, 0, 0)
 		P(V(2, 0.7, 2.6), B, rgb(150, 104, 62), M.WoodPlanks)
 		P(V(1.8, 0.2, 2.4), B * C(0, 0.35, 0), rgb(226, 242, 250), M.Ice)
 		for k = 0, 3 do
@@ -482,7 +482,7 @@ house { name = "R4_Fish", side = 1, z = -25, w = 14, floors = 2, extra = 2, colo
 			P(V(0.08, 0.55, 0.4), fish * C(0, 0, 0.8) * A(0, PI, 0), c, M.SmoothPlastic, "Wedge")
 			P(V(0.37, 0.07, 0.07), fish * C(0, 0.06, -0.52), rgb(20, 20, 24)) -- eyes
 		end
-		P(V(1.7, 1.5, 1.8), F * C(-2.1 + i * 2.1, 0.75, 1.8), rgb(128, 86, 52), M.WoodPlanks)
+		P(V(1.7, 1.5, 1.8), F * C(-2.4 + i * 2.1, 0.75, 1.8), rgb(128, 86, 52), M.WoodPlanks)
 	end
 end }
 house { name = "R5", side = 1, z = -38, w = 12, floors = 3, extra = 1, setback = 0.4, color = TERRA, detail = 2, build = function(F, H, d)

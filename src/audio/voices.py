@@ -42,14 +42,14 @@ MAX_PAUSE = 0.26  # longer pauses inside a line are shortened to this
 API = "http://127.0.0.1:3900"
 ENGINE = "voxcpm2"
 # speed, level dB
-STYLE = {"narrator": (1.12, 0), "juno": (1.0, 0), "mayor": (1.0, 0), "mom": (1.0, -1.5), "dad": (1.0, -1)}
+STYLE = {"narrator": (1.0, 0), "juno": (1.0, 0), "mayor": (1.0, 0), "mom": (1.0, -1.5), "dad": (1.0, -1)}
 # What each character says once, to make the sample that every later line copies the voice from.
 SAMPLE = {
-    "narrator": "There's a town by the sea where nobody can keep a secret. I know how that sounds. But stay with me, because it gets stranger.",
-    "juno": "I don't really talk about it much. People get weird. But I looked everywhere, and honestly? Nobody knows anything.",
-    "mayor": "My dear friends, what a splendid, splendid morning! Do come in, sit down, and tell me everything you have heard.",
-    "mom": "You should eat something before you go out. I left the warm one on the table for you, the way you like it.",
-    "dad": "Come here, kiddo. Look at that sky. We'll go down to the water tomorrow, just you and me, I promise.",
+    "narrator": "There's a town by the sea where nobody can keep a secret. Stay with me, because it gets stranger.",
+    "juno": "I don't really talk about it. People get weird. But honestly? Nobody knows anything.",
+    "mayor": "My dear friends, what a splendid morning! Do sit down, and tell me everything.",
+    "mom": "You should eat something before you go. I left the warm one on the table for you.",
+    "dad": "Come here, kiddo. Look at that sky. We'll go down to the water tomorrow, I promise.",
 }
 SEED = {"narrator": 7, "juno": 7, "mayor": 7, "mom": 7, "dad": 7}
 # How each line is acted: direction, extra level dB.
