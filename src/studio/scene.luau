@@ -52,7 +52,7 @@ scene[10] = office({ from = V(899, 5.4, 9), to = V(899.4, 5.2, 6.5), look = V(90
 	{ who = "Mayor", at = { 900, -6.2 }, pose = "proud", pose2 = "open", when = 0.3, face = "grin", talk = true },
 	{ who = "Juno", at = { 897, 2, 165 }, face = "flat" } }, { { "Glass", glassFar } })
 scene[11] = office({ from = V(898, 5.4, 2.4), to = V(898.1, 5.1, 1.6), look = V(899.4, 4.5, -4), fov = 40 }, {
-	{ who = "Mayor", at = { 900, -5.6, -8 }, pose = "lean", pose2 = "present", when = 1.6, face = "grin", talk = true } }, { { "Glass", glassFar, glassNear, 1.8 } })
+	{ who = "Mayor", at = { 900, -5.6, -8 }, pose = "lean", pose2 = "present", when = 1.6, face = "grin", talk = true } }, { { "Glass", glassFar * CFrame.new(-1.25, 0, 0), glassNear, 1.8 } })
 scene[12] = office({ from = V(902.4, 4.7, -0.3), to = V(901.9, 4.7, -0.1), look = V(897, 4.4, 2), fov = 42 }, {
 	{ who = "Juno", at = { 897, 2, 128 }, pose = "sulk", pose2 = "idle", when = 0.25, face = "flat", talk = true } })
 scene[13] = office({ from = V(898.6, 4.8, 1.6), to = V(898.8, 4.9, 0.8), look = V(900.2, 4.9, -6), fov = 48 }, {
@@ -116,7 +116,7 @@ scene[33] = dusk({ from = V(1.5, 4.5, 3.4), to = V(0.9, 4.5, 2.6), look = V(-2, 
 scene[34] = dusk({ from = V(1.5, 5, 3), to = V(1, 17, -3), look = V(-3, 5.4, -12), lookTo = V(-12.5, 24.6, -23), fov = 38, fovTo = 30 }, crowd("shocked", nil, {
 	{ who = "Seamstress", at = { -12.5, -23, 40 }, y = 22.2, pose = "proud", face = "smile" } }))
 scene[35] = dusk({ from = V(-6.5, 25.6, -15.5), to = V(-8.3, 26, -17.8), look = V(-12.5, 26.1, -23), fov = 44 }, {
-	{ who = "Seamstress", at = { -12.5, -23, 40 }, y = 22.2, pose = "idle", pose2 = "lean", when = 0.3, face = "delighted", talk = true } })
+	{ who = "Seamstress", at = { -12.5, -23, 40 }, y = 22.2, pose = "idle", pose2 = "lean", when = 0.3, face = "delighted", face2 = "smile", faceAt = 3.1, talk = true } })
 
 for n = 30, 35 do scene[n].look = "gloom" end -- the light drops when Juno gets a balloon
 scene[26].lamp = 0.6 -- the pan starts close to TownA

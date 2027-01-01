@@ -21,7 +21,7 @@ sys.path.append(str(ROOT / "src/audio"))
 from voices import FPS, load
 
 SECTIONS = ROOT / "renders/sections"
-LONGEST = 10  # seconds of finished video filmed in one go
+LONGEST = 5.5  # seconds of finished video filmed in one go: Studio stops a recording at 30 s, and it runs 5x slower
 SETTLE = 15   # seconds on the first shot before filming: interior lights need up to 8, after Play has loaded the town
 
 
@@ -100,11 +100,11 @@ def check():
     def shot(n, start, end, where="street", **more):
         return {"n": n, "start": round(start / FPS, 3), "end": round(end / FPS, 3), "set": where, "mode": None} | more
 
-    shots = [shot(1, 0, 130), shot(2, 130, 300), shot(3, 300, 301), shot(4, 301, 700, "office"), shot(5, 700, 731, "office"),
-             shot(6, 731, 800), shot(7, 800, 850)]
+    shots = [shot(1, 0, 70), shot(2, 70, 165), shot(3, 165, 166), shot(4, 166, 500, "office"), shot(5, 500, 531, "office"),
+             shot(6, 531, 600), shot(7, 600, 650)]
     parts = split(shots, {7})
     assert [[s["n"] for s in p] for p in parts] == [[1, 2], [3], [4], [5], [6], [7]]  # full, set, longer than LONGEST, set, face
-    assert [frames(p) for p in parts] == [300, 1, 399, 31, 69, 50] and sum(map(frames, parts)) == frames(shots) == 850
+    assert [frames(p) for p in parts] == [165, 1, 334, 31, 69, 50] and sum(map(frames, parts)) == frames(shots) == 650
 
     def talk(at, end=40, word=0.417):
         t = at / FPS
