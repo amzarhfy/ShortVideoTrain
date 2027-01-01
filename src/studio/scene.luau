@@ -97,7 +97,7 @@ scene[23] = dusk({ from = V(0.5, 7.5, 17), to = V(0.3, 6.5, 14), look = V(0, 5, 
 	{ who = "Juno", at = JUNO, face = "worried" }, { who = "Mayor", at = MAYOR, pose = "present", prop = "Glass", face = "grin" } }, { Fishmonger = true }))
 scene[24] = dusk(onMayor, crowd("neutral", nil, { { who = "Mayor", at = { -2.2, -1.4, 40 }, pose = "lean", prop = "Scissors", face = "grin", talk = true } }, { TownA = true }))
 scene[25] = dusk({ from = V(0.4, 4.8, 10), to = V(0.3, 4.8, 8.6), look = V(0.1, 4.2, -1), fov = 46 }, crowd("neutral", nil, {
-	{ who = "Juno", at = { 1.5, -1, -40 }, pose = "point", pose2 = "yank", when = 1.1, prop = "Strings", face = "angry", talk = true },
+	{ who = "Juno", at = { 1.5, -1, -40 }, pose = "behind", pose2 = "yank", when = 1.05, prop = "Strings", face = "angry", talk = true },
 	{ who = "Mayor", at = { -1.4, -1.4, 40 }, pose = "proud", pose2 = "step_back", when = 1.2, face = "sly", face2 = "talking" } }, { TownB = true, Fishmonger = true }))
 scene[26] = dusk({ from = V(-3, 5, 0), to = V(-1, 5, 0), look = V(-6, 5.2, -9), lookTo = V(5, 5.2, -9), fov = 44 }, crowd("shocked", -20, {}))
 scene[27] = dusk({ from = onMayor.from, to = onMayor.to, look = onMayor.look, fov = 46, shake = 4 }, crowd("shocked", nil, { { who = "Mayor", at = { -2.2, -1.4, 60 }, look = -22, pose = "step_back", pose2 = "point", when = 0.15, face = "furious", talk = true } }, { TownA = true }))
@@ -119,5 +119,6 @@ scene[35] = dusk({ from = V(-6.5, 25.6, -15.5), to = V(-8.3, 26, -17.8), look = 
 	{ who = "Seamstress", at = { -12.5, -23, 40 }, y = 22.2, pose = "idle", pose2 = "lean", when = 0.3, face = "delighted", talk = true } })
 
 for n = 30, 35 do scene[n].look = "gloom" end -- the light drops when Juno gets a balloon
+scene[26].lamp = 0.6 -- the pan starts close to TownA
 scene[35].lamp = 0.15 -- the sun already reaches the roof
 return scene

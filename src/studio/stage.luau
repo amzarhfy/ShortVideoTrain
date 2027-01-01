@@ -5,13 +5,14 @@ local rad, sin, cos, clamp, noise = math.rad, math.sin, math.cos, math.clamp, ma
 local V3 = Vector3.new
 
 -- Degrees. Arms and legs: {forward, outward, twist}. N (head) and T (torso): {nod down, turn to own left, tilt}. y: body height offset.
+-- f: studs stepped forward (or back) while moving into the pose.
 local POSES = {
 	idle = { RA = { 2, 5 }, LA = { 2, 5 } },
 	proud = { RA = { -8, 24 }, LA = { -8, 24 }, N = { -8 }, T = { -4 } },
 	hips = { RA = { 18, 42, 60 }, LA = { 18, 42, -60 }, N = { -4 } },
 	shrug = { RA = { 48, 34 }, LA = { 48, 34 }, N = { 4, 0, 12 } },
 	open = { RA = { 62, 62 }, LA = { 62, 62 }, N = { -10 }, T = { -6 } },
-	point = { RA = { 92, 2 }, LA = { -6, 8 }, N = { 2 }, T = { 4, 12 } },
+	point = { RA = { 92, 2 }, LA = { -6, 8 }, N = { 2 }, T = { 4, 12 }, f = 0.3 },
 	present = { RA = { 78, 14 }, LA = { 4, 10 }, N = { 6, -8 }, T = { 6 } },
 	holdup = { RA = { 155, 12 }, LA = { 6, 8 }, N = { -14, -10 } },
 	wave = { RA = { 8, 128 }, LA = { -6, 14 }, N = { -6 } },
@@ -20,12 +21,12 @@ local POSES = {
 	lean = { RA = { -20, 8 }, LA = { 10, 10 }, T = { 22 }, N = { -14 } },
 	knead = { RA = { 62, -6 }, LA = { 62, -6 }, T = { 14 }, N = { 20 } },
 	clutch = { RA = { 78, -24 }, LA = { 78, -24 }, N = { 18 } },
-	gasp = { RA = { 118, -16 }, LA = { 118, -16 }, T = { -8 }, N = { -6 } },
+	gasp = { RA = { 118, -16 }, LA = { 118, -16 }, T = { -8 }, N = { -6 }, f = -0.3 },
 	lookup = { RA = { -6, 10 }, LA = { -6, 10 }, N = { -32 }, T = { -6 } },
 	lookaway = { RA = { 4, 4 }, LA = { 40, -18 }, N = { 14, 52 }, T = { 4, 10 } },
 	sulk = { RA = { 8, 2 }, LA = { 8, 2 }, N = { 10 }, T = { 6 } },
-	yank = { RA = { 88, 4 }, LA = { -24, 14 }, T = { 8, 20 }, N = { 0, -14 } },
-	step_back = { RA = { 44, 26 }, LA = { 44, 26 }, T = { -12 }, RL = { -18 }, LL = { 12 }, N = { -4 } },
+	yank = { RA = { 88, 4 }, LA = { -24, 14 }, T = { 8, 20 }, N = { 0, -14 }, f = 0.3 },
+	step_back = { RA = { 44, 26 }, LA = { 44, 26 }, T = { -12 }, RL = { -18 }, LL = { 12 }, N = { -4 }, f = -0.5 },
 	kneel = { RA = { 72, -10 }, LA = { 72, -10 }, RL = { 88 }, LL = { -4 }, T = { 6 }, N = { 8 }, y = -1 },
 }
 local LIMBS = { "RA", "LA", "RL", "LL", "N", "T" }
@@ -41,6 +42,13 @@ local KEYS = { dusk = { 1.6, Color3.fromRGB(255, 196, 146) }, gloom = { 2.2, Col
 local function spring(u) -- quick move with a small overshoot, settling by u = 1
 	if u <= 0 then return 0 elseif u >= 1 then return 1 end
 	return 1 - math.exp(-6 * u) * cos(u * 7.5) * (1 - u)
+end
+
+-- pose change: a small wind-up the other way, then the spring. Limbs start at slightly different times, as a body does.
+local WINDUP, LAG = 0.35, { N = -0.04, T = 0, RL = 0, LL = 0, RA = 0.05, LA = 0.07 }
+local function swing(u)
+	if u > -WINDUP and u < 0 then return -0.12 * sin(math.pi * (u / WINDUP + 1)) end
+	return spring(u)
 end
 
 local function smooth(u)
@@ -84,6 +92,18 @@ local function newBalloon(scale)
 	return { part = b, mesh = mesh, knot = knot, hold = bottom, scale = scale }
 end
 
+-- Filming sets Stage.keep: every shot's actors are built once and wait under the ground, so hair and clothes are already loaded at each cut.
+local function park()
+	for _, a in actors do
+		a.root.CFrame = CFrame.new(a.root.Position.X, -60, a.root.Position.Z)
+		for _, b in a.balloons do
+			b.part.Position, b.knot.Position, b.hold.WorldPosition = V3(0, -60, 0), V3(0, -60, 0), V3(0, -60, 0)
+		end
+	end
+	for _, d in shot.dressing or {} do d.model:PivotTo(CFrame.new(0, -60, 0)) end
+	if key then key.Position = V3(0, -60, 0) end
+end
+
 function Stage.clear()
 	for _, a in actors or {} do
 		for _, b in a.balloons do b.hold:Destroy() end
@@ -94,7 +114,17 @@ function Stage.clear()
 end
 
 function Stage.setup(s)
-	Stage.clear()
+	if Stage.keep then
+		if shot then park() end
+		shot = s
+		if s.built then
+			actors, folder, key = s.built.actors, s.built.folder, s.built.key
+			return
+		end
+		actors = {}
+	else
+		Stage.clear()
+	end
 	shot = s
 	folder = Instance.new("Folder")
 	folder.Name, folder.Parent = "Actors", workspace
@@ -134,6 +164,7 @@ function Stage.setup(s)
 		for n = 1, spec.balloons or 0 do a.balloons[n] = newBalloon(0.85 + 0.3 * (n * 0.618 % 1)) end
 		actors[i] = a
 	end
+	if Stage.keep then s.built = { actors = actors, folder = folder, key = key } end
 end
 
 local ZERO = { 0, 0, 0 }
@@ -157,13 +188,14 @@ local function stepActor(a, t)
 	if s.turn then yaw += (s.turn - yaw) * smooth((t - (s.turnAt or 0.3)) / 0.35) end
 	-- blend between up to two poses
 	local A, B = s.pose or "idle", s.pose2
-	local u = B and spring((t - (s.when or 0.4)) / 0.45) or 0
+	local since = t - (s.when or 0.4)
+	local u = B and swing(since / 0.45) or 0
 	local cur = {}
 	for _, key in LIMBS do
 		cur[key] = {}
 		for c = 1, 3 do
 			local v = channel(A, key, c)
-			if B then v += (channel(B, key, c) - v) * u end
+			if B then v += (channel(B, key, c) - v) * swing((since - LAG[key]) / 0.45) end
 			cur[key][c] = v
 		end
 	end
@@ -188,7 +220,14 @@ local function stepActor(a, t)
 	end
 	local talking = s.talk and t >= (s.talkAt or 0) and t <= (s.talkEnd or 99)
 	if talking then
-		cur.N[1] += sin(k * 9) * 3.2 + sin(k * 5.3) * 2.5
+		local beat = 0 -- a nod on each word as the mouth opens
+		for _, iv in s.mouth or {} do
+			local age = t - iv[1]
+			if age > 0 and age < 0.4 then beat = math.max(beat, math.exp(-7 * age) * math.min(1, age / 0.05)) end
+		end
+		cur.N[1] += beat * 7 + sin(k * 5.3) * 2
+		cur.T[1] += beat * 2
+		cur.RA[1] += beat * 5
 		cur.N[3] += sin(k * 4.1) * 3
 		cur.RA[1] += sin(k * 5) * 5
 		cur.LA[1] += sin(k * 4.3 + 1) * 4
@@ -215,7 +254,8 @@ local function stepActor(a, t)
 		j.j.C0 = CFrame.new(j.pos) * r * j.rot
 	end
 	if a.plumb then a.plumb.C0 = CFrame.new(0, -1.05, 0) * CFrame.Angles(rad(-cur.RA[1]), 0, 0) end
-	a.root.CFrame = CFrame.new(x, baseY + 3 + y, z) * CFrame.Angles(0, rad(180 + yaw), 0)
+	local step = B and ((POSES[B] or ZERO).f or 0) * u or 0
+	a.root.CFrame = CFrame.new(x, baseY + 3 + y, z) * CFrame.Angles(0, rad(180 + yaw), 0) * CFrame.new(0, 0, -step)
 	-- face
 	local face, open = s.face, false
 	if s.face2 and t >= (s.faceAt or s.when or 0.4) then face = s.face2 end

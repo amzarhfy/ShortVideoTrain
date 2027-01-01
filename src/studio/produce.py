@@ -22,7 +22,7 @@ from voices import FPS, load
 
 SECTIONS = ROOT / "renders/sections"
 LONGEST = 10  # seconds of finished video filmed in one go
-SETTLE = 12   # seconds on the first shot before filming: interior lights need up to 8, after Play has loaded the town
+SETTLE = 15   # seconds on the first shot before filming: interior lights need up to 8, after Play has loaded the town
 
 
 def split(shots, slow):
