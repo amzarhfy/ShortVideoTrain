@@ -43,6 +43,7 @@ local function enter(i)
 	current = i
 end
 Stage.keep = true
+task.spawn(function() game:GetService("ContentProvider"):PreloadAsync({ RS:WaitForChild("Cast") }) end)
 local warm = 0 -- while the slate is up, show every shot once so nothing loads on camera
 workspace:GetAttributeChangedSignal("Go"):Connect(function() now = -LEAD end)
 run:BindToRenderStep("Director", Enum.RenderPriority.Camera.Value + 1, function(dt)

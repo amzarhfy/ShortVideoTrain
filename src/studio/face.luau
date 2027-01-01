@@ -8,7 +8,7 @@ return function(model, name)
 		if f:IsA("SurfaceGui") then
 			f.Enabled = f.Name == name
 		elseif f:IsA("Decal") then
-			f.Transparency = if f.Name == name then 0 else 1
+			f.Transparency = if f.Name == name then 0 else 0.995 -- at 1 the picture unloads, and the face goes blank when it is next shown
 		end
 	end
 end
