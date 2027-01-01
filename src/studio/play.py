@@ -135,7 +135,8 @@ stage.setup(s)
 local cf, fov = stage.step(t)
 workspace.CurrentCamera.FieldOfView = fov
 for _, c in copies do c:Destroy() end
-task.wait(0.6)
+task.wait(workspace:GetAttribute("StillLook") == s.look and 0.6 or 4) -- a new light needs seconds to settle
+workspace:SetAttribute("StillLook", s.look)
 local e, l = cf.Position, cf.Position + cf.LookVector * 10
 return game:GetService("HttpService"):JSONEncode({ e.X, e.Y, e.Z, l.X, l.Y, l.Z })
 """
@@ -151,7 +152,7 @@ def still(s, picks):
         with CameraLock():
             e = json.loads(luau(s, STILL % (int(n), float(t or 0.5), length)))
             show(s.call("screen_capture", {"datamodel_type": "Edit", "capture_id": "still",
-                                           "camera_position": e[:3], "look_at_position": e[3:]}), f"shot{int(n):02d}")
+                                           "camera_position": e[:3], "look_at_position": e[3:]}), ("" if EPISODE == "004" else f"{EPISODE}-") + f"shot{int(n):02d}")
             luau(s, AFTER)
 
 

@@ -27,6 +27,15 @@ local POSES = {
 	sulk = { RA = { 8, 2 }, LA = { 8, 2 }, N = { 10 }, T = { 6 } },
 	yank = { RA = { 88, 4 }, LA = { -24, 14 }, T = { 8, 20 }, N = { 0, -14 }, f = 0.3 },
 	step_back = { RA = { 44, 26 }, LA = { 44, 26 }, T = { -12 }, RL = { -18 }, LL = { 12 }, N = { -4 }, f = -0.5 },
+	sew = { RA = { 68, -18 }, LA = { 62, -14 }, N = { 22 }, T = { 4 } },
+	hold = { RA = { 62, 2 }, LA = { 62, 2 } },
+	reach = { RA = { 92, 2 }, LA = { 2, 8 }, T = { 6 }, N = { 2 }, f = 0.3 },
+	charm = { RA = { 104, -6 }, LA = { -40, -8 }, N = { 4 } }, -- one hand to her face, the other behind his back
+	palms = { RA = { 82, -4 }, LA = { 82, -4 }, N = { 26 }, T = { 2 } },
+	cheek = { LA = { 146, -24 }, RA = { 6, 6 }, N = { 8, -6, 8 } },
+	plead = { RA = { 84, 12 }, LA = { 84, 12 }, T = { 10 }, N = { -6 }, f = 0.4 },
+	sit = { RL = { 88, 3 }, LL = { 88, 3 }, RA = { 34, 6 }, LA = { 34, 6 }, N = { 6 } },
+	cradle = { RA = { 66, 16 }, LA = { 66, 16 }, RL = { 88 }, LL = { -4 }, T = { 8 }, N = { 26 }, y = -1 },
 	kneel = { RA = { 72, -10 }, LA = { 72, -10 }, RL = { 88 }, LL = { -4 }, T = { 6 }, N = { 8 }, y = -1 },
 }
 local LIMBS = { "RA", "LA", "RL", "LL", "N", "T" }
@@ -38,7 +47,8 @@ local Stage = {}
 local shot, actors, folder, key
 local pieces = {}
 -- evening looks: a warm lamp beside the camera so faces stay readable { brightness, color }
-local KEYS = { dusk = { 1.6, Color3.fromRGB(255, 196, 146) }, gloom = { 2.2, Color3.fromRGB(255, 170, 128) } }
+local KEYS = { dusk = { 1.6, Color3.fromRGB(255, 196, 146) }, gloom = { 2.2, Color3.fromRGB(255, 170, 128) },
+	midnight = { 0.28, Color3.fromRGB(255, 190, 150) }, starry = { 0.4, Color3.fromRGB(255, 206, 190) } }
 
 local function spring(u) -- quick move with a small overshoot, settling by u = 1
 	if u <= 0 then return 0 elseif u >= 1 then return 1 end
@@ -179,7 +189,7 @@ function Stage.setup(s)
 			p.Parent = model
 		end
 		model.Parent = folder
-		for n = 1, spec.balloons or 0 do a.balloons[n] = newBalloon(0.85 + 0.3 * (n * 0.618 % 1)) end
+		for n = 1, spec.balloons or 0 do a.balloons[n] = newBalloon((spec.big or 1) * (0.85 + 0.3 * (n * 0.618 % 1))) end
 		actors[i] = a
 	end
 	showSets(s)
