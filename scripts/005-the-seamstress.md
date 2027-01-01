@@ -11,7 +11,7 @@ About 3 minutes. Fast and charming, then slow. Sad and twisted. Blood is allowed
 - "Stay light," what Dad told Juno, came from her. So did the mustard scarf.
 - Every string the mayor cuts still lands on her.
 
-**Voices:** NARRATOR (Part 1's voice, 5 short lines to record), HER (the Seamstress telling the story), CLARA (the same woman, young and warm), EDMUND (the mayor, young), BOY, DAD, JUNO.
+**Voices:** NARRATOR (Part 1's voice, 5 short lines to record), HER (the Seamstress telling the story), CLARA (the same woman, young and warm), EDMUND (the mayor, young), BOY, BAKER, DOCTOR, DAD, JUNO.
 
 ---
 
@@ -38,8 +38,12 @@ CLARA: Hold still. This won't hurt.
 > Snip. The balloon drifts off. He laughs. So does she.
 
 HER: By Friday, there was a line out the door.
-HER: The baker. These are fresh. Snip.
-HER: The doctor. I washed my hands. Snip.
+BAKER: These are fresh.
+> Grey bread. Snip.
+
+DOCTOR: I washed my hands.
+> Snip.
+
 HER: I stopped going to that doctor.
 HER: I never charged. I just told them all,
 CLARA: Stay light.
@@ -50,7 +54,7 @@ HER: But a lie doesn't disappear when you cut it.
 > Midnight. Every balloon she cut is pressed against her window, looking in.
 
 HER: It comes looking for somewhere to live.
-HER: So I did the only thing I knew. I sewed one in.
+HER: I sewed one in.
 > A glowing red thread runs from a balloon into her palm. One drop of blood falls on the white cloth, then the thread drinks it. She is alone at the mirror.
 
 CLARA: Hold still. This won't hurt.

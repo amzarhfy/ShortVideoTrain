@@ -3,7 +3,8 @@
 python src/studio/play.py still 1:0.8 9:0.5            photos of shot 1 at 0.8 s and shot 9 at 0.5 s (Edit mode)
 python src/studio/play.py film 1-6 renders/out.mp4     plays shots 1 to 6 and records them, trimmed to start exactly on shot 1
                                                        (a number after the file name = seconds to settle first, default 4)
-Shot lengths and mouth movement come from renders/audio/timeline.json when it exists.
+Shot lengths and mouth movement come from the episode's timeline.json when it exists. EPISODE=005 picks the episode, as in
+src/audio/voices.py; its shots are in scene005.luau.
 """
 import json
 import subprocess
@@ -13,6 +14,9 @@ from pathlib import Path
 
 from mcp import ROOT, CameraLock, Studio, show
 
+sys.path.append(str(ROOT / "src/audio"))
+from voices import EPISODE, TIMELINE
+
 HERE = Path(__file__).parent
 SLOW = 5  # the full town draws about 10 frames a second, so film in slow motion and speed the recording up
 def slow(jobs):
@@ -20,7 +24,7 @@ def slow(jobs):
     return min(SLOW, 28 / (jobs[-1]["stop"] - jobs[0]["start"])) if jobs else SLOW
 
 
-LOCAL = {"Stage": "stage.luau", "Scene": "scene.luau", "Face": "face.luau"}
+LOCAL = {"Stage": "stage.luau", "Scene": "scene.luau" if EPISODE == "004" else f"scene{EPISODE}.luau", "Face": "face.luau"}
 DIRECTOR = """
 local RS, run = game:GetService("ReplicatedStorage"), game:GetService("RunService")
 pcall(function() game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All, false) end)
@@ -76,10 +80,9 @@ def lua(v):
 
 def job(first, last):
     """Start, stop and mouth times per shot; 2 seconds each until the voices exist."""
-    path = ROOT / "renders/audio/timeline.json"
-    if not path.exists():
+    if not TIMELINE.exists():
         return [{"n": n, "start": 2.0 * (n - first), "stop": 2.0 * (n - first + 1)} for n in range(first, last + 1)]
-    return [shot_times(s) for s in json.loads(path.read_text(encoding="utf-8"))["shots"] if first <= s["n"] <= last]
+    return [shot_times(s) for s in json.loads(TIMELINE.read_text(encoding="utf-8"))["shots"] if first <= s["n"] <= last]
 
 
 def shot_times(s):
@@ -106,9 +109,9 @@ def install(s, jobs):
 for _, o in RS:GetChildren() do if o.Name == {lua(name)} or o.Name:match("Tmp$") then o:Destroy() end end
 local m = Instance.new("ModuleScript") m.Name = {lua(name)} m.Source = {lua(src)} m.Parent = RS""")
     luau(s, f"""local RS, SS = game:GetService("ReplicatedStorage"), game:GetService("ServerStorage")
-for _, n in {{"Cast", "Props"}} do
+for _, n in {{"Cast", "Props", "Sets"}} do
 	if RS:FindFirstChild(n) then RS[n]:Destroy() end
-	SS[n]:Clone().Parent = RS
+	if SS:FindFirstChild(n) then SS[n]:Clone().Parent = RS end
 end
 local sps = game:GetService("StarterPlayer").StarterPlayerScripts
 if sps:FindFirstChild("Director") then sps.Director:Destroy() end
@@ -136,7 +139,7 @@ task.wait(0.6)
 local e, l = cf.Position, cf.Position + cf.LookVector * 10
 return game:GetService("HttpService"):JSONEncode({ e.X, e.Y, e.Z, l.X, l.Y, l.Z })
 """
-AFTER = """for _, n in {"Actors"} do local f = workspace:FindFirstChild(n) if f then f:Destroy() end end
+AFTER = """for _, n in {"Actors", "Sets"} do local f = workspace:FindFirstChild(n) if f then f:Destroy() end end
 for _, a in workspace.Terrain:GetChildren() do if a:IsA("Attachment") and a.Name == "Hold" then a:Destroy() end end
 workspace.CurrentCamera.FieldOfView = 70"""
 

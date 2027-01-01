@@ -4,7 +4,7 @@ PY src/studio/produce.py                                          whole video ->
 PY src/studio/produce.py --shots 1-6 -o renders/test.mp4          part of it
 PY src/studio/produce.py --check                                  self-check, without Studio
 After a crash run the same command again: finished sections in renders/sections/ are kept. A section's file name holds a
-code for its shots' timing and every .luau file, so changing either films it again. Only stage, scene and face.luau are
+code for its shots' timing, their part of the scene file and every other .luau file, so changing any of them films it again. Only stage, scene and face.luau are
 installed by this; after changing another .luau file, run that file in Studio first.
 """
 import argparse
@@ -15,12 +15,11 @@ import subprocess
 import sys
 
 from mcp import ROOT, Studio
-from play import DIRECTOR, HERE, SLOW, film, install, shot_times
+from play import DIRECTOR, HERE, LOCAL, SLOW, film, install, shot_times
+from voices import EPISODE, FPS, load
 
-sys.path.append(str(ROOT / "src/audio"))
-from voices import FPS, load
-
-SECTIONS = ROOT / "renders/sections"
+SCENE = HERE / LOCAL["Scene"]
+SECTIONS = ROOT / "renders/sections" if EPISODE == "004" else ROOT / "renders/sections" / EPISODE
 LONGEST = 5.5  # seconds of finished video filmed in one go: Studio stops a recording at 30 s, and it runs 5x slower
 SETTLE = 15   # seconds on the first shot before filming: interior lights need up to 8, after Play has loaded the town
 
@@ -39,8 +38,17 @@ def split(shots, slow):
 
 def seamstress_shots():
     """Her face is blank when she has just been placed, and every shot places its actors again."""
-    parts = (HERE / "scene.luau").read_text("utf-8").split("\nscene[")[1:]
-    return {int(p.split("]")[0]) for p in parts if '"Seamstress"' in p}
+    return {n for n, text in scenes().items() if '"Seamstress"' in text}
+
+
+def scenes():
+    """{shot: its part of the scene file}; 0 is everything before the first shot."""
+    top, *parts = SCENE.read_text("utf-8").split("\nscene[")
+    out = {0: top}
+    for p in parts:  # a shot can have more lines later in the file
+        n = int(p.split("]")[0])
+        out[n] = out.get(n, "") + p
+    return out
 
 
 def frames(shots):
@@ -76,10 +84,11 @@ def join(files, need):
 
 def produce(chosen, out):
     shots = load(chosen)[0]
-    code = DIRECTOR + str(SLOW) + "".join(f.read_text("utf-8") for f in sorted(HERE.glob("*.luau")))
+    scene = scenes()
+    code = DIRECTOR + str(SLOW) + scene[0] + "".join(f.read_text("utf-8") for f in sorted(HERE.glob("*.luau")) if not f.name.startswith("scene"))
     # split the whole video and then choose, so a part shares its sections with the full video
     plan = [p for p in ([s for s in part if s in shots] for part in split(load()[0], seamstress_shots())) if p]
-    files = [section_file(p, code) for p in plan]
+    files = [section_file(p, code + "".join(scene[s["n"]] for s in p)) for p in plan]
     todo = [(p, f) for p, f in zip(plan, files) if not (f.exists() and exact(f, frames(p)))]
     print(f"{len(plan)} sections, to film: " + (", ".join(f.name[:5] for _, f in todo) or "none"), flush=True)
     if todo:
@@ -113,7 +122,7 @@ def check():
     same = section_file(talk(0), "a")
     assert all(section_file(talk(at), "a") == same for at in range(1, 90))  # moved, not changed
     assert same not in (section_file(talk(0), "b"), section_file(talk(0, end=41), "a"), section_file(talk(0, word=0.5), "a"))
-    assert seamstress_shots() == {34, 35}
+    assert EPISODE != "004" or seamstress_shots() == {34, 35}
     print("ok")
 
 
@@ -121,7 +130,7 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--shots", help="A-B; default all")
-    ap.add_argument("-o", "--out", default=ROOT / "renders/final.mp4")
+    ap.add_argument("-o", "--out", default=ROOT / ("renders/final.mp4" if EPISODE == "004" else f"renders/final-{EPISODE}.mp4"))
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     check() if a.check else produce(a.shots, a.out)
