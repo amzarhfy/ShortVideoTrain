@@ -53,7 +53,7 @@ http://creativecommons.org/licenses/by/4.0/
 
 Pinned comment: How many balloons would you have? Be honest. She's listening. ✂️
 
-## Part 2 (about 3:15; over 3:00 is not a Short)
+## Part 2 (upload the YouTube version, just under 3:00, so it counts as a Short)
 
 Title: In this town, she was never the monster ✂️ Part 2
 
