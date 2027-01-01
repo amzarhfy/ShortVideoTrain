@@ -135,7 +135,8 @@ stage.setup(s)
 local cf, fov = stage.step(t)
 workspace.CurrentCamera.FieldOfView = fov
 for _, c in copies do c:Destroy() end
-task.wait(0.6)
+task.wait(workspace:GetAttribute("StillLook") == s.look and 0.6 or 4) -- a new light needs seconds to settle
+workspace:SetAttribute("StillLook", s.look)
 local e, l = cf.Position, cf.Position + cf.LookVector * 10
 return game:GetService("HttpService"):JSONEncode({ e.X, e.Y, e.Z, l.X, l.Y, l.Z })
 """

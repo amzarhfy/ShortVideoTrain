@@ -98,7 +98,7 @@ local function clara(more)
 	for k, v in more do a[k] = v end
 	return a
 end
-scene[5] = inShop({ from = V(1000.4, 5.6, 12), to = V(1001.4, 5.2, 7), look = V(1003.2, 4.8, -6), fov = 44 }, { clara({}) })
+scene[5] = inShop({ from = V(1001, 5.8, 11), to = V(1002.6, 5.4, 6), look = V(1005, 4.8, -6), fov = 46 }, { clara({}) })
 scene[6] = inShop({ from = V(1004.4, 5.3, 2.2), to = V(1005, 5.2, 1.2), look = V(1006.2, 4.4, -5.9), fov = 42 }, { clara({}) })
 scene[7] = inShop({ from = V(1005.3, 5.3, -0.9), to = V(1005.5, 5.3, -1.2), look = V(1006.2, 4.9, -5.9), fov = 40 }, { clara({ pose2 = "idle", when = 0.25, face = "neutral", face2 = "happy", faceAt = 0.5 }) })
 scene[8] = inShop({ from = V(1005.5, 5.3, -1.2), to = V(1005.7, 5.2, -2.1), look = V(1006.2, 5, -5.9), fov = 40 }, { clara({ pose = "idle", face = "happy", face2 = "sad", faceAt = 1.5 }) })
@@ -110,9 +110,9 @@ local function boy(at, more)
 end
 scene[9] = inShop({ from = V(1002.6, 4.8, 9), to = V(1002, 4.8, 8), look = V(996.6, 5, -3.5), fov = 46 }, { boy({ 993.6, -3.9, 55 }, { to = { 997.6, -1.2 }, walk = 2.4, pace = 11 }) }, { door = -100 })
 scene[10] = inShop({ from = V(999.9, 4.1, 4.6), to = V(999.7, 4, 3.9), look = V(998.4, 4, -1.2), fov = 42 }, { boy({ 998.4, -1.2, 18 }, { talk = true, pose2 = "clutch", when = 0.4 }) })
-local TWO = { from = V(1000.3, 4.6, 9.6), to = V(1000.2, 4.5, 8.8), look = V(1000, 4.3, -1.2), fov = 42 }
+local TWO = { from = V(1000.4, 4.8, 12.6), to = V(1000.3, 4.7, 11.6), look = V(1000.1, 4.9, -1.2), fov = 44 }
 scene[11] = inShop(TWO, { clara({ at = { 1001.9, -1.2, -72 }, pose = "kneel", prop = "Scissors", talk = true }), boy({ 998.3, -1.2, 62 }, { pose = "idle", face = "worried" }) })
-scene[12] = inShop({ from = V(1000.2, 4.5, 8.8), to = V(1000.2, 5, 9), look = V(1000, 4.3, -1.2), lookTo = V(1000, 5, -1.2), fov = 42 }, {
+scene[12] = inShop({ from = V(1000.3, 4.7, 11.6), to = V(1000.3, 5.2, 12), look = V(1000.1, 4.9, -1.2), lookTo = V(1000.1, 5.7, -1.2), fov = 44 }, {
 	clara({ at = { 1001.9, -1.2, -72 }, pose = "kneel", prop = "Scissors", face2 = "happy", faceAt = 0.5 }),
 	boy({ 998.3, -1.2, 62 }, { balloons = 0, pose = "idle", pose2 = "lookup", when = 0.3, face = "worried", face2 = "happy", faceAt = 0.4 }) })
 scene[12].fx = function(f)
@@ -120,21 +120,21 @@ scene[12].fx = function(f)
 	return function(t) step(t - 0.25) end
 end
 scene[13] = { look = "day", cam = { from = V(-4.5, 5, 9), to = V(-3, 8.5, 11), look = V(1.2, 4.6, -6), lookTo = V(1.2, 4.4, -12), fov = 46 }, actors = {
-	{ who = "TownC", at = { 1.6, 0, -8 }, balloons = 2, face = "happy" }, { who = "Barber", at = { 1, -4.2, 6 }, balloons = 4, face = "neutral" },
+	{ who = "Barber", at = { 1, -4.2, 6 }, balloons = 4, face = "neutral" },
 	{ who = "TownB", at = { 1.9, -8.4, -6 }, balloons = 3, face = "happy" }, { who = "TownA", at = { 1.1, -12.6, 4 }, balloons = 2, face = "neutral" },
 	{ who = "TownD", at = { 1.8, -16.8 }, balloons = 5, face = "happy" }, { who = "Fishmonger", at = { 1.2, -21 }, balloons = 7, face = "happy" } } }
-scene[14] = inShop({ from = V(1000.9, 5, 5.4), to = V(1000.7, 5, 4.8), look = V(1000, 5, -0.6), fov = 44 }, { { who = "Baker", at = { 1000, -0.6, 6 }, pose = "present", face = "happy", face2 = "sly", faceAt = 0.9, talk = true, balloons = 1, balloonAt = 0.6, height = 1.4, offset = 1.3 } })
+scene[14] = inShop({ from = V(1001, 5.2, 8.2), to = V(1000.8, 5.2, 7.2), look = V(1000, 5, -0.6), fov = 44 }, { { who = "Baker", at = { 1000, -0.6, 6 }, pose = "present", face = "happy", face2 = "sly", faceAt = 0.9, talk = true, balloons = 1, balloonAt = 0.6, height = 1.4, offset = 1.3 } })
 scene[14].fx = function(f, m)
 	local loaf = block(f, V(0.8, 0.7, 1.7), rgb(140, 146, 132), Enum.Material.Slate)
 	local mesh = Instance.new("SpecialMesh")
 	mesh.MeshType, mesh.Parent = Enum.MeshType.Sphere, loaf
-	return function() loaf.CFrame = C(hand(m[1], "Right", 1.1).Position + V(0, 0.45, 0)) * CFrame.Angles(0, 0.5, 0) end
+	return function() loaf.CFrame = C(hand(m[1], "Right", 1.1).Position + V(0.5, 0.75, 0.2)) * CFrame.Angles(0, 1.2, 0) end
 end
-scene[15] = inShop({ from = V(1000.9, 5, 5), to = V(1000.8, 5, 4.5), look = V(1000, 5.1, -0.6), fov = 42 }, { { who = "Doctor", at = { 1000, -0.6, 4 }, pose = "behind", face = "sly", talk = true, balloons = 1, balloonAt = 0.8, height = 1.4, offset = 1.2 } })
+scene[15] = inShop({ from = V(1000.9, 5.2, 7.4), to = V(1000.8, 5.2, 6.6), look = V(1000, 5.2, -0.6), fov = 42 }, { { who = "Doctor", at = { 1000, -0.6, 4 }, pose = "behind", face = "sly", talk = true, balloons = 1, balloonAt = 0.8, height = 1.4, offset = 1.2 } })
 scene[16] = inShop({ from = V(1005.3, 5.3, -0.6), to = V(1005.5, 5.3, -1), look = V(1006.2, 4.9, -5.9), fov = 40 }, { clara({ pose = "idle", face = "tired", face2 = "neutral", faceAt = 1.6 }) })
-scene[17] = inShop({ from = V(1002.6, 5.4, 11), to = V(1002, 5.3, 10), look = V(998.6, 4.6, -3), fov = 46 }, {
+scene[17] = inShop({ from = V(1002.6, 5.8, 13.4), to = V(1002, 5.6, 12.4), look = V(999.2, 4.7, -3), fov = 52 }, {
 	{ who = "TownA", at = { 999, -1, -40 }, to = { 995, -4 }, turn = -130, turnAt = 0, walk = 3, face = "happy" },
-	{ who = "TownB", at = { 996.6, 0.8, 30 }, pose = "wave", act = "wave", face = "happy" },
+	{ who = "TownB", at = { 997.2, -0.4, 30 }, pose = "wave", act = "wave", face = "happy" },
 	clara({ at = { 1002.6, -1.6, -30 }, pose = "idle", pose2 = "wave", when = 0.6, act = "wave" }) }, { door = -100 })
 scene[18] = inShop({ from = V(1001.8, 5.1, 4.2), to = V(1001.6, 5.1, 3.6), look = V(1001, 5, -1.8), fov = 42 }, { clara({ at = { 1001, -1.8, 6 }, pose = "idle", pose2 = "wave", when = 0.1, act = "wave", talk = true }) })
 
@@ -145,7 +145,7 @@ local function swarm(from, count, grow)
 end
 local function atNight(cam, actors, more)
 	local s = inShop(cam, actors, more)
-	s.look = "midnight"
+	s.look, s.lamp = "midnight", #actors == 0 and 0 or 1
 	return s
 end
 scene[19] = atNight({ from = V(1002.4, 5.2, 9.5), to = V(1001, 5.5, 4), look = V(999.8, 5, -8.5), lookTo = V(999.3, 5.7, -8.5), fov = 42 }, { clara({ at = { 1003.4, 0.6, 196 }, pose = "idle", pose2 = "lookup", when = 2.4, face = "worried" }) })
@@ -154,14 +154,14 @@ scene[20] = atNight({ from = V(999.6, 5.6, 1.5), to = V(999.3, 5.8, -1.8), look 
 scene[20].fx = swarm(38, 44, 1)
 scene[21] = atNight({ from = V(1001.8, 5, 4.6), to = V(1001.4, 5, 5), look = V(1000.4, 5.1, -4), fov = 42 }, { clara({ at = { 1001, -4.4, 14 }, to = { 1000.8, -1.6 }, walk = 2.6, pace = 5, look = 24, face = "worried", face2 = "shocked", faceAt = 1.2 }) })
 scene[21].fx = swarm(44, 44, 1)
-scene[22] = atNight({ from = V(1006.6, 5.9, 0.4), to = V(1006.3, 5.5, -0.7), look = V(1005.9, 3.9, -4.1), fov = 40 }, { clara({ pose = "palms", face = "worried" }) })
+scene[22] = atNight({ from = V(1005.6, 6.2, 3.2), to = V(1005.5, 5.8, 2), look = V(1005.5, 4.5, -4.6), fov = 42 }, { clara({ pose = "palms", face = "worried" }) })
 scene[22].fx = function(f, m)
 	local palm = V(1005.2, 4.3, -4)
-	return FX.thread(f, { points = { V(1002.6, 6.6, -5.4), V(1003.6, 5.2, -4.6), V(1004.5, 4.9, -4.1), palm }, length = 0.9, drop = { from = palm - V(0, 0.15, 0), to = V(1005.4, 3.05, -3.5), when = 0.7, size = 0.24 } })
+	return FX.thread(f, { points = { V(1002.6, 6.6, -5.4), V(1003.6, 5.2, -4.6), V(1004.5, 4.9, -4.1), palm }, length = 0.9, drop = { from = palm - V(0, 0.15, 0), to = V(1005.4, 3.05, -3.5), when = 0.7, size = 0.13 } })
 end
-scene[23] = atNight({ from = V(1008.95, 4.8, 5.6), to = V(1008.3, 4.85, 4.9), look = V(1004.1, 4.9, 0.2), fov = 40 }, { clara({ at = { 1003.9, 0, 42 }, pose = "sew", face = "worried", talk = true }) }, { glass = false })
+scene[23] = atNight({ from = V(1009.1, 4.8, 5.8), to = V(1008.7, 4.85, 5.3), look = V(1004.1, 4.7, 0.2), fov = 64 }, { clara({ at = { 1003.9, 0, 42 }, pose = "sew", face = "worried", talk = true }) }, { glass = false })
 scene[23].fx = swarm(44, 44, 1)
-scene[24] = atNight({ from = V(1005.8, 5.5, 4.4), to = V(1005.4, 5.4, 3.9), look = V(1003.9, 4.7, 0), fov = 42 }, { clara({ at = { 1003.9, 0, 22 }, pose = "palms", face = "worried", face2 = "smile", faceAt = 0.8 }) })
+scene[24] = atNight({ from = V(1002.2, 5.9, 4.6), to = V(1002, 5.7, 4), look = V(1001, 4.8, -2), fov = 42 }, { clara({ at = { 1001, -2, 12 }, pose = "palms", face = "worried", face2 = "smile", faceAt = 0.8 }) })
 scene[25] = inShop({ from = V(1002.2, 5.2, 3.6), to = V(1001.5, 5.1, 0.7), look = V(1001, 5, -2.8), lookTo = V(1001, 5, -2.8), fov = 40 }, { clara({ at = { 1001, -2.8, 8 }, pose = "idle", face = "tired", face2 = "shocked", faceAt = 2.2 }) })
 scene[25].fx = cracked(1)
 
@@ -175,9 +175,9 @@ scene[26] = inShop({ from = V(999.4, 3, 3.4), to = V(998.4, 3.2, 2), look = V(99
 scene[27] = inShop({ from = V(998.4, 3.2, 2), to = V(998.4, 3.2, 2), look = V(994.4, 4.6, -3.2), lookTo = V(994.2, 7.6, -3.6), fov = 44 }, { edmund({ 994.4, -3.2, 46 }, { pose = "proud" }) }, { door = -100 })
 scene[28] = inShop({ from = V(1001.8, 5.2, 3.2), to = V(1001.6, 5.2, 2.7), look = V(1001, 4.9, -2), fov = 40 }, { clara({ at = { 1001, -2, 4 }, pose = "idle", pose2 = "cheek", when = 0.7, face = "smile", face2 = "worried", faceAt = 1.9 }) })
 scene[28].fx = cracked(1)
-scene[29] = inShop({ from = V(1000.4, 5.2, 8.4), to = V(1000.5, 5.2, 7.4), look = V(1000.6, 4.9, -1.6), fov = 42 }, { clara({ at = { 1002.3, -1.6, -58 }, pose = "sulk", face = "worried", face2 = "smile", faceAt = 1.2 }), edmund({ 998.8, -1.6, 64 }, { pose = "idle", pose2 = "charm", when = 0.2, talk = true }) })
+scene[29] = inShop({ from = V(1000.5, 5.4, 11.4), to = V(1000.5, 5.3, 9.8), look = V(1000.55, 5, -1.6), fov = 42 }, { clara({ at = { 1002.3, -1.6, -58 }, pose = "sulk", face = "worried", face2 = "smile", faceAt = 1.2 }), edmund({ 998.8, -1.6, 64 }, { pose = "idle", pose2 = "charm", when = 0.2, talk = true }) })
 scene[29].fx = cracked(1)
-scene[30] = inShop({ from = V(1000.9, 5.2, 9.4), to = V(1000.5, 5.1, 7.6), look = V(1000.5, 4.8, -1.6), fov = 42 }, { clara({ at = { 1002.3, -1.6, -52 }, pose = "idle", pose2 = "clutch", when = 0.5, face = "happy" }), edmund({ 998.8, -1.6, 58 }, { pose = "present", pose2 = "kneel", when = 2 }) })
+scene[30] = inShop({ from = V(1000.5, 5.3, 9.8), to = V(1000.5, 5.4, 11.4), look = V(1000.55, 4.9, -1.6), fov = 42 }, { clara({ at = { 1002.3, -1.6, -52 }, pose = "idle", pose2 = "clutch", when = 0.5, face = "happy" }), edmund({ 998.8, -1.6, 58 }, { pose = "present", pose2 = "kneel", when = 2 }) })
 scene[30].fx = function(f, m)
 	crack(m[1], 1)
 	local stems = {}
@@ -195,7 +195,7 @@ scene[30].fx = function(f, m)
 end
 scene[31] = atNight({ from = V(1001.4, 5.5, 5), to = V(1000.2, 5.7, 0.6), look = V(999.4, 5.7, -8.6), fov = 42 }, {})
 scene[31].fx = swarm(6, 48, 3.6)
-scene[32] = atNight({ from = V(1003.4, 5.7, 2.4), to = V(1003.5, 5.9, 0.4), look = V(1005.4, 4.9, -6.3), lookTo = V(1004.3, 5.9, -6.6), fov = 42 }, { clara({ face = "smile" }) }, { hook = false })
+scene[32] = atNight({ from = V(1002.6, 5.8, 5.2), to = V(1003, 5.9, 1.6), look = V(1005.4, 4.9, -6.3), lookTo = V(1004.5, 5.8, -6.6), fov = 42 }, { clara({ face = "smile" }) }, { hook = false })
 scene[32].fx = function(f, m)
 	crack(m[1], 1)
 	local lace = {}
@@ -218,7 +218,7 @@ local function guests(face, some, more)
 	return out
 end
 local function wed(cam, actors, more)
-	local s = { look = "dusk", sets = { "Wedding" }, cam = cam, actors = actors }
+	local s = { look = "dusk", sets = { "Wedding" }, lamp = 0.4, cam = cam, actors = actors } -- a low lamp, as her dress is white
 	for k, v in more or {} do s[k] = v end
 	return s
 end
@@ -239,11 +239,11 @@ end
 scene[33] = wed({ from = V(0, 11, 17), to = V(0, 7, 9), look = V(0.2, 6.5, -16), lookTo = V(0.2, 5.6, -16), fov = 46 }, with(guests("happy"), bride(), groom()))
 scene[33].fx = cracked(1)
 scene[34] = wed({ from = V(3.1, 6.1, -9), to = V(2.9, 6.1, -9.4), look = V(-1.6, 5.7, -13.7), fov = 40 }, { groom({ pose = "hold", talk = true, turn = 76, turnAt = 0 }) })
-scene[35] = wed({ from = V(2.9, 6.1, -9.4), to = V(1.5, 6.4, -9.6), look = V(-1.6, 5.9, -13.7), lookTo = V(-1.9, 7.4, -14.2), fov = 42 }, { groom({ pose = "hold", face2 = "cold", faceAt = 1.9, turn = 76, turnAt = 0 }) })
+scene[35] = wed({ from = V(2.9, 6.1, -9.4), to = V(1.5, 6.4, -9.6), look = V(-1.6, 5.9, -13.7), lookTo = V(-1.9, 7, -14), fov = 54 }, { groom({ pose = "hold", face2 = "cold", faceAt = 1.9, turn = 76, turnAt = 0 }) })
 scene[35].fx = function(f) return FX.rise(f, { from = V(-2.9, 5, -15), to = V(-2.3, 9.1, -14.6), hold = V(-2.2, 5.4, -14.4), length = 2.3, scale = 1.25 }) end
 scene[36] = wed({ from = V(-2.4, 6, -10.4), to = V(-1.9, 6, -10.9), look = V(1.9, 5.7, -13.6), fov = 36 }, { bride({ face = "smile", face2 = "numb", faceAt = 0.35, pose = "idle", pose2 = "lookup", when = 0.5, turn = -62, turnAt = -1 }) })
 scene[36].fx = cracked(1)
-scene[37] = wed({ from = V(-2.6, 7.4, -11.2), to = V(-2.1, 7.1, -11.6), look = V(0.6, 4.6, -13.5), fov = 40 }, { bride({ face = "numb", pose = "palms" }) })
+scene[37] = wed({ from = V(-4.4, 7.4, -13), to = V(-3.8, 7.3, -13.1), look = V(1, 4.9, -13.6), fov = 44 }, { bride({ face = "numb", pose = "palms" }) })
 scene[37].fx = function(f, m)
 	crack(m[1], 1)
 	local marks, r = {}, Random.new(8)
@@ -264,14 +264,14 @@ local function unveil(model)
 	if weld then weld:Destroy() end
 	model.Veil:Destroy()
 end
-scene[39] = wed({ from = V(1.6, 5.6, -6.6), to = V(1.2, 5.6, -7.4), look = V(-0.2, 5.5, -13.4), fov = 44 }, { groom({ pose = "behind", pose2 = "point", when = 0.15, face = "furious", talk = true, look = -34 }, { -2.4, -13.2, 64 }), bride({ face = "shocked", pose = "idle", pose2 = "gasp", when = 0.3 }, { 2, -14.4, -36 }) })
+scene[39] = wed({ from = V(0.3, 6, -3), to = V(0.2, 5.9, -4), look = V(0, 5.4, -13.6), fov = 44 }, { groom({ pose = "behind", pose2 = "point", when = 0.15, face = "furious", talk = true, look = -34 }, { -1.9, -13.4, 62 }), bride({ face = "shocked", pose = "idle", pose2 = "gasp", when = 0.3 }, { 1.9, -13.8, -34 }) })
 scene[39].fx = function(_, m) crack(m[2], 2) unveil(m[2]) return function() end end
-scene[40] = wed({ from = V(0, 6.4, -13), to = V(0, 6.2, -12.4), look = V(-6.5, 4.6, -5), lookTo = V(6.5, 4.6, -5), fov = 48 }, guests("neutral"))
+scene[40] = wed({ from = V(2.4, 5.8, -14.5), to = V(2, 5.8, -13.8), look = V(-9.4, 4.4, -7.6), lookTo = V(-3.4, 4.4, -6), fov = 44 }, guests("neutral"))
 scene[41] = wed({ from = V(0.6, 5.9, -8.4), to = V(0.5, 5.9, -8.8), look = V(0.4, 5.7, -13.6), fov = 38 }, { bride({ face = "numb", face2 = "smile", faceAt = 0.4, pose = "clutch" }, { 0.4, -13.6, 0 }) })
 scene[41].fx = function(_, m) crack(m[1], 2) unveil(m[1]) return function() end end
 local BOY = { -3.4, -8.8, 168 }
-scene[42] = wed({ from = V(-2, 4.3, -13.4), to = V(-2.2, 4.1, -12.8), look = V(-3.5, 4, -8.8), fov = 38 }, { boy(BOY, { balloons = 0, talk = true, face = "worried", pose = "clutch" }), { who = "TownC", at = { -4.3, -6.6, 168 }, pose = "reach", face = "neutral" } })
-scene[43] = wed({ from = V(-2.4, 5, -13.6), to = V(0, 9.5, -14.4), look = V(-3.6, 4.6, -8.8), lookTo = V(0, 5, -3), fov = 52 }, with(guests("shocked", nil, function(i) return { balloons = 1, balloonAt = 0.35 + i * 0.16, height = 2.2 } end), boy(BOY, { big = 1, height = 2, balloonAt = 0.1, face = "worried" })))
+scene[42] = wed({ from = V(-2, 4.3, -13.4), to = V(-2.2, 4.1, -12.8), look = V(-3.5, 4, -8.8), fov = 38 }, { boy(BOY, { balloons = 0, talk = true, face = "worried", pose = "idle", look = -10 }), { who = "TownC", at = { -4.3, -6.6, 168 }, pose = "reach", face = "neutral" } })
+scene[43] = wed({ from = V(-2, 5, -14), to = V(1.5, 8.2, -18), look = V(-3.7, 5, -8.8), lookTo = V(-5, 6, -6), fov = 52 }, with(guests("shocked", nil, function(i) return { balloons = 1, balloonAt = 0.35 + i * 0.16, height = 2.2 } end), boy(BOY, { big = 1, height = 2, balloonAt = 0.1, face = "worried" })))
 scene[44] = wed({ from = V(0, 17, 4), to = V(1.5, 21, 2), look = V(0, 2, -9), fov = 50 }, with(guests("neutral"), bride({ face = "shocked", pose = "gasp" }, { 0, -13.6, 0 })))
 scene[44].fx = function(f, m)
 	crack(m[1], 2)
@@ -288,7 +288,7 @@ scene[44].fx = function(f, m)
 		step(t - 0.3)
 	end
 end
-scene[45] = wed({ from = V(5, 6.4, 8), to = V(-3.5, 7.6, 4.6), look = V(0, 6.6, -13.6), lookTo = V(0, 7.2, -13.6), fov = 44 }, { bride({ face = "shocked", face2 = "numb", faceAt = 1.7, pose = "idle", pose2 = "open", when = 0.6 }, { 0, -13.6, 0 }) }, { look = "gloom" })
+scene[45] = wed({ from = V(4.5, 5.6, 2.4), to = V(-3, 6.4, 1), look = V(0, 6, -13.6), lookTo = V(0, 6.6, -13.6), fov = 44 }, { bride({ face = "shocked", face2 = "numb", faceAt = 1.7, pose = "idle", pose2 = "open", when = 0.6 }, { 0, -13.6, 0 }) }, { look = "gloom", lamp = 0.25 })
 scene[45].fx = function(f, m)
 	local b = m[1]
 	unveil(b)
@@ -308,9 +308,10 @@ scene[45].fx = function(f, m)
 		table.insert(order, { d[1], d[2], clamp(0.6 + (d[1].Name:match("Skirt(%d)") and tonumber(d[1].Name:match("Skirt(%d)")) or 0) * 0.45, 0, 2.2) })
 	end
 	return function(t)
+		if workspace.Sets.Wedding:FindFirstChild("Garlands") then workspace.Sets.Wedding.Garlands.Parent = nil end
 		storm(t + 0.4)
 		crack(b, t < 0.9 and 2 or 3)
-		glow.Brightness = 5 * ease(t, 0, 2.2)
+		glow.Brightness = 1.6 * ease(t, 0, 2.2)
 		for _, d in order do d[1].Color = d[2]:Lerp(d[2].R > 0.94 and rgb(150, 8, 26) or rgb(112, 6, 20), ease(t, d[3], d[3] + 0.8)) end
 		if hair then hair.VertexColor = brown:Lerp(white, ease(t, 1.5, 2.8)) end
 	end
