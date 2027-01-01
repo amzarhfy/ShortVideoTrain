@@ -273,14 +273,17 @@ local function apronSkirt(m, color, trim, len)
 	end
 end
 
--- Wider, deeper torso for the big men; the joints move out to match.
+-- Wider, deeper torso for the big men, or a slim one with slimmer legs; the joints move to match.
 local function widen(m, w, d)
 	local torso = m.Torso
 	torso.Size = Vector3.new(w, 2, d)
 	for _, j in { "Right Shoulder", "Left Shoulder", "Right Hip", "Left Hip" } do
 		local c = torso[j].C0
-		local x = if j:find("Hip") then w / 2 - 0.2 else w / 2
+		local x = if not j:find("Hip") then w / 2 elseif w < 2 then w / 4 + 0.5 else w / 2 - 0.2
 		torso[j].C0 = CFrame.new(math.sign(c.X) * x, c.Y, 0) * c.Rotation
+	end
+	if w < 2 then
+		for _, leg in { m["Left Leg"], m["Right Leg"] } do leg.Size = Vector3.new(w / 2, 2, d) end
 	end
 end
 
@@ -406,13 +409,13 @@ local function cracks(m, o)
 	local low, lid, top = Y + H / 2, Y - H / 2, o.fringe or -430 -- bottom and top of the eye, edge of the hair
 	-- keep everything on the flat of the face and below the fringe
 	local function fit(x, y)
-		local side = if o.fringe then 250 else 300
+		local side = if o.fringe then 225 else 300
 		return math.clamp(x, -side, side), if y < lid then lid - (lid - y) / (lid + 470) * (lid - top) else y
 	end
 	local LEVELS = {
 		{ { 17, X + 14, low + 14, X - 12, low + 62, X + 24, low + 104, X - 4, low + 156, X + 16, low + 206 }, { 9, X + 24, low + 104, X + 66, low + 128 } },
 		{
-			{ 20, X + 70, -470, X + 26, -400, X + 66, -330, X + 18, Y - H / 2 - 52, X + 44, Y - H / 2 - 16 },
+			if o.fringe then { 20, X + 48, -470, X + 12, -300, X + 40, lid - 14 } else { 20, X + 70, -470, X + 26, -400, X + 66, -330, X + 18, lid - 52, X + 44, lid - 16 },
 			{ 14, X + 16, low + 206, X - 30, low + 262, X + 8, low + 320, X - 20, 385 },
 			{ 13, X + 66, -330, X + 150, -290, X + 176, -230, X + 236, -214 },
 			{ 13, X - 12, low + 62, X - 74, low + 50, X - 108, low + 92 },
@@ -464,7 +467,8 @@ local function cracks(m, o)
 						local w = c[1] * (1 - 0.55 * (i - 1) / n) * (if level == 3 then 1.2 else 1)
 						local x0, y0 = fit(c[i * 2], c[i * 2 + 1])
 						local x1, y1 = fit(c[i * 2 + 2], c[i * 2 + 3])
-						stroke(g, x0, y0, (x0 + x1) / 2, (y0 + y1) / 2, x1, y1, if pass == 1 then w + 9 else w, if pass == 1 then GOLD else GAP)
+						if x0 == x1 then continue end -- both ends were under the hair
+						stroke(g, x0, y0, (x0 + x1) / 2, (y0 + y1) / 2, x1, y1, if pass == 1 then w + 18 else w, if pass == 1 then GOLD else GAP)
 					end
 				end
 			end
@@ -547,7 +551,7 @@ local V3, CF = Vector3.new, CFrame.new
 local function shoes(m, color, top)
 	both(m, "Leg", function(leg)
 		shell(leg, top, 2.01, color, 0.05, "Shoe")
-		add(leg, V3(1.04, 0.3, 0.2), CF(0, -0.85, -0.6), color, "Shoe")
+		add(leg, V3(leg.Size.X + 0.04, 0.3, 0.2), CF(0, -0.85, -leg.Size.Z / 2 - 0.1), color, "Shoe")
 	end)
 end
 local function hands(m, skin, top)
@@ -656,7 +660,8 @@ CAST.Edmund = { -- the mayor at 25: his moustache, a thinner suit and all his ha
 		for _, a in m:GetChildren() do
 			if a:IsA("Accessory") and not a.Handle:FindFirstChild("HairAttachment") then
 				shift(m, a.Handle, V3(0, 0.1, 0))
-				a.Handle:FindFirstChildWhichIsA("SpecialMesh").VertexColor = V3(0.5, 0.34, 0.26)
+				a.Handle:FindFirstChildWhichIsA("SpecialMesh").TextureId = "" -- the picture is black, which no tint can lighten
+				a.Handle.Color = rgb(74, 42, 28)
 			end
 		end
 		widen(m, 1.8, 0.92)
@@ -686,8 +691,8 @@ CAST.Edmund = { -- the mayor at 25: his moustache, a thinner suit and all his ha
 }
 
 CAST.Boy = {
-	skin = rgb(255, 208, 168), torso = rgb(238, 226, 200), legs = rgb(58, 104, 176), HairAccessory = "117321415395986", move = V3(0, 0.16, 0), scale = 0.7,
-	eyeW = 82, eyeH = 122, browColor = rgb(112, 68, 30), faces = { "neutral", "happy", "sad", "shocked", "worried", "talking" },
+	skin = rgb(255, 208, 168), torso = rgb(238, 226, 200), legs = rgb(58, 104, 176), HairAccessory = "117321415395986", move = V3(0, 0.34, 0.03), scale = 0.7,
+	eyeW = 82, eyeH = 122, eyeY = -85, browDy = 52, mouthDy = 20, browColor = rgb(112, 68, 30), faces = { "neutral", "happy", "sad", "shocked", "worried", "talking" },
 	under = function(g)
 		local choc, cream = rgb(104, 58, 34), rgb(255, 236, 226)
 		for _, c in { { -225, 60, 150, 96, cream }, { -285, 104, 84, 64, choc }, { -190, 116, 90, 60, rgb(244, 150, 170) }, { 232, 84, 140, 84, choc }, { 190, 128, 84, 64, cream }, { 286, 44, 70, 54, rgb(244, 150, 170) },
@@ -781,13 +786,10 @@ CAST.Doctor = {
 			rect(262, 166, 70, 5, line)
 			for i, c in { rgb(200, 30, 40), rgb(40, 70, 170) } do rect(238 + i * 16, 152, 8, 34, c) end
 		end)
-		both(m, "Leg", function(leg, s)
-			shell(leg, -0.02, 1.25, white, 0.08, "Coat")
-			add(leg, V3(0.14, 1.2, 0.03), CF(s * -0.44, 0.38, -0.545), rgb(70, 78, 96), "CoatGap")
-		end)
+		both(m, "Leg", function(leg) shell(leg, -0.02, 1.25, white, 0.08, "Coat") end)
 		hands(m, rgb(214, 160, 122), 1.62)
 		shoes(m, INK, 1.75)
-		local mirror = add(m.Head, V3(0.07, 0.42, 0.42), CF(0, 0.5, -0.72) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(0, 0, 0.2), rgb(206, 216, 228), "HeadMirror")
+		local mirror = add(m.Head, V3(0.07, 0.46, 0.46), CF(0, 0.6, -0.84) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(0, 0, 0.2), rgb(206, 216, 228), "HeadMirror")
 		mirror.Shape, mirror.Material, mirror.Reflectance = Enum.PartType.Cylinder, Enum.Material.Metal, 0.3
 	end,
 }
@@ -863,7 +865,10 @@ local function build(name, o)
 	-- move and hairTint apply to the hair or hat, or to the only accessory if there is neither
 	local handle
 	for _, a in m:GetChildren() do
-		if a:IsA("Accessory") and (not handle or a.Handle:FindFirstChild("HairAttachment") or a.Handle:FindFirstChild("HatAttachment")) then
+		if not a:IsA("Accessory") then continue end
+		local w = a.Handle.AccessoryWeld -- welds don't solve in ServerStorage: put each piece in place, or it stays studs away until cloned into the workspace
+		a.Handle.CFrame = w.Part1.CFrame * w.C1 * w.C0:Inverse()
+		if (not handle or a.Handle:FindFirstChild("HairAttachment") or a.Handle:FindFirstChild("HatAttachment")) then
 			handle = a.Handle
 		end
 	end
@@ -875,6 +880,7 @@ local function build(name, o)
 	if o.cracks then cracks(m, o) end
 	m:ScaleTo(o.scale or 1)
 	m:PivotTo(CFrame.new(0, 3 * (o.scale or 1), 0))
+	assert(m:GetExtentsSize().Magnitude < 12, `{name} has a stray part: {m:GetExtentsSize()}`)
 	return m
 end
 

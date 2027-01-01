@@ -7,6 +7,8 @@ if skies then
 	local keep = rs:FindFirstChild("Skies")
 	if keep then keep:Destroy() end
 	skies:Clone().Parent = rs
+	local stars = Instance.new("Sky") -- Roblox's own night sky; SkyNight's picture is black
+	stars.Name, stars.StarCount, stars.SunAngularSize, stars.MoonAngularSize, stars.Parent = "SkyStars", 5000, 0, 0, rs.Skies
 end
 local m = Instance.new("ModuleScript")
 m.Name = "Looks"
@@ -26,6 +28,12 @@ local LOOKS = {
 	night = { sky = "SkyNight", clock = 22.5, lat = 30, bright = 3, exposure = 1.1, ambient = rgb(134, 104, 132), outdoor = rgb(142, 116, 152),
 		top = rgb(190, 205, 255), bottom = rgb(120, 120, 170), env = 0.4, density = 0.28, haze = 0.8, air = rgb(90, 104, 170), decay = rgb(50, 50, 100),
 		sat = 0, contrast = 0.16, tint = rgb(255, 232, 236), bloom = 0.9, rays = 0 },
+	midnight = { sky = "SkyNight", clock = 22.5, lat = 30, bright = 1.2, exposure = 0.85, ambient = rgb(78, 76, 116), outdoor = rgb(84, 86, 132),
+		top = rgb(150, 170, 255), bottom = rgb(60, 60, 120), env = 0.15, density = 0.28, haze = 0.8, air = rgb(60, 70, 130), decay = rgb(30, 30, 70),
+		sat = 0.05, contrast = 0.12, tint = rgb(236, 234, 255), bloom = 1, rays = 0 }, -- indoors in the dark: one lamp does the work
+	starry = { sky = "SkyStars", clock = 22.5, lat = 30, bright = 3, exposure = 1, ambient = rgb(124, 104, 138), outdoor = rgb(130, 114, 160),
+		top = rgb(190, 205, 255), bottom = rgb(120, 120, 170), env = 0.4, density = 0.32, haze = 1.6, air = rgb(96, 92, 190), decay = rgb(70, 50, 130),
+		sat = 0.04, contrast = 0.14, tint = rgb(246, 232, 246), bloom = 0.9, rays = 0 },
 	office = { sky = "SkyAnime", clock = 9.4, lat = -35, bright = 2, exposure = -0.05, ambient = rgb(84, 66, 62), outdoor = rgb(96, 80, 84),
 		top = rgb(255, 214, 160), bottom = rgb(150, 120, 120), env = 0.3, density = 0.1, haze = 0, air = rgb(199, 219, 240), decay = rgb(120, 150, 190),
 		sat = 0.1, contrast = 0.16, tint = rgb(255, 242, 224), bloom = 0.5, rays = 0 },
@@ -43,7 +51,7 @@ return function(name)
 	end
 	if sky then
 		sky = sky:Clone()
-		sky.CelestialBodiesShown = false
+		sky.CelestialBodiesShown = k.sky == "SkyStars"
 		sky.Parent = L
 	end
 	L.ClockTime, L.GeographicLatitude, L.Brightness, L.ExposureCompensation = k.clock, k.lat, k.bright, k.exposure

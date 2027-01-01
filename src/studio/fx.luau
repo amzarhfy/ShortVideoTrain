@@ -11,7 +11,7 @@ m.Source = [==[
 local V3, CF, ang, rgb = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromRGB
 local sin, cos, pi, clamp, noise, exp = math.sin, math.cos, math.pi, math.clamp, math.noise, math.exp
 local RED, HOT, CLOTH, BLOOD = rgb(255, 22, 36), rgb(255, 64, 62), rgb(160, 10, 24), rgb(120, 4, 14)
-local RUBBER, STRING, GOLD, PORCELAIN = rgb(214, 22, 30), rgb(172, 160, 150), rgb(255, 160, 40), rgb(252, 250, 248)
+local RUBBER, STRING, GOLD, PORCELAIN = rgb(214, 22, 30), rgb(172, 160, 150), rgb(255, 160, 40), rgb(252, 214, 194)
 local Neon, Smooth = Enum.Material.Neon, Enum.Material.SmoothPlastic
 local UP = V3(0, 1, 0)
 local FX = {}
@@ -133,6 +133,7 @@ function FX.snip(folder, o)
 	local spark = part(folder, V3(1, 1, 1), rgb(255, 232, 170), Neon, Ball)
 	local tie0 = o.balloon - V3(0, 0.95 * scale, 0)
 	local len = (tie0 - o.at).Magnitude
+	local trail = drift.Magnitude > 0 and drift.Unit or V3(0, 0, 0)
 	return function(t)
 		local c = math.max(t, 0)
 		local rise = 2.6 * (c + (exp(-1.6 * c) - 1) / 1.6) -- starts from rest
@@ -145,7 +146,7 @@ function FX.snip(folder, o)
 		draw(upper, function(s)
 			local a, r = s * 9 - turn, k * 0.3 * scale * smooth(s * 2) * (1 - 0.35 * s)
 			if c == 0 then return tie:Lerp(o.at, s) end
-			return tie + axis * (len * s * (1 + 0.25 * k)) + V3(cos(a) * r, 0, sin(a) * r) - far.Unit * (s * s * k * 0.5)
+			return tie + axis * (len * s * (1 + 0.25 * k)) + V3(cos(a) * r, 0, sin(a) * r) - trail * (s * s * k * 0.5)
 		end, function(s)
 			return 0.035 + k * (0.1 + 0.05 * cos(s * 18 - turn)) * smooth((1 - s) * 5) -- the twist shows as it narrows and widens
 		end)
@@ -201,7 +202,7 @@ function FX.swarm(folder, o)
 		a.put, a.string = balloon(folder, a.scale), ribbon(folder, 2, STRING, 0)
 		a.glint = part(folder, V3(0.24, 0.4, 0.06) * a.scale, rgb(255, 196, 200), nil, Ball)
 		a.born = i <= from and -9 or (i - from) / math.max(1, count - from) * grow - 0.8
-		a.deep = R * (0.45 + (i % 3) * 0.35)
+		a.deep = R * (0.6 * a.k + (i % 3) * 0.35)
 	end
 	return function(t)
 		local look = V3(noise(t * 0.35, 1), noise(t * 0.3, 2), 0) -- they lean together, as if watching someone
@@ -232,7 +233,7 @@ function FX.thread(folder, o)
 	local path, total = spline(o.points)
 	local n = clamp(math.ceil(total / 0.35), 8, 40)
 	local halo, core = ribbon(folder, n, RED, glow), ribbon(folder, n, HOT, glow * 2)
-	local tip = part(folder, V3(1, 1, 1), rgb(255, 60, 60), Neon, Ball)
+	local tip = part(folder, V3(1, 1, 1), rgb(255, 90, 80), Neon, Ball)
 	local pulse = ribbon(folder, 6, HOT, glow * 1.3)
 	local d, bead, blot, sip, near = o.drop, nil, nil, nil, 0
 	if d then
@@ -341,7 +342,7 @@ function FX.storm(folder, o)
 	for i = 1, o.balloons or 9 do
 		local k = { a = i * 2.39996, y = H * (0.45 + 0.42 * (i * 0.618 % 1)), burst = build * (0.35 + 0.65 * (i / (o.balloons or 9))), seed = i * 11 }
 		k.scale = r:NextNumber(0.9, 1.25)
-		k.put, k.string, k.flash = balloon(folder, k.scale), ribbon(folder, 5, RED, 1.8), part(folder, V3(1, 1, 1), rgb(255, 90, 90), Neon, Ball)
+		k.put, k.string, k.flash = balloon(folder, k.scale), ribbon(folder, 5, RED, 1.8), part(folder, V3(1, 1, 1), rgb(255, 40, 50), Neon, Ball)
 		k.tails, k.scraps = {}, {}
 		for j = 1, 3 do
 			k.tails[j] = ribbon(folder, 8, j == 2 and RED or CLOTH, j == 2 and 1.2 or 0)
@@ -409,7 +410,7 @@ function FX.storm(folder, o)
 			draw(k.string, whip < 1 and line or nil, function(s) return 0.055 * clear(line(s).Y - c.Y) end)
 			local hot = age >= 0 and age < 0.16 and age / 0.16 or nil
 			k.flash.Transparency = hot and 0 or 1
-			k.flash.Position, k.flash.Mesh.Scale = pos, V3(1, 1, 1) * (hot and 1.3 * (1 - hot) ^ 0.5 + 0.02 or 0.01)
+			k.flash.Position, k.flash.Mesh.Scale = pos, V3(1, 1, 1) * (hot and (1 - hot) ^ 0.5 + 0.02 or 0.01)
 			local after = math.max(age, 0)
 			local open = 1 - exp(-4 * after)
 			for j, tail in k.tails do -- ribbons spring out of the burst, then join the whirl
@@ -460,11 +461,12 @@ function FX.pull(folder, o)
 end
 
 -- shard: a piece of her porcelain face falls and breaks. { at = CFrame on the face with LookVector pointing out of it (a head's own
---   front), floor = y of the floor, size = 0.55, fall = 0.9 seconds in the air, threads = 7 }. It comes loose over the first 0.35 s. -----
+--   front), floor = y of the floor, size = 0.55, color = the Seamstress's skin, fall = 0.9 seconds in the air, threads = 7 }. It comes loose over the first 0.35 s.
+--   Her head sways, so pass its face along: step(t, at) with the same kind of CFrame keeps the hole and threads on it. -------------------
 function FX.shard(folder, o)
 	local size, fall, r = o.size or 0.55, o.fall or 0.9, Random.new(o.seed or 2)
 	local top = typeof(o.at) == "Vector3" and CF(o.at) * ang(0, pi, 0) or o.at
-	local rim, pieces = {}, {}
+	local rim, pieces, hole = {}, {}, {}
 	for i = 0, 7 do -- a jagged outline, cut into 8 slices from an off-centre point
 		local a = i * pi / 4 + r:NextNumber(-0.22, 0.22)
 		rim[i] = V3(cos(a), sin(a) * 1.2, 0) * size * 0.5 * r:NextNumber(0.72, 1.15)
@@ -484,12 +486,12 @@ function FX.shard(folder, o)
 			for layer = 0, 2 do -- white outside, dark red inside; 2 is the hole left in her face
 				local w = Instance.new("WedgePart")
 				w.Size = V3(layer == 0 and thick or layer == 1 and thick * 0.3 or 0.02, math.abs(ab:Dot(up)), math.abs(e:Dot(back)))
-				w.Color, w.Material, w.Anchored, w.CanCollide, w.CanTouch, w.CanQuery = layer == 0 and PORCELAIN or layer == 1 and BLOOD or rgb(34, 2, 8), Smooth, true, false, false, false
+				w.Color, w.Material, w.Anchored, w.CanCollide, w.CanTouch, w.CanQuery = layer == 0 and (o.color or PORCELAIN) or layer == 1 and BLOOD or rgb(34, 2, 8), Smooth, true, false, false, false
 				w.Reflectance = layer == 0 and 0.04 or 0
 				w.Parent = folder
 				local s = j == 1 and 1 or -1
 				local lie = CFrame.fromMatrix(a + e / 2, right * s, up, back * s)
-				if layer == 2 then w.CFrame = top * lie else table.insert(k.wedges, { w, CF(-k.mid + V3(0, 0, layer * thick * 0.6)) * lie }) end
+				if layer == 2 then table.insert(hole, { w, lie }) else table.insert(k.wedges, { w, CF(-k.mid + V3(0, 0, layer * thick * 0.6)) * lie }) end
 			end
 		end
 		pieces[i + 1] = k
@@ -503,7 +505,9 @@ function FX.shard(folder, o)
 	local start = top.Position + top.LookVector * thick
 	local land = V3(start.X, o.floor + thick, start.Z) + top.LookVector * size * 1.6
 	local flat = CF(land) * top.Rotation * ang(pi / 2, 0, 0.5) -- face up on the floor
-	return function(t)
+	return function(t, live)
+		local top = live or top
+		for _, h in hole do h[1].CFrame = top * h[2] end
 		local loose, drop, hit = smooth(t / 0.35), clamp((t - 0.35) / fall, 0, 1), t - 0.35 - fall
 		local whole = top * CF(0, 0, -0.01 - thick * (0.5 + loose * 1.5)) * ang(-0.35 * loose, 0, 0.12 * loose)
 		local pos = V3(0, 0, 0)
@@ -532,7 +536,7 @@ function FX.shard(folder, o)
 		end
 		for i, p in drips do
 			local age = (t - 0.9 - i * 0.55) % 1.3
-			local k = threads[i * 2]
+			local k = threads[(i * 2 - 1) % #threads + 1]
 			local from = top * (k.root + V3(0, 0, -size * 0.21)) - UP * k.long
 			local y = from.Y - 9 * math.max(0, age - 0.3) ^ 2
 			p.Transparency = t > 0.9 + i * 0.55 and y > o.floor and 0 or 1
@@ -591,14 +595,14 @@ for kind, options in KINDS do
 		return f, FX[kind](f, options)
 	end
 	local a, stepA = fresh()
-	local times, first = { -1, 0, 0.13, 0.7, 1.5, 2.3, 3.1, 4.4, 9 }, {}
+	local times, first = { -1, 0, 1e-12, 0.13, 0.7, 1.5, 2.3, 3.1, 4.4, 9 }, {}
 	for i, t in times do
 		stepA(t)
 		first[i] = picture(a)
 		assert(not first[i]:find("nan") and not first[i]:find("inf"), kind .. " has a bad number at t = " .. t)
 	end
 	local b, stepB = fresh()
-	for _, i in { 8, 2, 5, 1, 9, 3, 7, 4, 6, 1, 8 } do
+	for _, i in { 8, 2, 5, 1, 9, 10, 3, 7, 4, 6, 1, 8 } do
 		stepA(times[i])
 		stepB(times[i])
 		assert(picture(a) == first[i], kind .. " depends on what was shown before, t = " .. times[i])

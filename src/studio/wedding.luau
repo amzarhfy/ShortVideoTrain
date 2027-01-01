@@ -177,7 +177,7 @@ section("Aisle", function(m)
 	for i = 1, 150 do -- petals: thickest along the edges of the runner
 		local side = rng:NextInteger(0, 1) * 2 - 1
 		local x, z = side * (1.45 + rng:NextNumber(-0.5, 0.5) + (i % 5 == 0 and rng:NextNumber(-1, 0.3) or 0)), rng:NextNumber(-10.6, 9.5)
-		P(m, V(rng:NextNumber(0.16, 0.32), 0.03, rng:NextNumber(0.12, 0.22)), x, 0.17 + 0.0006 * i, z, rng:NextNumber() < 0.45 and BLUSH or rng:NextNumber() < 0.3 and rgb(226, 120, 128) or WHITE, M.Fabric, rng:NextNumber(-10, 10), rng:NextNumber(0, 180), rng:NextNumber(-10, 10)).CastShadow = false
+		P(m, V(rng:NextNumber(0.16, 0.32), 0.03, rng:NextNumber(0.12, 0.22)), x, (math.abs(x) > 1.72 and 0.04 or 0.17) + 0.0006 * i, z, rng:NextNumber() < 0.45 and BLUSH or rng:NextNumber() < 0.3 and rgb(226, 120, 128) or WHITE, M.Fabric, rng:NextNumber(-10, 10), rng:NextNumber(0, 180), rng:NextNumber(-10, 10)).CastShadow = false
 	end
 end)
 local ROWS = { -8.6, -4.6, -0.6, 3.4 } -- where the guests' feet go; each bench stands behind them

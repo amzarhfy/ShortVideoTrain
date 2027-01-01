@@ -95,13 +95,13 @@ local function slab(par, s, u0, u1, z0, z1, out, thick, col, mat)
 	return P(par, V(u1 - u0, thick, z1 - z0), p.X, p.Y, p.Z, col, mat, 0, 0, -s * math.deg(SLOPE))
 end
 
-section("Floor", function(m) -- flat clay tiles, top at y = 0
+section("Floor", function(m) -- flat tiles, top at y = 0; dull, so that blood and red thread show on them
 	P(m, V(22, 0.6, 17.8), 0, -0.36, -0.5, rgb(52, 32, 30), M.Concrete)
 	for i = 0, 9 do for j = 0, 7 do
-		P(m, V(2.14, 0.2, 2.06), -9.9 + 2.2 * i, -0.1, -7.94 + 2.125 * j, CLAY:Lerp(rgb(70, 44, 48), rnd(0.35, 0.85)), M.Concrete).CastShadow = false
+		P(m, V(2.14, 0.2, 2.06), -9.9 + 2.2 * i, -0.1, -7.94 + 2.125 * j, rgb(114, 90, 82):Lerp(rgb(66, 52, 56), rnd(0, 0.7)), M.Concrete).CastShadow = false
 	end end
 end)
-local DOOR, ALCOVE, WINDOW = { -8.4, -5.4, 0, 6.6 }, { -2, 2, 0, 8 }, { 4.6, 8.6, 2, 7.2 }
+local DOOR, ALCOVE, WINDOW = { -8.3, -3.9, 0, 6.6 }, { -2.1, 2.1, 0, 8 }, { 4.6, 8.6, 2, 7.2 }
 section("BackWall", function(m) -- strips, so the top can be broken away
 	local w = 0.4
 	for i = 0, 54 do
@@ -121,7 +121,7 @@ section("BackWall", function(m) -- strips, so the top can be broken away
 			end
 		end
 	end
-	for _, c in { V(-3.6, 5.6, 7), V(3.3, 2.2, 8), V(-9.6, 2.8, 6), V(3.4, 7.9, 5), V(-4, 1.2, 4) } do -- plaster fallen off
+	for _, c in { V(3.3, 2.2, 8), V(-9.6, 2.8, 6), V(3.4, 7.9, 5), V(-5, 7.6, 4) } do -- plaster fallen off
 		for k = 1, c.Z do
 			P(m, V(0.72, 0.3, 0.1), c.X + ((k % 2) - 0.5) * 0.8 + (math.floor(k / 2) % 2) * 0.3, c.Y + math.floor(k / 2) * 0.35, BACK + 0.01, BRICK:Lerp(DARK, rnd(0, 0.4)), M.Concrete)
 		end
@@ -169,32 +169,32 @@ section("Beams", function(m)
 	end end
 end)
 section("Doorway", function(m) -- left: a stair head with real steps going down into the dark
-	local cx, d = -6.9, rgb(50, 34, 36)
+	local cx, d = -6, rgb(50, 34, 36)
 	for s = -1, 1, 2 do
-		P(m, V(0.35, 6.6, 1), cx + s * 1.67, 3.3, BACK - 0.35, BEAM, M.Wood)
-		P(m, V(0.5, 15, 7), cx + s * 1.95, -0.5, BACK - 4.35, d, M.WoodPlanks)
+		P(m, V(0.35, 6.6, 1), cx + s * 2.35, 3.3, BACK - 0.35, BEAM, M.Wood)
+		P(m, V(0.5, 15, 7), cx + s * 2.5, -0.5, BACK - 4.35, d, M.WoodPlanks)
 	end
-	P(m, V(3.9, 0.45, 1.1), cx, 6.8, BACK - 0.33, BEAM, M.Wood)
-	P(m, V(4.4, 15, 0.5), cx, -0.5, BACK - 8.1, d, M.WoodPlanks)
-	P(m, V(4.6, 0.5, 7.9), cx, 7.25, BACK - 4.8, CLAY:Lerp(DARK, 0.3), M.ClayRoofTiles)
-	P(m, V(3.4, 0.5, 2), cx, -0.27, BACK - 1.5, WOOD, M.WoodPlanks)
-	for i = 1, 6 do P(m, V(3.4, 0.5, 0.95), cx, -0.27 - 0.75 * i, BACK - 2 - 0.95 * i, WOOD:Lerp(DARK, i / 8), M.Wood) end
+	P(m, V(5.2, 0.45, 1.1), cx, 6.8, BACK - 0.33, BEAM, M.Wood)
+	P(m, V(5.5, 15, 0.5), cx, -0.5, BACK - 8.1, d, M.WoodPlanks)
+	P(m, V(5.6, 0.5, 7.9), cx, 7.25, BACK - 4.8, CLAY:Lerp(DARK, 0.3), M.ClayRoofTiles)
+	P(m, V(4.5, 0.5, 2), cx, -0.27, BACK - 1.5, WOOD, M.WoodPlanks)
+	for i = 1, 6 do P(m, V(4.5, 0.5, 0.95), cx, -0.27 - 0.75 * i, BACK - 2 - 0.95 * i, WOOD:Lerp(DARK, i / 8), M.Wood) end
 	at(-8.3, 0, BACK + 0.15, 78, function() -- the door, standing open against the wall
-		for i = 0, 4 do P(m, V(0.55, 6.3, 0.18), -0.3 - 0.58 * i, 3.25, 0, WOOD:Lerp(DARK, rnd(0.1, 0.45)), M.Wood) end
-		for _, y in { 1.2, 5.2 } do P(m, V(2.8, 0.28, 0.28), -1.45, y, 0, IRON, M.Metal) end
-		blob(m, V(0.3, 0.3, 0.6), -2.6, 3.1, 0, GOLD, M.Metal)
+		for i = 0, 4 do P(m, V(0.76, 6.3, 0.18), -0.4 - 0.79 * i, 3.25, 0, WOOD:Lerp(DARK, rnd(0.1, 0.45)), M.Wood) end
+		for _, y in { 1.2, 5.2 } do P(m, V(3.8, 0.28, 0.28), -1.95, y, 0, IRON, M.Metal) end
+		blob(m, V(0.3, 0.3, 0.6), -3.6, 3.1, 0, GOLD, M.Metal)
 	end)
 end)
-section("Alcove", function(m) -- 4 wide, 8 high; the stitched Dad stands at (0, 0, -10.8)
+section("Alcove", function(m) -- 4.4 wide, 8 high; the stitched Dad stands at (0, 0, -10.8)
 	local c = rgb(70, 22, 32)
 	for s = -1, 1, 2 do
-		P(m, V(0.5, 8.5, 3.6), s * 2.25, 4.1, BACK - 2.6, c, M.Fabric)
-		P(m, V(0.4, 8.2, 1), s * 2.2, 4.1, BACK - 0.32, BEAM, M.Wood)
+		P(m, V(0.5, 8.5, 3.6), s * 2.45, 4.1, BACK - 2.6, c, M.Fabric)
+		P(m, V(0.4, 8.2, 1), s * 2.4, 4.1, BACK - 0.32, BEAM, M.Wood)
 	end
-	P(m, V(5, 8.5, 0.5), 0, 4.1, BACK - 4.6, c, M.Fabric)
-	P(m, V(4, 0.5, 3.6), 0, -0.27, BACK - 2.6, rgb(96, 50, 42), M.Concrete)
-	P(m, V(5.2, 0.5, 4.3), 0, 8.5, BACK - 2.9, CLAY:Lerp(DARK, 0.3), M.ClayRoofTiles)
-	P(m, V(4.8, 0.4, 1.1), 0, 8.32, BACK - 0.3, BEAM, M.Wood)
+	P(m, V(5.4, 8.5, 0.5), 0, 4.1, BACK - 4.6, c, M.Fabric)
+	P(m, V(4.4, 0.5, 3.6), 0, -0.27, BACK - 2.6, rgb(96, 50, 42), M.Concrete)
+	P(m, V(5.6, 0.5, 4.3), 0, 8.5, BACK - 2.9, CLAY:Lerp(DARK, 0.3), M.ClayRoofTiles)
+	P(m, V(5.2, 0.4, 1.1), 0, 8.32, BACK - 0.3, BEAM, M.Wood)
 	for i = 1, 22 do -- threads down the back wall, behind him
 		local x = -1.9 + 3.8 * (i - 0.5) / 22
 		bar(m, V(x, 8.2, BACK - 4.2 + rnd(0, 0.25)), V(x + rnd(-0.15, 0.15), rnd(0.2, 2.5), BACK - 4.1), 0.06, red())
@@ -298,7 +298,7 @@ section("Strands", function(m) -- pulled tight between the rafters, over everyon
 	end
 end)
 local function free(x, z) -- keep balloons' way up, the door and the view to the curtain open
-	return not (x > -7.6 and x < -2.4 and z < 6 and z > -6.5) and not (x > 2.6 and x < 7 and z > -1 and z < 5.5) and not (x < -4.6 and z < -5.5)
+	return not (x > -7.6 and x < -2.4 and z < 6 and z > -6.5) and not (x > 2.6 and x < 7 and z > -1 and z < 5.5) and not (x < -3 and z < -5.5)
 end
 section("CutStrings", function(m) -- what was left of every balloon
 	local n = 0
@@ -414,7 +414,7 @@ section("Spools", function(m)
 	spool(m, 1.1, 1.3, 7.7, 0, 5.2, CREAM)
 end)
 section("Candles", function(m)
-	for _, c in { { -2.9, 0, -8.1, 1.3 }, { -3.5, 0, -7.6, 0.7 }, { 3.1, 0, -8, 1 }, { 3.7, 0, -7.6, 1.6 }, { -6.9, 1.9, 2.7, 0.8 }, { -7.5, 0, -3.7, 1.1 }, { -7.9, 0, -3.1, 0.6 },
+	for _, c in { { -2.9, 0, -7.4, 1.3 }, { -3.5, 0, -6.9, 0.7 }, { 3.1, 0, -7.4, 1 }, { 3.8, 0, -7, 1.6 }, { -6.9, 1.9, 2.7, 0.8 }, { -7.5, 0, -3.7, 1.1 }, { -7.9, 0, -3.1, 0.6 },
 		{ 7.9, 2.03, BACK + 0.4, 0.7 }, { 9.2, 2.2, 4.4, 0.9 }, { 6.4, 0, 3.6, 0.6 } } do candle(m, unpack(c)) end
 end)
 local WARM = rgb(255, 172, 104)
@@ -424,7 +424,7 @@ light("CurtainCandlesR", 3.5, 2.2, -7.2, WARM, 11, 0.45)
 light("TableCandle", 7.1, 4.1, 0.4, WARM, 11, 0.45)
 light("ChairCandles", -7.3, 2, -3, WARM, 11, 0.45)
 light("AlcoveGlow", 0, 7.2, -9.9, rgb(255, 60, 60), 9, 0.9)
-light("StairGlow", -6.9, -1.5, -14, rgb(255, 130, 70), 9, 0.6)
+light("StairGlow", -6, -1.5, -14, rgb(255, 130, 70), 9, 0.6)
 
 ---------------------------------------------------------------- the older ones, kept in the dark corners
 section("DressForms", function(m)
@@ -464,7 +464,7 @@ section("OldFigures", function(m) -- cloth people sewn long ago, held up by thei
 		end)
 	end
 	figure(8.7, -2.6, -62, 16, rgb(92, 74, 76))
-	figure(-9.7, -2.9, 74, -14, rgb(84, 66, 72))
+	figure(-9.7, -2.6, 74, -14, rgb(84, 66, 72))
 end)
 
 local n, bad = 0, 0

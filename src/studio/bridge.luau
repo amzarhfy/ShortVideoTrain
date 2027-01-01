@@ -141,8 +141,8 @@ end)
 ---------------------------------------------------------------- river and banks
 local water = P(root, V(24, 1, 100), 0, WATER - 0.5, -15, rgb(60, 51, 40), M.SmoothPlastic)
 water.Name, water.Reflectance = "Water", 0.06
-local dark = P(root, V(24, 0.05, 100), 0, WATER + 0.065, -15, rgb(76, 5, 13), M.SmoothPlastic)
-dark.Name, dark.Transparency, dark.Reflectance, dark.CastShadow = "WaterDark", 1, 0.05, false
+local dark = P(root, V(24, 0.05, 100), 0, WATER + 0.065, -15, rgb(44, 3, 8), M.Plaster) -- rough: on a glossy red the lamp glares like lava
+dark.Name, dark.Transparency, dark.CastShadow = "WaterDark", 1, false
 section("Ripples", function(m) -- between the two surfaces, so WaterDark covers them
 	for i = 1, 60 do
 		local z = i <= 42 and rnd(0.6, 24) or rnd(-40, -7)
@@ -244,8 +244,8 @@ section("BloodTrail", function(f)
 		p.Size = V(rnd(0.12, 0.24), 0.014, p.Size.Z + 0.08)
 		add(p)
 		x, z = nx, nz
+		if i == 8 then spot(0.3, 0.24, 0.4, -1.98, 0.05, 0) end -- a stray drop
 	end
-	spot(0.3, 0.24, 0.4, -1.98, 0.05, 0)
 	spot(0.9, 0.55, x + 0.1, z + 0.15, 0.07, 40)
 	-- over the kerb, down the stone and into the river
 	add(P(f, V(0.22, 0.014, 1.55), 2.86, 0.062, -0.42, BLOOD))

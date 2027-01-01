@@ -138,12 +138,12 @@ section("Walls", function(m)
 	-- corner wall round the door
 	at(-7.5, 0, -5, 45, function()
 		for s = -1, 1, 2 do
-			P(m, V(2.35, H, 1), s * 2.925, H / 2, -0.5, SAGE, M.Plaster)
-			P(m, V(1.5, 3.3, 0.16), s * 2.8, 1.65, 0.08, CREAM, M.Wood)
-			P(m, V(1.5, 0.22, 0.4), s * 2.8, 3.4, 0.2, OAK, M.Wood)
-			P(m, V(1.5, 0.5, 0.3), s * 2.8, 0.25, 0.15, OAK, M.Wood)
+			P(m, V(1.85, H, 1), s * 3.175, H / 2, -0.5, SAGE, M.Plaster)
+			P(m, V(0.95, 3.3, 0.16), s * 3.075, 1.65, 0.08, CREAM, M.Wood)
+			P(m, V(0.95, 0.22, 0.4), s * 3.075, 3.4, 0.2, OAK, M.Wood)
+			P(m, V(0.95, 0.5, 0.3), s * 3.075, 0.25, 0.15, OAK, M.Wood)
 		end
-		P(m, V(3.5, H - 7.6, 1), 0, (H + 7.6) / 2, -0.5, SAGE, M.Plaster)
+		P(m, V(4.5, H - 7.6, 1), 0, (H + 7.6) / 2, -0.5, SAGE, M.Plaster)
 	end)
 end)
 section("Ceiling", function(m)
@@ -188,9 +188,9 @@ section("Curtains", function(m)
 end)
 section("DoorFrame", function(m)
 	at(-7.5, 0, -5, 45, function()
-		for s = -1, 1, 2 do P(m, V(0.4, 7.9, 1.3), s * 1.9, 3.95, -0.45, OAK, M.Wood) end
-		P(m, V(4.5, 0.45, 1.4), 0, 7.8, -0.45, OAK, M.Wood)
-		P(m, V(3.5, 0.1, 1.3), 0, 0.03, -0.5, rgb(170, 150, 120), M.Limestone)
+		for s = -1, 1, 2 do P(m, V(0.4, 7.9, 1.3), s * 2.4, 3.95, -0.45, OAK, M.Wood) end
+		P(m, V(5.5, 0.45, 1.4), 0, 7.8, -0.45, OAK, M.Wood)
+		P(m, V(4.5, 0.1, 1.3), 0, 0.03, -0.5, rgb(170, 150, 120), M.Limestone)
 		P(m, V(2.8, 0.08, 1.7), 0, 0.05, 1.3, rgb(150, 108, 60), M.Carpet)
 		P(m, V(2.4, 0.08, 1.3), 0, 0.09, 1.3, rgb(176, 134, 80), M.Carpet)
 		-- bell on a curl of iron, and a horseshoe-round wreath of cloth flowers above
@@ -205,20 +205,20 @@ do -- the leaf: pivot on the hinge. Open it into the room with Door:PivotTo(clos
 	m.Name = "Door"
 	at(-7.5, 0, -5, 45, function()
 		local GREEN = rgb(44, 104, 100)
-		local hinge = P(m, V(0.2, 0.2, 0.2), -1.68, 0.1, -0.15, IRON)
+		local hinge = P(m, V(0.2, 0.2, 0.2), -2.16, 0.1, -0.15, IRON)
 		hinge.Name, hinge.Transparency, m.PrimaryPart = "Hinge", 1, hinge
-		P(m, V(3.3, 3.2, 0.24), 0, 1.72, -0.15, GREEN, M.Wood)
-		P(m, V(3.3, 0.6, 0.24), 0, 7.24, -0.15, GREEN, M.Wood)
+		P(m, V(4.3, 3.2, 0.24), 0, 1.72, -0.15, GREEN, M.Wood)
+		P(m, V(4.3, 0.6, 0.24), 0, 7.24, -0.15, GREEN, M.Wood)
 		for s = -1, 1, 2 do
-			P(m, V(0.5, 3.64, 0.24), s * 1.4, 5.13, -0.15, GREEN, M.Wood)
-			P(m, V(1.2, 2.1, 0.32), s * 0.75, 1.75, -0.15, GREEN:Lerp(rgb(255, 255, 255), 0.14), M.Wood)
+			P(m, V(0.5, 3.64, 0.24), s * 1.9, 5.13, -0.15, GREEN, M.Wood)
+			P(m, V(1.6, 2.1, 0.32), s * 1, 1.75, -0.15, GREEN:Lerp(rgb(255, 255, 255), 0.14), M.Wood)
 		end
 		P(m, V(0.12, 3.64, 0.16), 0, 5.13, -0.15, GREEN, M.Wood)
-		P(m, V(2.3, 0.12, 0.18), 0, 5.13, -0.15, GREEN, M.Wood)
-		local g = P(m, V(2.3, 3.64, 0.06), 0, 5.13, -0.2, rgb(214, 232, 236))
+		P(m, V(3.3, 0.12, 0.18), 0, 5.13, -0.15, GREEN, M.Wood)
+		local g = P(m, V(3.3, 3.64, 0.06), 0, 5.13, -0.2, rgb(214, 232, 236))
 		g.Transparency, g.CastShadow = 0.85, false
-		for s = -1, 1, 2 do blob(m, V(0.3, 0.3, 0.3), 1.38, 3.2, -0.15 + s * 0.28, GOLD, M.Metal) end
-		P(m, V(0.3, 0.6, 0.3), 1.38, 3.2, -0.15, GOLD, M.Metal)
+		for s = -1, 1, 2 do blob(m, V(0.3, 0.3, 0.3), 1.88, 3.2, -0.15 + s * 0.28, GOLD, M.Metal) end
+		P(m, V(0.3, 0.6, 0.3), 1.88, 3.2, -0.15, GOLD, M.Metal)
 	end)
 	m.Parent = shop
 end
@@ -237,7 +237,7 @@ section("Outside", function(m)
 	house(m, 20, -31, 8, 4.4, rgb(226, 140, 110))
 	at(-7.5, 0, -5, 45, function() -- the lane outside the door, kept clear of the window's gap
 		P(m, V(13.4, 1, 10.4), -2.3, -0.46, -6.2, rgb(206, 186, 150), M.Cobblestone)
-		P(m, V(3.6, 0.3, 1.4), 0, -0.04, -1.7, rgb(200, 180, 144), M.Limestone)
+		P(m, V(4.6, 0.3, 1.4), 0, -0.04, -1.7, rgb(200, 180, 144), M.Limestone)
 		at(0, 0, -11.2, 0, function()
 			P(m, V(18, 13, 1), 0, 6.3, -0.5, rgb(240, 190, 120), M.Plaster)
 			P(m, V(18, 1.6, 0.2), 0, 0.6, 0.08, rgb(200, 180, 144), M.Limestone)
@@ -276,7 +276,7 @@ do -- Clara's own scissors: a separate model so they can vanish and leave the ba
 	local hx, hy = 3.88, 6.3
 	section("Hook", function(m)
 		P(m, V(0.5, 0.8, 0.1), hx, hy + 0.06, BACK + 0.08, CREAM, M.Wood)
-		rope(m, 0.1, IRON, { V(hx, hy + 0.1, BACK + 0.1), V(hx, hy - 0.06, BACK + 0.34), V(hx, hy, BACK + 0.5), V(hx, hy + 0.14, BACK + 0.52) }, M.Metal)
+		rope(m, 0.11, IRON, { V(hx - 0.1, hy + 0.34, BACK + 0.16), V(hx - 0.1, hy - 0.04, BACK + 0.22), V(hx + 0.02, hy - 0.18, BACK + 0.3), V(hx + 0.15, hy - 0.06, BACK + 0.36), V(hx + 0.15, hy + 0.1, BACK + 0.38) }, M.Metal) -- a J seen from the front
 	end)
 	local s = game.ServerStorage.Props.Scissors:Clone()
 	s.Name = "SmallScissors"
@@ -358,7 +358,7 @@ section("OilLamp", function(m)
 	end)
 end)
 section("DressForm", function(m) -- stands at the edge of the window: a friendly outline by day, a watcher by night
-	at(-4.35, 0, -5.75, 18, function()
+	at(-3.75, 0, -5.9, 18, function()
 		for a = 0, 240, 120 do rope(m, 0.16, DARK, { V(0, 0.9, 0), V(math.cos(rad(a)) * 0.95, 0.1, math.sin(rad(a)) * 0.95) }, M.Wood) end
 		can(m, 0.2, 2.4, 0, 0.7, 0, DARK, M.Wood)
 		-- skirt of overlapping panels, waist, chest, neck
@@ -503,7 +503,7 @@ light(night, "SpotLight", 0.5, 6.5, 4, { Color = rgb(255, 120, 90), Brightness =
 blob(night, V(0.16, 0.42, 0.16), 4.15, TOP + 1.02, -3.9, rgb(255, 176, 84), M.Neon).Name = "Flame"
 -- at night nothing shows outside: a black sheet just past the balloons' gap, and one behind the door
 P(night, V(26, 22, 0.2), 1, 6, -15.2, rgb(4, 4, 8)).Name = "Dark"
-at(-7.5, 0, -5, 45, function() P(night, V(4, 8.4, 0.1), 0, 4, -1.25, rgb(4, 4, 8)).Name = "Dark" end)
+at(-7.5, 0, -5, 45, function() P(night, V(5.2, 8.4, 0.1), 0, 4, -1.25, rgb(4, 4, 8)).Name = "Dark" end)
 for _, d in night:GetDescendants() do
 	if d:IsA("Light") then d.Enabled = false elseif d:IsA("BasePart") and d.Name ~= "LightHolder" then d.Transparency, d.CastShadow = 1, false end
 end
