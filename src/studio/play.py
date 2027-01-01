@@ -86,11 +86,13 @@ def install(s, jobs):
     mods["Job"] = "return " + lua(jobs)
     for name, src in mods.items():
         luau(s, f"""local RS = game:GetService("ReplicatedStorage")
-for _, o in RS:GetChildren() do if o.Name == {lua(name)} then o:Destroy() end end
+for _, o in RS:GetChildren() do if o.Name == {lua(name)} or o.Name:match("Tmp$") then o:Destroy() end end
 local m = Instance.new("ModuleScript") m.Name = {lua(name)} m.Source = {lua(src)} m.Parent = RS""")
     luau(s, f"""local RS, SS = game:GetService("ReplicatedStorage"), game:GetService("ServerStorage")
-if RS:FindFirstChild("Cast") then RS.Cast:Destroy() end
-SS.Cast:Clone().Parent = RS
+for _, n in {{"Cast", "Props"}} do
+	if RS:FindFirstChild(n) then RS[n]:Destroy() end
+	SS[n]:Clone().Parent = RS
+end
 local sps = game:GetService("StarterPlayer").StarterPlayerScripts
 if sps:FindFirstChild("Director") then sps.Director:Destroy() end
 local d = Instance.new("LocalScript") d.Name = "Director" d.Source = {lua(DIRECTOR)} d.Parent = sps

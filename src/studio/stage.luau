@@ -23,13 +23,15 @@ local POSES = {
 	gasp = { RA = { 118, -16 }, LA = { 118, -16 }, T = { -8 }, N = { -6 } },
 	lookup = { RA = { -6, 10 }, LA = { -6, 10 }, N = { -32 }, T = { -6 } },
 	lookaway = { RA = { 4, 4 }, LA = { 40, -18 }, N = { 14, 52 }, T = { 4, 10 } },
-	sulk = { RA = { 8, 2 }, LA = { 8, 2 }, N = { 20 }, T = { 6 } },
+	sulk = { RA = { 8, 2 }, LA = { 8, 2 }, N = { 10 }, T = { 6 } },
 	yank = { RA = { 88, 4 }, LA = { -24, 14 }, T = { 8, 20 }, N = { 0, -14 } },
 	step_back = { RA = { 44, 26 }, LA = { 44, 26 }, T = { -12 }, RL = { -18 }, LL = { 12 }, N = { -4 } },
 	kneel = { RA = { 72, -10 }, LA = { 72, -10 }, RL = { 88 }, LL = { -4 }, T = { 6 }, N = { 8 }, y = -1 },
 }
 local LIMBS = { "RA", "LA", "RL", "LL", "N", "T" }
 local JOINT = { RA = "Right Shoulder", LA = "Left Shoulder", RL = "Right Hip", LL = "Left Hip", N = "Neck", T = "RootJoint" }
+
+local PLUMB = { Glass = true, Scarf = true, Strings = true } -- held props that hang straight down whatever the arm does
 
 local Stage = {}
 local shot, actors, folder
@@ -44,9 +46,17 @@ local function smooth(u)
 	return u * u * (3 - 2 * u)
 end
 
+-- A prop standing on its own in a shot: {prop, CFrame, CFrame it slides to, when}.
+local function setDressing(t)
+	for _, d in shot.dressing or {} do
+		if d.model then
+			d.model:PivotTo(d[3] and d[2]:Lerp(d[3], smooth((t - (d[4] or 0)) / 0.5)) or d[2])
+		end
+	end
+end
+
 local function setFace(model, name)
-	local faces = model:FindFirstChild("Faces")
-	if faces and RS:FindFirstChild("Face") then require(RS.Face).setFace(model, name) end
+	if model:FindFirstChild("Faces") and RS:FindFirstChild("Face") then require(RS.Face)(model, name) end
 end
 
 local function newBalloon(scale)
@@ -63,8 +73,8 @@ local function newBalloon(scale)
 	local top, bottom = Instance.new("Attachment"), Instance.new("Attachment")
 	top.Parent, bottom.Name, bottom.Parent = knot, "Hold", workspace.Terrain
 	local beam = Instance.new("Beam")
-	beam.Attachment0, beam.Attachment1, beam.Width0, beam.Width1 = bottom, top, 0.05, 0.05
-	beam.Color, beam.LightInfluence, beam.FaceCamera, beam.Segments = ColorSequence.new(Color3.fromRGB(235, 225, 215)), 1, true, 16
+	beam.Attachment0, beam.Attachment1, beam.Width0, beam.Width1 = bottom, top, 0.035, 0.035
+	beam.Color, beam.LightInfluence, beam.FaceCamera, beam.Segments = ColorSequence.new(Color3.fromRGB(172, 160, 150)), 1, true, 16
 	beam.Transparency = NumberSequence.new(0)
 	beam.CurveSize0, beam.CurveSize1 = 0, 0
 	beam.Parent = b
@@ -86,6 +96,11 @@ function Stage.setup(s)
 	shot = s
 	folder = Instance.new("Folder")
 	folder.Name, folder.Parent = "Actors", workspace
+	for _, d in s.dressing or {} do
+		d.model = (RS:FindFirstChild("Props") or game:GetService("ServerStorage").Props)[d[1]]:Clone()
+		d.model.PrimaryPart.Anchored = true
+		d.model.Parent = folder
+	end
 	for i, spec in s.actors or {} do
 		local cast = RS:FindFirstChild("Cast") or game:GetService("ServerStorage"):FindFirstChild("Cast")
 		local model = (cast and cast:FindFirstChild(spec.who) or RS.StandIn):Clone() -- plain stand-in until the character exists
@@ -96,6 +111,15 @@ function Stage.setup(s)
 			if j then a.joints[key] = { j = j, pos = j.C0.Position, rot = j.C0.Rotation } end
 		end
 		root.Anchored = true
+		local props = RS:FindFirstChild("Props") or game:GetService("ServerStorage"):FindFirstChild("Props")
+		if spec.prop then
+			local p = props[spec.prop]:Clone()
+			local w = Instance.new("Weld")
+			w.Part0, w.Part1, w.Parent = model["Right Arm"], p.PrimaryPart, p.PrimaryPart
+			w.C0 = CFrame.new(0, -1.05, 0) * (spec.grip or CFrame.new())
+			if PLUMB[spec.prop] then a.plumb = w end
+			p.Parent = model
+		end
 		model.Parent = folder
 		for n = 1, spec.balloons or 0 do a.balloons[n] = newBalloon(0.85 + 0.3 * (n * 0.618 % 1)) end
 		actors[i] = a
@@ -180,14 +204,18 @@ local function stepActor(a, t)
 		end
 		j.j.C0 = CFrame.new(j.pos) * r * j.rot
 	end
+	if a.plumb then a.plumb.C0 = CFrame.new(0, -1.05, 0) * CFrame.Angles(rad(-cur.RA[1]), 0, 0) end
 	a.root.CFrame = CFrame.new(x, baseY + 3 + y, z) * CFrame.Angles(0, rad(180 + yaw), 0)
 	-- face
-	local face = s.face
+	local face, open = s.face, false
 	if s.face2 and t >= (s.faceAt or s.when or 0.4) then face = s.face2 end
 	if talking and s.mouth then
 		for _, iv in s.mouth do
-			if t >= iv[1] and t < iv[2] then face = "talking" break end
+			if t >= iv[1] and t < iv[2] then open = true break end
 		end
+	end
+	if face then -- each expression has a _talk and a _blink version
+		if open then face ..= "_talk" elseif (k * 0.31) % 1 < 0.04 then face ..= "_blink" end
 	end
 	if face and face ~= a.face then
 		a.face = face
@@ -202,12 +230,12 @@ local function stepActor(a, t)
 		local ang, r = n * 2.39996, 0.75 * math.sqrt(n - 1) * (s.spread or 1)
 		local rise = (s.height or 3.2) + 0.55 * math.sqrt(n - 1) + (n * 0.37 % 1) * 0.9
 		local sway = V3(noise(k * 0.45, n, 1), noise(k * 0.5, n, 2) * 0.5, noise(k * 0.4, n, 3)) * 0.7
-		local pos = head + V3(cos(ang) * r + (s.offset or 0), 0.3 + rise * (0.25 + 0.75 * smooth(g)), sin(ang) * r - 0.4) + sway
+		local pos = head + V3(cos(ang) * r + (s.offset or 0), 0.3 + rise * (0.25 + 0.75 * smooth(g)), sin(ang) * r - 0.9) + sway
 		if s.leave and t > s.leave then pos += V3(0, (t - s.leave) ^ 1.5 * 4, -(t - s.leave) * 3) end
 		b.part.CFrame = CFrame.new(pos) * CFrame.Angles(sway.Z * 0.25, n, -sway.X * 0.25)
 		b.mesh.Scale = V3(1, 1, 1) * math.max(0.02, grow)
 		b.knot.Position = pos - V3(0, 0.95 * b.scale * grow, 0)
-		b.hold.WorldPosition = s.leave and t > s.leave and b.knot.Position - V3(0.2, 2.2, 0) or head - V3(0, 0.35, -0.45)
+		b.hold.WorldPosition = s.leave and t > s.leave and b.knot.Position - V3(0.2, 2.2, 0) or head - V3(0, 0.35, 0.3)
 		b.part.Transparency = t < born and 1 or 0
 		b.knot.Transparency = b.part.Transparency
 		b.part.Beam.Enabled = t >= born
@@ -215,6 +243,7 @@ local function stepActor(a, t)
 end
 
 function Stage.step(t)
+	setDressing(t)
 	for _, a in actors do stepActor(a, t) end
 	local c = shot.cam
 	local u = smooth(t / (shot.length or 2))
