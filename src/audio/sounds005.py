@@ -1,8 +1,10 @@
 """Part 2's own sounds, in stereo: an atmosphere for each place and the big effects. Synthesised, so nothing needs a licence;
 the whispers are made from the video's own voice clips.
 
-    VOICESTUDIO_PY src/audio/sounds005.py        -> renders/audio/sounds/*.wav (needs numpy and scipy; run it before mix.py)
+    VOICESTUDIO_PY src/audio/sounds005.py        -> renders/audio/sounds/*.wav (needs numpy and scipy; run it before mix.py;
+                                                 names after it make only those)
 """
+import sys
 import wave
 from pathlib import Path
 
@@ -295,10 +297,11 @@ def lies():
 
 
 def whisper_hold():
-    """Juno's "Hold still", up close, with no voice left in it."""
+    """Juno's "Hold still", up close: mostly breath, with enough of her voice left to understand it."""
     x = clip("75-*.wav")[:int(0.74 * SR)]   # without "Dad"
     x[-2000:] *= np.linspace(1, 0, 2000)
-    return room(np.interp(np.arange(0, len(x), 0.86), np.arange(len(x)), whispered(x)[1024:1024 + len(x)]), 1.8, 0.3, 7000)
+    both = unit(x) * 0.75 + whispered(x)[1024:1024 + len(x)] * 0.45
+    return room(np.interp(np.arange(0, len(x), 0.93), np.arange(len(x)), both), 1.8, 0.2, 7000)
 
 
 MAKE = [amb_night, amb_storm, amb_shop, amb_river, amb_dread, hit, riser, sting, swell, thunder, creak, steps, door, splash, clink,
@@ -306,7 +309,7 @@ MAKE = [amb_night, amb_storm, amb_shop, amb_river, amb_dread, hit, riser, sting,
 
 if __name__ == "__main__":
     DIR.mkdir(parents=True, exist_ok=True)
-    for make in MAKE:
+    for make in [m for m in MAKE if m.__name__ in sys.argv[1:]] or MAKE:
         x = make()
         x = x / np.abs(x).max() * 0.7   # equal peaks, like sounds.py; mix.py sets the real levels
         assert x.ndim == 2 and np.isfinite(x).all(), make.__name__

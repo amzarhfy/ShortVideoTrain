@@ -151,7 +151,7 @@ if EPISODE == "005":
         (78, 0.2, "bell", -9), *beats(78, -7, 1.0, 2.4),
         # two pairs of eyes open in the dark, the shears close, and Juno says it
         (79, 0.0, "hit", -7), (79, 0.75, "heartbeat", -3), (79, 1.15, "sting", -4), (79, 1.15, "hit", -3), (79, 1.4, "riser", -8),
-        (79, 2.9, "snip", 0), (79, 2.92, "hit", 1), (79, 3.55, "whisper_hold", -2),
+        (79, 2.9, "snip", 0), (79, 2.92, "hit", -1), (79, 3.5, "whisper_hold", 3),
     ]
 
 
