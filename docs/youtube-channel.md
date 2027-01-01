@@ -1,0 +1,73 @@
+# YouTube channel
+
+Pictures: `renders/channel/youtube-picture.png` and `renders/channel/youtube-banner.jpg`
+
+## Name
+
+In This Town | Dark Stories
+
+## Handle
+
+@InThisTownLies
+
+## Description
+
+Every town has one rule. Someone always breaks it. 🎈
+
+Dark animated stories about strange towns, the rules they live by, and the people who break them. Original characters, original stories, one connected world.
+
+Start with Part 1: in this town, every lie gives you a red balloon, and it never leaves.
+
+New stories coming. Subscribe before the Seamstress finds you.
+
+Not made for kids: these stories have scary scenes and some blood.
+
+Music by Kevin MacLeod (incompetech.com), CC BY 4.0. Credits are under each video.
+
+## Channel keywords
+
+in this town, in this town stories, dark stories, scary animation, roblox animation, roblox story, animated horror story, the seamstress, red balloon, storytime animation
+
+## Settings
+
+- Audience: not made for kids (channel and every video)
+- Country: yours
+- Category for each video: Film & Animation
+
+## Part 1 (1:19, uploads as a Short)
+
+Title: In this town, every lie gives you a red balloon 🎈 Part 1
+
+Description:
+
+```
+In this town, every lie gives you a red balloon, and it never leaves. How many would you have?
+
+#inthistown #robloxanimation #shorts
+
+Music by Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0
+http://creativecommons.org/licenses/by/4.0/
+"Marty Gots a Plan", "Sneaky Snitch", "Heartbreaking", "Stay the Course", "Reign Supreme"
+```
+
+Pinned comment: How many balloons would you have? Be honest. She's listening. ✂️
+
+## Part 2 (upload the YouTube version, just under 3:00, so it counts as a Short)
+
+Title: In this town, she was never the monster ✂️ Part 2
+
+Description:
+
+```
+She took every lie in town so nobody else had to carry them. This is how Clara became the Seamstress.
+
+#inthistown #robloxanimation #animation
+
+Music by Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0
+http://creativecommons.org/licenses/by/4.0/
+"Hidden Agenda", "Marty Gots a Plan", "Unseen Horrors", "Bittersweet", "Hush", "Reign Supreme", "Sneaky Snitch", "Heartbreaking", "Echoes of Time v2"
+```
+
+Pinned comment: Was she wrong? 🎈
