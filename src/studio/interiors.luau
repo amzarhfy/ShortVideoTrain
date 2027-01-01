@@ -376,44 +376,10 @@ section(office, "DeskProps", function(m)
 		if d:IsA("MeshPart") and d.Name:find("seat") then d.Color, d.Material = PURPLE, M.Fabric end
 	end
 end)
-section(office, "Glass", function(m) -- murky water; move with Glass:PivotTo
-	local x, z = 1.15, -2.3
-	local shell = can(m, 1, 1.45, x, TOP + 0.02, z, rgb(214, 236, 240), M.Glass)
-	shell.Transparency, shell.CastShadow, shell.Name = 0.6, false, "Shell"
-	can(m, 0.94, 0.86, x, TOP + 0.12, z, rgb(104, 68, 30)).Name = "Water"
-	can(m, 0.945, 0.2, x, TOP + 0.11, z, rgb(84, 54, 24)).Name = "Sludge"
-	can(m, 0.94, 0.03, x, TOP + 0.98, z, rgb(84, 56, 26), M.Neon).Name = "Scum" -- neon: no white glare off the surface
-	for i = 1, 6 do local a = i * 2.4 P(m, V(0.07, 0.05, 0.07), x + math.cos(a) * 0.2, TOP + 1.02, z + math.sin(a) * 0.2, rgb(40, 44, 14), nil, 0, i * 40, 0) end
-	for _, e in { { "Base", 0.02, 0.07 }, { "Rim", 1.43, 0.04 } } do
-		local p = can(m, 1.01, e[3], x, TOP + e[2], z, rgb(214, 236, 240))
-		p.Name, p.Transparency = e[1], 0.6
-	end
-	m.PrimaryPart = shell
-end)
 section(office, "ScissorStand", function(m)
 	can(m, 1.1, 0.16, 2.7, TOP, -3.2, DARK, M.Wood)
 	can(m, 0.9, 0.1, 2.7, TOP + 0.16, -3.2, GOLD, M.Metal)
 	can(m, 0.14, 1.1, 2.7, TOP + 0.2, -3.42, GOLD, M.Metal)
-end)
-section(office, "Scissors", function(m) -- BladeA and BladeB each pivot on the screw: rotate about Z to snap shut
-	local px, py, pz = 2.7, TOP + 1.3, -3.2
-	local STEEL = rgb(206, 214, 224)
-	for s = -1, 1, 2 do
-		local b = Instance.new("Model")
-		b.Name = s == -1 and "BladeA" or "BladeB"
-		at(px, py, pz + s * 0.035, 0, function()
-			O = O * CFrame.Angles(0, 0, rad(s * -15))
-			P(b, V(0.06, 1.75, 0.34), 0, 0.8, 0, STEEL, M.Metal, 0, s * -90, 0, "WedgePart").Reflectance = 0.15
-			P(b, V(0.2, 0.75, 0.07), s * -0.12, -0.3, 0, STEEL, M.Metal, 0, 0, s * -18)
-			for a = 0, 330, 30 do
-				P(b, V(0.13, 0.2, 0.13), s * -0.34 + math.cos(rad(a)) * 0.3, -0.84 + math.sin(rad(a)) * 0.34, 0, GOLD, M.Metal, 0, 0, a)
-			end
-		end)
-		b.Parent = m
-		b.WorldPivot = O * CFrame.new(px, py, pz)
-	end
-	disk(m, 0.2, 0.2, px, py, pz, GOLD, M.Metal).Name = "Screw"
-	m.WorldPivot = O * CFrame.new(px, py, pz)
 end)
 section(office, "Chandelier", function(m)
 	local c = asset(m, 6166806365, 3.6, -0.6, 8.9, -1.5)

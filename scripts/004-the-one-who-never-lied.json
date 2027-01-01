@@ -7,6 +7,7 @@
     "mayor": {"look": "round bald man, curled moustache, cream suit, purple sash", "voice": "pompous British man in his sixties, rich oily theatrical voice"},
     "mom": {"look": "woman, auburn bun, blue apron with flour", "voice": "American woman in her early forties, soft, husky, tired and warm"},
     "dad": {"look": "tall man, black hair, mustard scarf (only in the flashback)", "voice": "American man in his late thirties, gentle, warm, low voice"},
+    "seamstress": {"look": "docs/characters/seamstress.svg", "voice": "Woman in her thirties, silky low breathy voice, elegant, playful, sinister sweetness"},
     "barber": {"look": "one-shot townsperson", "voice": null}
   },
   "shots": [
@@ -42,6 +43,8 @@
     {"speaker": "", "line": "", "set": "street_dusk", "action": "silence; a red balloon rises behind her head", "expression": "stunned", "camera": "slow push in", "hold_s": 3.0},
     {"speaker": "juno", "line": "...Then where is he?", "set": "street_dusk", "action": "Juno turns to Mom, who looks away", "expression": "tearful", "camera": "extreme close", "hold_s": 0},
     {"speaker": "", "line": "", "set": "street_dusk", "action": "the balloon hangs over Juno while the crowd steps back", "expression": "numb", "camera": "wide", "hold_s": 2.5},
-    {"speaker": "mayor", "line": "Ask me nicely.", "set": "street_dusk", "action": "mayor smiles, cut to black, PART 2", "expression": "smile", "camera": "close", "hold_s": 0}
+    {"speaker": "mayor", "line": "Ask me nicely.", "set": "street_dusk", "action": "mayor smiles", "expression": "smile", "camera": "close", "hold_s": 0},
+    {"speaker": "narrator", "line": "But the mayor wasn't the only one watching.", "set": "street_dusk", "action": "the camera climbs from the square to a figure on a rooftop, holding giant shears", "expression": "-", "camera": "low angle, rising", "hold_s": 0.6},
+    {"speaker": "seamstress", "line": "Oh, that one's mine.", "set": "street_dusk", "action": "she opens the shears and smiles, cut to black, PART 2", "expression": "delighted", "camera": "slow push in", "hold_s": 0.6}
   ]
 }

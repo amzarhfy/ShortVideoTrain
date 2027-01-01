@@ -42,7 +42,7 @@ MAX_PAUSE = 0.26  # longer pauses inside a line are shortened to this
 API = "http://127.0.0.1:3900"
 ENGINE = "voxcpm2"
 # speed, level dB
-STYLE = {"narrator": (1.0, 0), "juno": (1.0, 0), "mayor": (1.0, 0), "mom": (1.0, -1.5), "dad": (1.0, -1)}
+STYLE = {"narrator": (1.0, 0), "juno": (1.0, 0), "mayor": (1.0, 0), "mom": (1.0, -1.5), "dad": (1.0, -1), "seamstress": (1.0, 0)}
 # What each character says once, to make the sample that every later line copies the voice from.
 SAMPLE = {
     "narrator": "There's a town by the sea where nobody can keep a secret. Stay with me, because it gets stranger.",
@@ -50,8 +50,9 @@ SAMPLE = {
     "mayor": "My dear friends, what a splendid morning! Do sit down, and tell me everything.",
     "mom": "You should eat something before you go. I left the warm one on the table for you.",
     "dad": "Come here, kiddo. Look at that sky. We'll go down to the water tomorrow, I promise.",
+    "seamstress": "Hello, little one. Such a pretty thread you have. Hold still for me, won't you?",
 }
-SEED = {"narrator": 7, "juno": 7, "mayor": 7, "mom": 7, "dad": 7}
+SEED = {"narrator": 7, "juno": 7, "mayor": 7, "mom": 7, "dad": 7, "seamstress": 7}
 # How each line is acted: direction, extra level dB.
 LINE = {
     1: ("hushed, drawing the listener in", 0),
@@ -82,6 +83,8 @@ LINE = {
     29: ("certain, defiant", 0),
     31: ("tearful, voice breaking, almost whispering", -1.5),
     33: ("soft, smiling, menacing", 0),
+    34: ("hushed, ominous, slow", 0),
+    35: ("delighted, purring, sinister", 0),
 }
 
 

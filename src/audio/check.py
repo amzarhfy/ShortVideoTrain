@@ -42,6 +42,7 @@ for shot, src in zip(shots, script):
         if i:   # the first caption is placed at the clip start, so only these test the word timings
             pauses.append(off)
         worst = max(worst, (abs(off), f"shot {n}, {off:+.3f}s"))
+assert t > 61, f"only {t:.1f}s: part 1 must run a little over a minute"
 assert worst[0] < 0.15, f"caption and speech disagree: {worst[1]}"
 credits = (ROOT / "docs/CREDITS.md").read_text("utf-8")
 for first, last, name, *_ in MUSIC:
