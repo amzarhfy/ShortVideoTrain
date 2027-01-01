@@ -382,7 +382,7 @@ section(office, "Glass", function(m) -- murky water; move with Glass:PivotTo
 	shell.Transparency, shell.CastShadow, shell.Name = 0.6, false, "Shell"
 	can(m, 0.94, 0.86, x, TOP + 0.12, z, rgb(104, 68, 30)).Name = "Water"
 	can(m, 0.945, 0.2, x, TOP + 0.11, z, rgb(84, 54, 24)).Name = "Sludge"
-	can(m, 0.94, 0.03, x, TOP + 0.98, z, rgb(122, 86, 42)).Name = "Scum"
+	can(m, 0.94, 0.03, x, TOP + 0.98, z, rgb(84, 56, 26), M.Neon).Name = "Scum" -- neon: no white glare off the surface
 	for i = 1, 6 do local a = i * 2.4 P(m, V(0.07, 0.05, 0.07), x + math.cos(a) * 0.2, TOP + 1.02, z + math.sin(a) * 0.2, rgb(40, 44, 14), nil, 0, i * 40, 0) end
 	for _, e in { { "Base", 0.02, 0.07 }, { "Rim", 1.43, 0.04 } } do
 		local p = can(m, 1.01, e[3], x, TOP + e[2], z, rgb(214, 236, 240))

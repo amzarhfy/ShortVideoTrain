@@ -145,14 +145,19 @@ def sample(who, look, seed=None):
     return path
 
 
-def synth(text, who, look, direction, speed, redo):
-    """Raw speech and word timings, cached by everything that changes the sound."""
+def speak(text, who, look, direction, speed, redo=False):
+    """One acted line as VoiceStudio made it, cached by everything that changes the sound."""
     voice = sample(who, look)
     raw = cached(text, voice.name, direction, speed)
     if redo or not raw.exists():
         post("/generate", raw, text=text, ref_audio=voice, instruct=direction, engine=ENGINE, language="en",
              speed=speed, seed=11 if not redo else random.randrange(10**6))
         raw.with_suffix(".json").unlink(missing_ok=True)
+    return raw
+
+
+def timed(raw, text):
+    """Cleaned samples and [word, start, end] of each word heard in them."""
     meta = raw.with_suffix(".json")
     if not meta.exists():
         heard = json.loads(post("/v1/audio/transcriptions", file=raw, language="en", prompt=text,
@@ -290,6 +295,9 @@ def build(shots_arg=None):
         a, b = parse_shots(shots_arg, len(src))
         redo = range(a, b + 1)
     (OUT / "clips").mkdir(parents=True, exist_ok=True)
+    # record everything first: switching between the voice and the listening model is slow
+    takes = {n: speak(s["line"], s["speaker"], script["cast"][s["speaker"]]["voice"], LINE[n][0], STYLE[s["speaker"]][0], n in redo)
+             for n, s in enumerate(src, 1) if s["line"]}
     shots, t = [], 0.0
     r3 = lambda x: round(x, 3)
     for n, s in enumerate(src, 1):
@@ -299,10 +307,8 @@ def build(shots_arg=None):
         length = s["hold_s"]
         if s["line"]:
             shot["mode"] = "narration" if s["speaker"] == "narrator" else "dialogue"
-            (speed, db), (direction, extra) = STYLE[s["speaker"]], LINE[n]
-            raw, spoken = synth(s["line"], s["speaker"], script["cast"][s["speaker"]]["voice"], direction, speed, n in redo)
-            clip, spoken = tighten(raw, spoken)
-            clip = level(clip, db + extra)
+            clip, spoken = tighten(*timed(takes[n], s["line"]))
+            clip = level(clip, STYLE[s["speaker"]][1] + LINE[n][1])
             path = OUT / "clips" / f"{n:02d}-{s['speaker']}.wav"
             write_wav(path, clip)
             talk = len(clip) / SR

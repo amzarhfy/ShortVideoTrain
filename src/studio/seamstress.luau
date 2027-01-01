@@ -442,7 +442,7 @@ plate.Name, plate.Transparency, plate.CastShadow = "FacePlate", 1, false
 local faces = Instance.new("Folder")
 faces.Name = "Faces"
 faces.Parent = model
-local INK, THREAD = rgb(22, 6, 12), rgb(170, 8, 28)
+local INK, THREAD = rgb(5, 0, 2), rgb(170, 8, 28)
 
 local function box(parent, x, y, w, h, color, rot) -- pill centred on x, y; the canvas is 600 x 600
 	local f = Instance.new("Frame")
@@ -482,6 +482,9 @@ end
 local function eye(g, s, lid, scale, tilt, look)
 	local x, y, w, h = 300 + s * 124, 300, 142 * scale, 176 * scale
 	local top = y - h / 2 + lid
+	for _, grow in { 84, 54, 26 } do -- red glow on the skin around the eye
+		box(g, x, y + lid / 2, w + grow, h - lid + grow, rgb(255, 20, 30)).BackgroundTransparency = 0.86
+	end
 	local win = clip(g, x - 100, top, 200, 220)
 	local function at(dx, dy, ww, hh, color) return box(win, 100 + dx, y - top + dy, ww, hh, color) end
 	at(0, 0, w, h, INK)
@@ -564,7 +567,7 @@ local function gui(name, e, shut, mouth)
 	local g = Instance.new("SurfaceGui")
 	g.Name, g.Adornee, g.Face = name, plate, Enum.NormalId.Front
 	g.SizingMode, g.CanvasSize = Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(600, 600)
-	g.LightInfluence, g.Brightness, g.Enabled = 0, 3, name == "smile"
+	g.LightInfluence, g.Brightness, g.Enabled = 0, 2.4, name == "smile"
 	g.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	mouth(g)
 	for _, s in { -1, 1 } do

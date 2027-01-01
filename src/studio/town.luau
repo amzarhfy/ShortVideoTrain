@@ -70,7 +70,7 @@ local function clone(src, cf, scale) -- bottom centre of the model lands on cf
 	local box, size = m:GetBoundingBox()
 	m:PivotTo(cf * C(0, size.Y / 2, 0) * box:ToObjectSpace(m:GetPivot()))
 	for _, d in m:GetDescendants() do
-		if d:IsA("BasePart") then tame(d) elseif d:IsA("Light") then d.Enabled = false end
+		if d:IsA("BasePart") then tame(d) elseif d:IsA("Light") then d.Enabled = false; d:AddTag("TownLight") end
 	end
 	m.Parent = cur
 	return m
@@ -220,16 +220,16 @@ local function window(F, x, y, w, h, o) -- o: arched, shutter colour, grille, bo
 	if o.box then flowerBox(F, x, y - 0.1, w + 0.8, 1.25, o.box == "red") end
 end
 
-local function balcony(F, x, y, w, detail, flowers, shutter)
-	local d = 3
+local function balcony(F, x, y, w, detail, flowers, shutter, d)
+	d = d or 3
 	window(F, x, y + 0.1, 3.4, 7, { french = true, shutter = shutter, detail = detail })
 	P(V(w + 0.5, 0.35, d + 0.25), F * C(x, y - 0.1, d / 2 + 0.1), STONE, M.Limestone)
 	P(V(w, 0.45, d), F * C(x, y - 0.5, d / 2), STONE, M.Limestone)
 	P(V(w - 0.5, 0.3, d - 0.4), F * C(x, y - 0.85, d / 2 - 0.2), STONE2, M.Limestone)
 	for _, s in { -1, 1 } do -- stepped scroll brackets
 		local bx = x + s * (w / 2 - 1)
-		P(V(0.8, 0.8, 2.3), F * C(bx, y - 1.4, 1.15), STONE, M.Limestone)
-		P(V(0.85, 1, 1), F * C(bx, y - 1.75, 1.75) * A(0, 0, 0), STONE, M.Limestone, "Cylinder")
+		P(V(0.8, 0.8, d * 0.77), F * C(bx, y - 1.4, d * 0.385), STONE, M.Limestone)
+		P(V(0.85, 1, 1), F * C(bx, y - 1.75, d * 0.58), STONE, M.Limestone, "Cylinder")
 		P(V(0.8, 1, 1.2), F * C(bx, y - 2.2, 0.6), STONE, M.Limestone)
 		P(V(0.85, 0.9, 0.9), F * C(bx, y - 2.7, 0.5), STONE2, M.Limestone, "Cylinder")
 	end
@@ -276,7 +276,11 @@ local function lantern(F, x, y)
 	P(V(0.16, 0.4, 0.16), F * C(x, y + 0.7, 1.5), IRON, M.Metal)
 	P(V(0.35, 1, 1), F * C(x, y + 0.45, 1.5) * A(0, 0, PI / 2), IRON, M.Metal, "Cylinder")
 	P(V(0.18, 1.25, 1.25), F * C(x, y + 0.25, 1.5) * A(0, 0, PI / 2), IRON, M.Metal, "Cylinder")
-	P(V(0.7, 1.1, 0.7), F * C(x, y - 0.35, 1.5), rgb(255, 240, 205), M.SmoothPlastic)
+	local glass = P(V(0.7, 1.1, 0.7), F * C(x, y - 0.35, 1.5), rgb(255, 240, 205), M.SmoothPlastic)
+	glass:AddTag("TownGlow") -- night look: set Material to Neon and enable every light tagged TownLight
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness, l.Enabled, l.Parent = rgb(255, 190, 110), 18, 2, false, glass
+	l:AddTag("TownLight")
 	for _, a in { -1, 1 } do for _, b in { -1, 1 } do P(V(0.1, 1.15, 0.1), F * C(x + a * 0.38, y - 0.35, 1.5 + b * 0.38), IRON) end end
 	P(V(0.85, 0.16, 0.85), F * C(x, y - 0.95, 1.5), IRON, M.Metal)
 end
@@ -336,6 +340,9 @@ local function house(o)
 	P(V(w, 0.45, 2), F * C(0, h - 0.33, 0), STONE, M.Limestone)
 	local slope = 0.32
 	P(V(w, 0.5, 12), F * C(0, h + 1.35, -3.5) * A(slope, 0, 0), o.roof or CLAY, M.ClayRoofTiles)
+	P(V(w, 0.5, 8), F * C(0, h + 1.98, -13) * A(-slope, 0, 0), o.roof or CLAY, M.ClayRoofTiles)
+	P(V(w - 0.1, 2.9, 9.2), F * C(0, h + 1.45, -4.6) * A(0, PI, 0), o.color, M.Plaster, "Wedge")
+	P(V(w - 0.1, 1.5, 4.8), F * C(0, h + 0.75, -11.6), o.color, M.Plaster)
 	local n = math.floor(w / (det >= 1 and 0.95 or 1.9))
 	for i = 1, n do
 		local px = -w / 2 + (i - 0.5) * w / n
@@ -403,8 +410,8 @@ end }
 house { name = "L3_Barber", side = -1, z = -10, w = 14, floors = 3, color = TERRA, detail = 2, quoins = true, chimney = true, build = function(F, H, d)
 	window(F, -3.6, 2.6, 3.8, 5.4, { arched = true, detail = d })
 	door(F, 1.9, 3.5, 7.4, false, rgb(96, 52, 32))
-	lantern(F, 4.9, 6.6)
-	hangSign(F, -0.6, 9, "BARBER", rgb(30, 52, 92), 5.5)
+	lantern(F, -0.6, 6.4)
+	hangSign(F, 4.9, 9, "BARBER", rgb(30, 52, 92), 5.5)
 	balcony(F, -1.6, H + 0.6, 8.6, d, "red", GREENS)
 	window(F, 4.9, H + 2.6, 2.2, 4.6, { shutter = nil, grille = true, detail = d })
 	window(F, -3.4, 2 * H + 2.6, 2.7, 4.8, { shutter = GREENS, box = "pink", detail = d })
@@ -417,18 +424,22 @@ house { name = "L3_Barber", side = -1, z = -10, w = 14, floors = 3, color = TERR
 end }
 house { name = "L4", side = -1, z = -23, w = 12, floors = 2, extra = 2, setback = 0.5, color = BLUE, detail = 2, build = function(F, H, d)
 	door(F, -2.9, 3.4, 7.6, true, rgb(44, 78, 128))
-	window(F, 2.9, 3, 3, 4.6, { grille = true, detail = d })
-	lantern(F, 0.1, 7)
-	balcony(F, 0, H + 0.6, 9, d, "pink", BLUES)
+	window(F, 2.6, 3, 2.6, 4.6, { grille = true, detail = d })
+	lantern(F, -0.3, 6.6)
+	-- the mayor waves from here: floor at y = 10, standing spot x = -9.4, z = -26
+	balcony(F, 2.6, 9.925, 6.5, d, nil, BLUES, 5)
+	flowerBox(F, 0.75, 12.3, 1.8, 5.5)
+	flowerBox(F, 5.25, 12.3, 1.3, 5.5)
+	window(F, -3.3, H + 2.6, 2.4, 4.6, { shutter = BLUES, box = "pink", detail = d })
 	climber(F, 5.3, 3, H * 2, 1.8)
 end }
 house { name = "L5_Bakery", side = -1, z = -36, w = 14, floors = 3, extra = 1, color = OCHRE, detail = 2, chimney = true, build = function(F, H, d)
 	window(F, -2.8, 2.2, 5.4, 5, { detail = d })
 	door(F, 3.8, 3.2, 7.4, false, WOOD)
 	awning(F, -2.8, 9.2, 7.6, rgb(198, 62, 48), rgb(250, 240, 220))
-	hangSign(F, -6.2, 11.6, "BAKERY", rgb(120, 60, 32), 6.2)
+	hangSign(F, -0.6, 11.6, "BAKERY", rgb(120, 60, 32), 6.2)
 	window(F, -3.6, H + 2.8, 2.8, 4.8, { shutter = BROWN, box = "red", detail = d })
-	balcony(F, 3, H + 0.6, 6.4, d, "red", BROWN)
+	balcony(F, 3.5, H + 0.6, 6, d, "red", BROWN)
 	window(F, -3.6, 2 * H + 2.6, 2.8, 4.8, { shutter = BROWN, detail = d })
 	window(F, 3.4, 2 * H + 2.6, 2.8, 4.8, { shutter = BROWN, box = "pink", detail = d })
 end }
@@ -459,7 +470,7 @@ house { name = "R4_Fish", side = 1, z = -25, w = 14, floors = 2, extra = 2, colo
 	window(F, 4.8, H + 2.8, 2.4, 4.6, { shutter = BLUES, box = "red", detail = d })
 	-- crates of fish on ice
 	for i = 0, 2 do
-		local B = F * C(0 + i * 2.1, 1.9, 2.6) * A(0.35, 0, 0)
+		local B = F * C(-2.1 + i * 2.1, 1.9, 2.1) * A(0.35, 0, 0)
 		P(V(2, 0.7, 2.6), B, rgb(150, 104, 62), M.WoodPlanks)
 		P(V(1.8, 0.2, 2.4), B * C(0, 0.35, 0), rgb(226, 242, 250), M.Ice)
 		for k = 0, 3 do
@@ -471,7 +482,7 @@ house { name = "R4_Fish", side = 1, z = -25, w = 14, floors = 2, extra = 2, colo
 			P(V(0.08, 0.55, 0.4), fish * C(0, 0, 0.8) * A(0, PI, 0), c, M.SmoothPlastic, "Wedge")
 			P(V(0.37, 0.07, 0.07), fish * C(0, 0.06, -0.52), rgb(20, 20, 24)) -- eyes
 		end
-		P(V(1.7, 1.5, 1.8), F * C(i * 2.1, 0.75, 2.3), rgb(128, 86, 52), M.WoodPlanks)
+		P(V(1.7, 1.5, 1.8), F * C(-2.1 + i * 2.1, 0.75, 1.8), rgb(128, 86, 52), M.WoodPlanks)
 	end
 end }
 house { name = "R5", side = 1, z = -38, w = 12, floors = 3, extra = 1, setback = 0.4, color = TERRA, detail = 2, build = function(F, H, d)
@@ -559,7 +570,10 @@ end
 flush()
 
 begin("Backdrop") -- plain houses stepping uphill behind the rooftops
-for i, b in { { -17, -140, 20, 38, PINK }, { 22, -142, 22, 42, CREAM }, { -34, -128, 18, 36, OCHRE }, { 38, -126, 18, 34, TERRA }, { -38, -80, 16, 36, CREAM }, { 38, -70, 18, 35, OCHRE }, { -36, -50, 16, 37, BLUE } } do
+for i, b in { { -17, -140, 20, 38, PINK }, { 22, -142, 22, 42, CREAM }, { -34, -128, 18, 36, OCHRE }, { 38, -126, 18, 34, TERRA }, { -38, -80, 16, 36, CREAM }, { 38, -70, 18, 35, OCHRE }, { -36, -50, 16, 37, BLUE },
+	{ -37, -18, 18, 25, CREAM }, { -38, -104, 20, 30, PINK }, { 37, -20, 18, 27, CREAM }, { 38, -46, 18, 30, PINK }, { 37, -98, 20, 31, BLUE },
+	{ -58, -35, 20, 33, TERRA }, { -58, -66, 20, 42, OCHRE }, { -56, -96, 20, 38, CREAM }, { 58, -34, 20, 36, OCHRE }, { 58, -60, 20, 43, CREAM }, { 58, -88, 20, 39, TERRA },
+	{ -58, -122, 20, 44, BLUE }, { 58, -116, 20, 45, PINK } } do
 	P(V(b[3], b[4], 16), C(b[1], b[4] / 2, b[2]), b[5], M.Plaster)
 	P(V(b[3] + 2, 0.6, 11), C(b[1], b[4] + 1.5, b[2] + 4.5) * A(0.34, 0, 0), CLAY, M.ClayRoofTiles)
 	P(V(b[3] + 2, 0.6, 11), C(b[1], b[4] + 1.5, b[2] - 4.5) * A(-0.34, 0, 0), CLAY, M.ClayRoofTiles)
@@ -573,13 +587,13 @@ local function tree(x, z, s, yaw)
 	local cf = C(x, 0, z)
 	P(V(3.4, 2.5, 3.4), cf * C(0, 1.25, 0), rgb(246, 242, 232), M.Plaster) -- white planter with tile pictures
 	P(V(3.8, 0.4, 3.8), cf * C(0, 2.6, 0), STONE, M.Limestone)
-	for _, r in { 0, PI / 2, -PI / 2 } do card(cf * A(0, r, 0) * C(0, 1.2, 1.74), 2.9, 2.1, IMG.azulejo) end
+	for _, r in { 0, PI / 2, -PI / 2 } do card(cf * A(0, r, 0) * C(0, 1.53, 1.74), 2.9, 2.1, IMG.azulejo) end
 	P(V(3, 0.3, 3), cf * C(0, 2.75, 0), rgb(84, 58, 40), M.Ground)
 	for _, d in clone(Kit.OrangeTree, cf * C(0, 2.7, 0) * A(0, yaw, 0), s):GetDescendants() do
 		if d.Name == "Leaves" then d.Color = rgb(74, 128, 44):Lerp(rgb(122, 164, 60), rnd(0, 1)) end
 	end
 end
-local function lamp(x, z) clone(TKit.Lamp3, C(x, 0, z), 0.72) end
+local function lamp(x, z) clone(TKit.Lamp3, C(x, 0, z), 0.62) end
 local function bench(x, z, side) clone(Kit.Bench, C(x, 0, z) * A(0, side * -PI / 2, 0), 0.7) end
 local function car(x, z, yaw, paint)
 	local s = 0.85
@@ -590,23 +604,24 @@ local function car(x, z, yaw, paint)
 		P(V(0.86, 1.35, 1.35), axle * C(sx * 2.75 * s, 0, az * s), rgb(206, 208, 212), M.Metal, "Cylinder")
 	end end
 	for _, d in m:GetDescendants() do
-		if d.Name:find("badge") or d.Name:find("_Plane") or d.Name:find("dash") then d:Destroy()
+		if d:IsA("Decal") and d.Texture:find("10308111544") then d:Destroy() -- maker's logo
+		elseif d.Name:find("badge") or d.Name:find("_Plane") or d.Name:find("dash") then d:Destroy()
 		elseif d:IsA("BasePart") and d.Name == "paint" then d.Color = paint end
 	end
 end
-tree(-10.4, -27.5, 0.28, 0.5)
+tree(-10.4, -33.5, 0.28, 0.5)
 tree(10.3, -41, 0.3, 2)
 tree(-10.3, -58, 0.32, 4)
-lamp(-10.6, -19.5)
-lamp(10.4, -32)
-lamp(-10.4, -46)
-lamp(10.4, -60)
-lamp(-10.4, -76)
+lamp(-9.8, -19.6)
+lamp(9.8, -32)
+lamp(-9.8, -43.2)
+lamp(9.8, -57)
+lamp(-9.8, -81.5)
 bench(-11.2, -16.4, -1)
 bench(11, -47, 1)
 car(-9, -68, 0.05, rgb(206, 60, 44))
 car(9.2, -72, PI, rgb(120, 190, 200))
-for _, p in { { -11.4, -4.5, 0.9 }, { -11.6, -2.4, 0.65 }, { -11.3, 0.4, 1, true }, { -9.4, -22.4, 0.7 }, { -9.6, -43.2, 0.7 }, { 11.4, -13.2, 0.8 }, { 11.4, -3, 1, true }, { 9.7, -35.2, 0.7 }, { -11.4, -6.6, 0.85 }, { -11.2, -21.6, 1.1, true }, { -11, -30, 1 }, { -11.3, -33.6, 0.75 }, { -11.2, -42, 1.1, true }, { -11.2, -51, 0.9 }, { -11.2, -63, 1 },
+for _, p in { { -11.4, -4.5, 0.9 }, { -11.6, -2.4, 0.65 }, { -11.3, 0.4, 1, true }, { -10, -23.6, 0.7 }, { 11.4, -13.2, 0.8 }, { 11.4, -3, 1, true }, { 9.7, -35.2, 0.7 }, { -11.4, -6.6, 0.85 }, { -11.2, -21.6, 1.1, true }, { -11, -30, 1 }, { -11.2, -42, 1.1, true }, { -11.2, -51, 0.9 }, { -11.2, -63, 1 },
 	{ 11.2, -17, 1, true }, { 11, -29.4, 0.9 }, { 11.2, -36.2, 1.1, true }, { 11.2, -44, 0.8 }, { 11.2, -54, 1, true }, { 11.2, -66, 0.9 } } do
 	pot(C(p[1], 0, p[2]), p[3], p[4])
 end
