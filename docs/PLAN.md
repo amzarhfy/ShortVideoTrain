@@ -38,5 +38,6 @@ See GitHub Issues (labels: `ready-for-agent`, `needs-triage`, etc.). Pipeline ti
 
 - `scripts/001-in-this-town-balloons.json` — strange rule: every lie makes a red balloon. 10 shots.
 - `scripts/002-in-this-town-brothers.json` — emotional twist: every man keeps one promise. 11 shots.
+- `scripts/003-in-this-town-dog.json` — locked-in dog variant: sits still, then scrambles on "huss huss huss". 21 shots.
 
 Each script JSON drives the whole pipeline: `shots[].scene` maps to a scene preset in `src/renderer/render.html`; `shots[].text` drives TTS and captions.

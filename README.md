@@ -18,7 +18,7 @@ One rule ("In this town, every lie you tell makes a red balloon...") → escalat
 | `docs/PLAN.md` | Master production plan: trend analysis, locked decisions, pipeline architecture |
 | `docs/tools-research.md` | Production route comparison + the measured viral audio recipe (voice, speed, mix levels) |
 | `docs/creator-apps.md` | What applications creators actually use: Roblox Studio, Blender, CapCut, RoShot, generators, coding stacks |
-| `scripts/*.json` | Video scripts (story beats + scene mappings + pacing). 001 = balloons (strange rule), 002 = brothers (emotional twist) |
+| `scripts/*.json` | Video scripts (story beats + scene mappings + pacing). 001 = balloons (strange rule), 002 = brothers (emotional twist), 003 = locked-in dog |
 | `references/ANALYSIS.md` | Full breakdown of our two reference videos: story structure, characters, measured cut pacing, scenery kit, lighting, sound |
 | `references/screenshots/` | 60 curated, descriptively-named keyframes in 7 categories — the visual targets for every scene |
 | `references/videos/` | Raw extracted frames, audio, and scene-cut timing data from the reference videos |
