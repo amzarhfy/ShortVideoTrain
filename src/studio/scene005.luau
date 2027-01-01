@@ -278,17 +278,17 @@ scene[40] = wed({ from = V(2.4, 5.8, -14.5), to = V(2, 5.8, -13.8), look = V(-9.
 scene[41] = wed({ from = V(0.6, 5.9, -8.4), to = V(0.5, 5.9, -8.8), look = V(0.4, 5.7, -13.6), fov = 38 }, { bride({ face = "numb", face2 = "smile", faceAt = 0.4, pose = "clutch" }, { 0.4, -13.6, 0 }) })
 scene[41].fx = function(_, m) crack(m[1], 2) unveil(m[1]) return function() end end
 local BOY = { -3.4, -8.8, 168 }
-scene[42] = wed({ from = V(-2, 4.3, -13.4), to = V(-2.2, 4.1, -12.8), look = V(-3.5, 4, -8.8), fov = 38 }, { boy(BOY, { balloons = 0, talk = true, face = "worried", pose = "idle", look = -10 }), { who = "TownC", at = { -4.3, -6.6, 168 }, pose = "reach", face = "neutral" } })
+scene[42] = wed({ from = V(-2, 4.3, -13.4), to = V(-2.2, 4.1, -12.8), look = V(-3.5, 4, -8.8), fov = 38 }, { boy(BOY, { balloons = 0, talk = true, face = "worried", pose = "idle", look = -10 }), { who = "TownC", at = { -4.3, -6.6, 168 }, pose = "reach", face = "shocked" } })
 scene[43] = wed({ from = V(-2, 5, -14), to = V(1.5, 8.2, -18), look = V(-3.7, 5, -8.8), lookTo = V(-5, 6, -6), fov = 52 }, with(guests("shocked", nil, function(i) return { balloons = 1, balloonAt = 0.35 + i * 0.16, height = 2.2 } end), boy(BOY, { big = 1, height = 2, balloonAt = 0.1, face = "worried" })))
-scene[44] = wed({ from = V(0, 17, 4), to = V(1.5, 21, 2), look = V(0, 2, -9), fov = 50 }, with(guests("neutral"), bride({ face = "shocked", pose = "gasp" }, { 0, -13.6, 0 })))
+scene[44] = wed({ from = V(0, 17, 4), to = V(1.5, 21, 2), look = V(0, 2, -9), fov = 50 }, with(guests("neutral"), bride({ face = "shocked", pose = "gasp" }, { 0, -13.6, 0 })), { look = "storm", lamp = 1 })
 scene[44].fx = function(f, m)
 	crack(m[1], 2)
 	unveil(m[1])
 	local garlands, starts, r = workspace.Sets.Wedding:FindFirstChild("Garlands"), {}, Random.new(5)
-	for i = 1, 34 do
+	for i = 1, 46 do
 		local a = i * 2.39996
 		local d = 5 + 1.35 * math.sqrt(i)
-		starts[i] = V(math.cos(a) * d * 0.8, r:NextNumber(6.5, 9.5), -9 + math.sin(a) * d * 0.9)
+		starts[i] = V(math.cos(a) * d * 0.55, r:NextNumber(6.5, 9.5), -10 + math.sin(a) * d * 0.95)
 	end
 	local step = FX.pull(f, { starts = starts, center = V(0, 5, -13.2), length = 3.2, reach = 0.8, balloon = 0.95 })
 	return function(t)
@@ -296,7 +296,7 @@ scene[44].fx = function(f, m)
 		step(t - 0.3)
 	end
 end
-scene[45] = wed({ from = V(4.5, 5.6, 2.4), to = V(-3, 6.4, 1), look = V(0, 6, -13.6), lookTo = V(0, 6.6, -13.6), fov = 44 }, { bride({ face = "shocked", face2 = "numb", faceAt = 1.7, pose = "idle", pose2 = "open", when = 0.6 }, { 0, -13.6, 0 }) }, { look = "gloom", lamp = 0.25 })
+scene[45] = wed({ from = V(4.5, 5.6, 2.4), to = V(-3, 6.4, 1), look = V(0, 6, -13.6), lookTo = V(0, 6.6, -13.6), fov = 44 }, { bride({ face = "shocked", face2 = "numb", faceAt = 1.7, pose = "idle", pose2 = "open", when = 0.6 }, { 0, -13.6, 0 }) }, { look = "storm", lamp = 1 })
 scene[45].fx = function(f, m)
 	local b = m[1]
 	unveil(b)
@@ -319,12 +319,12 @@ scene[45].fx = function(f, m)
 		if workspace.Sets.Wedding:FindFirstChild("Garlands") then workspace.Sets.Wedding.Garlands.Parent = nil end
 		storm(t + 0.4)
 		crack(b, t < 0.9 and 2 or 3)
-		glow.Brightness = 1.6 * ease(t, 0, 2.2)
+		glow.Brightness = 0.7 * ease(t, 0, 2.2)
 		for _, d in order do d[1].Color = d[2]:Lerp(d[2].R > 0.94 and rgb(150, 8, 26) or rgb(112, 6, 20), ease(t, d[3], d[3] + 0.8)) end
 		if hair then hair.VertexColor = brown:Lerp(white, ease(t, 1.5, 2.8)) end
 	end
 end
-scene[46] = wed({ from = V(0.4, 5.8, -3), to = V(0.1, 5.9, -7.4), look = V(0, 5.7, -13.6), fov = 42 }, { { who = "Seamstress", at = { 0, -13.6 }, y = 0.66, pose = "sulk", pose2 = "idle", when = 1.4, face = "cold" } }, { look = "gloom" })
+scene[46] = wed({ from = V(0.4, 5.8, -3), to = V(0.1, 5.9, -7.4), look = V(0, 5.7, -13.6), fov = 42 }, { { who = "Seamstress", at = { 0, -13.6 }, y = 0.66, pose = "sulk", pose2 = "idle", when = 1.4, face = "cold" } }, { look = "storm", lamp = 1.1 })
 
 ---------------------------------------------------------------- 47-51 the years
 local function office(cam, actors, dressing)

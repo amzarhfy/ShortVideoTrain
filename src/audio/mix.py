@@ -12,7 +12,7 @@ from array import array
 from pathlib import Path
 
 import captions, sounds
-from voices import FPS, OUT, ROOT, SR, load, read_wav, write_wav
+from voices import AUDIO, EPISODE, FPS, OUT, ROOT, SR, load, read_wav, write_wav
 
 LUFS = -15       # master target
 DUCK = -8        # music under speech, dB, on top of the level below
@@ -20,7 +20,7 @@ FADE = 0.25      # seconds for the music to dip and come back
 
 # Kevin MacLeod, incompetech.com, CC BY 4.0: free for commercial use, but docs/CREDITS.md must go in the video's description
 TRACK_URL = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/"
-TRACKS = OUT / "tracks"
+TRACKS = AUDIO / "tracks"  # shared by every episode
 # first shot, last shot, track, where in the track to start (s), dB. Every track is brought to the same loudness first.
 MUSIC = [
     (1, 9, "Marty Gots a Plan", 0, -6),
@@ -65,6 +65,40 @@ CUES = [
     (35, 3.15, "snip", -4),
     (35, 3.25, "boom", -3),
 ]
+
+if EPISODE == "005":
+    MUSIC = [
+        (1, 3, "Hidden Agenda", 0, -6),
+        # shot 4, the page cut in half, has no music
+        (5, 18, "Marty Gots a Plan", 0, -8),
+        (19, 24, "Unseen Horrors", 0, -5),
+        (25, 30, "Bittersweet", 0, -7),
+        (31, 32, "Unseen Horrors", 30, -6),
+        (33, 34, "Bittersweet", 40, -6),
+        (35, 43, "Hush", 0, -5),
+        (44, 45, "Reign Supreme", 53.1, -3),  # the swell, at 60 s, lands as her dress finishes turning red
+        # shot 46, the Seamstress standing in the silence, has no music
+        (47, 49, "Sneaky Snitch", 0, -7),
+        (50, 55, "Heartbreaking", 0, -7),
+        (56, 58, "Hidden Agenda", 0, -6),
+        (59, 64, "Heartbreaking", 30, -6),
+        (65, 69, "Echoes of Time v2", 0, -6),
+        (71, 77, "Heartbreaking", 60, -6),
+    ]
+    CUES = [
+        (4, 0.3, "snip", -4), (4, 0.45, "whoosh", -14), (12, 0.25, "snip", -6), (12, 0.4, "balloon", -14),
+        (14, 0.3, "balloon", -12), (14, 1.3, "snip", -8), (15, 0.3, "balloon", -12), (15, 1.25, "snip", -8),
+        (18, -0.22, "whoosh", -17), (20, 0.0, "boom", -8), (22, 0.3, "heartbeat", -9), (22, 1.3, "heartbeat", -8),
+        (29, 1.3, "snip", -15), (33, 0.0, "murmur", -20), (35, 0.4, "balloon", -8), (35, 1.5, "heartbeat", -9),
+        (36, 0.9, "heartbeat", -10), (38, -0.22, "whoosh", -13), (38, 1.0, "snip", -5), (39, 0.1, "whoosh", -12),
+        (39, 1.2, "gasp", -8), (40, 0.1, "murmur", -15),
+        (43, 0.35, "balloon", -11), (43, 0.51, "balloon", -13), (43, 0.67, "balloon", -14), (43, 0.83, "balloon", -15), (43, 0.5, "gasp", -9),
+        (44, 0.1, "whoosh", -12), (44, 1.4, "heartbeat", -10), (44, 2.6, "heartbeat", -8), (44, 3.7, "heartbeat", -7),
+        (45, -0.2, "whoosh", -8), (45, 0.35, "whoosh", -9), (45, 0.9, "whoosh", -8), (45, 0.9, "boom", -7), (45, 1.45, "whoosh", -8), (45, 2.0, "whoosh", -7), (45, 2.55, "whoosh", -7),
+        (46, 0.0, "boom", -3), (46, 2.3, "heartbeat", -9),
+        (49, 2.0, "snip", -7), (58, 0.2, "boom", -10), (63, 0.3, "balloon", -10), (66, 0.1, "whoosh", -16),
+        (70, 0.4, "snip", -10), (70, 0.5, "boom", -6), (77, 0.4, "balloon", -9), (77, 1.6, "heartbeat", -8), (79, 2.0, "snip", -4), (79, 2.1, "boom", -4),
+    ]
 
 
 def db(x):

@@ -47,7 +47,7 @@ local Stage = {}
 local shot, actors, folder, key
 local pieces = {}
 -- evening looks: a warm lamp beside the camera so faces stay readable { brightness, color }
-local KEYS = { dusk = { 1.6, Color3.fromRGB(255, 196, 146) }, gloom = { 2.2, Color3.fromRGB(255, 170, 128) },
+local KEYS = { dusk = { 1.6, Color3.fromRGB(255, 196, 146) }, gloom = { 2.2, Color3.fromRGB(255, 170, 128) }, storm = { 1, Color3.fromRGB(255, 190, 170) },
 	midnight = { 0.28, Color3.fromRGB(255, 190, 150) }, starry = { 0.4, Color3.fromRGB(255, 206, 190) } }
 
 local function spring(u) -- quick move with a small overshoot, settling by u = 1
