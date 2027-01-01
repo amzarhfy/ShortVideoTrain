@@ -25,7 +25,7 @@ timeline.json
     mouth[]               [open_from, open_to] pairs; closed at all other times. Steps of 1/12 s.
                           Given for narration too, so check `mode` before using it
 """
-import argparse, array, asyncio, hashlib, json, math, re, subprocess, wave
+import argparse, array, difflib, hashlib, json, math, random, re, subprocess, wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -34,36 +34,57 @@ OUT = ROOT / "renders/audio"
 TIMELINE = OUT / "timeline.json"
 FPS, SR = 30, 48000
 
-NARRATION = {*range(1, 10), 15, 23}  # the script doesn't mark voice-over; these are Juno telling the story
 END_CARD = 0.8    # after the last line, room for the cut to black
 MAX_PAUSE = 0.26  # longer pauses inside a line are shortened to this
 
-# rate %, pitch Hz, level dB
-STYLE = {
-    "narration": (30, 8, 0),
-    "juno": (8, 20, 0),
-    "mayor": (-6, -10, 0),
-    "mom": (-12, -34, -1.5),
-    "dad": (-8, -6, -1),
+# VoiceStudio (github.com/debpalash/VoiceStudio) must be running. VoxCPM2's weights are Apache-2.0, so videos may earn money;
+# VoiceStudio's default model is non-commercial, so don't switch to it.
+API = "http://127.0.0.1:3900"
+ENGINE = "voxcpm2"
+# speed, level dB
+STYLE = {"narrator": (1.0, 0), "juno": (1.0, 0), "mayor": (1.0, 0), "mom": (1.0, -1.5), "dad": (1.0, -1), "seamstress": (1.0, 0)}
+# What each character says once, to make the sample that every later line copies the voice from.
+SAMPLE = {
+    "narrator": "There's a town by the sea where nobody can keep a secret. Stay with me, because it gets stranger.",
+    "juno": "I don't really talk about it. People get weird. But honestly? Nobody knows anything.",
+    "mayor": "My dear friends, what a splendid morning! Do sit down, and tell me everything.",
+    "mom": "You should eat something before you go. I left the warm one on the table for you.",
+    "dad": "Come here, kiddo. Look at that sky. We'll go down to the water tomorrow, I promise.",
+    "seamstress": "Hello, little one. Such a pretty thread you have. Hold still for me, won't you?",
 }
-# Acting for single lines: added to the speaker's style.
+SEED = {"narrator": 7, "juno": 7, "mayor": 7, "mom": 7, "dad": 7, "seamstress": 7}
+# How each line is acted: direction, extra level dB.
 LINE = {
-    8: (-6, -4, 0),      # flat
-    10: (10, 16, 0),     # big welcome
-    12: (-10, -12, 0),   # deadpan
-    13: (-16, 6, 0),     # milks it
-    15: (-14, -6, 0),    # shocked
-    16: (-4, -14, 0),    # cold
-    18: (-10, -8, -1),
-    20: (-16, 0, -1),
-    23: (-16, -6, 0),
-    24: (-4, 8, 0),
-    25: (6, 6, 1),
-    27: (12, 14, 1),     # furious
-    28: (-14, -16, -2),  # as near to a whisper as edge-tts gets
-    29: (4, -6, 0),      # certain
-    31: (-22, 10, -1.5), # tearful
-    33: (-12, -4, 0),
+    1: ("hushed, drawing the listener in", 0),
+    2: ("quick, matter-of-fact storytelling", 0),
+    3: ("quick, ominous at the end", 0),
+    4: ("amused", 0),
+    5: ("deadpan, dry humour", 0),
+    6: ("amused, a little amazed", 0),
+    7: ("deadpan, dry humour", 0),
+    8: ("slower, sincere, intrigued", 0),
+    9: ("suspicious, lowering his voice", 0),
+    10: ("booming, overjoyed, welcoming", 0),
+    11: ("smooth, sly, persuasive", 0),
+    12: ("flat, unimpressed, deadpan", 0),
+    13: ("savouring the word, smug", 0),
+    15: ("shocked, quiet", 0),
+    16: ("cold, quiet threat", 0),
+    17: ("tired, gentle, avoiding the question", 0),
+    18: ("sad, quiet", -1),
+    19: ("tender, smiling", 0),
+    20: ("fragile, hopeful, asking", -1),
+    21: ("guarded, soft, voice catching", 0),
+    23: ("grave", 0),
+    24: ("teasing, smug, close to her ear", 0),
+    25: ("angry, loud, accusing", 1),
+    27: ("furious, snarling", 1),
+    28: ("whispering, cruel", -2),
+    29: ("certain, defiant", 0),
+    31: ("tearful, voice breaking, almost whispering", -1.5),
+    33: ("soft, smiling, menacing", 0),
+    34: ("hushed, ominous, slow", 0),
+    35: ("delighted, purring, sinister", 0),
 }
 
 
@@ -98,28 +119,56 @@ def rms_bins(samples, step):
             for i in range(0, len(samples), step)]
 
 
-def synth(text, voice, rate, pitch, redo):
-    """Raw speech and word timings, cached by everything that changes the sound."""
-    import edge_tts
-    raw = OUT / "raw"
-    raw.mkdir(parents=True, exist_ok=True)
-    key = hashlib.sha1(f"{text}|{voice}|{rate}|{pitch}".encode()).hexdigest()[:12]
-    mp3, meta = raw / f"{key}.mp3", raw / f"{key}.json"
-    if redo or not meta.exists():
-        async def run():
-            audio, words = b"", []
-            talk = edge_tts.Communicate(text, voice, rate=f"{rate:+d}%", pitch=f"{pitch:+d}Hz", boundary="WordBoundary")
-            async for part in talk.stream():
-                if part["type"] == "audio":
-                    audio += part["data"]
-                elif part["type"] == "WordBoundary":
-                    words.append([part["text"], part["offset"] / 1e7, (part["offset"] + part["duration"]) / 1e7])
-            mp3.write_bytes(audio)
-            meta.write_text(json.dumps(words), "utf-8")
-        asyncio.run(run())
-    wav = mp3.with_suffix(".wav")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp3, "-af",
-                    "highpass=f=80,acompressor=threshold=-22dB:ratio=3:attack=4:release=90",
+def post(path, out=None, **fields):
+    """A form request to VoiceStudio; a Path is sent as a file."""
+    form = []
+    for k, v in fields.items():
+        form += ["-F", f"{k}=@{v}"] if isinstance(v, Path) else ["--form-string", f"{k}={v}"]
+    run = subprocess.run(["curl", "-sS", "--fail-with-body", "-m", "900", *form, *(["-o", str(out)] if out else []), API + path],
+                         capture_output=True, text=True, encoding="utf-8")
+    if run.returncode:
+        detail = out.read_bytes()[:500] if out and out.exists() else run.stdout[:500]
+        if out:
+            out.unlink(missing_ok=True)
+        raise SystemExit(f"VoiceStudio {path}: {run.stderr.strip()} {detail}")
+    return run.stdout
+
+
+def cached(*key):
+    (OUT / "raw").mkdir(parents=True, exist_ok=True)
+    return OUT / "raw" / (hashlib.sha1("|".join(map(str, key)).encode()).hexdigest()[:12] + ".wav")
+
+
+def sample(who, look, seed=None):
+    """One clip in a voice made up from a description; it fixes that character's voice for every line."""
+    seed = SEED[who] if seed is None else seed
+    path = cached("sample", who, look, SAMPLE[who], seed)
+    if not path.exists():
+        post("/generate", path, text=SAMPLE[who], instruct=look, engine=ENGINE, language="en", seed=seed)
+    return path
+
+
+def speak(text, who, look, direction, speed, redo=False):
+    """One acted line as VoiceStudio made it, cached by everything that changes the sound."""
+    voice = sample(who, look)
+    raw = cached(text, voice.name, direction, speed)
+    if redo or not raw.exists():
+        post("/generate", raw, text=text, ref_audio=voice, instruct=direction, engine=ENGINE, language="en",
+             speed=speed, seed=11 if not redo else random.randrange(10**6))
+        raw.with_suffix(".json").unlink(missing_ok=True)
+    return raw
+
+
+def timed(raw, text):
+    """Cleaned samples and [word, start, end] of each word heard in them."""
+    meta = raw.with_suffix(".json")
+    if not meta.exists():
+        heard = json.loads(post("/v1/audio/transcriptions", file=raw, language="en", prompt=text,
+                                response_format="verbose_json", **{"timestamp_granularities[]": "word"}))
+        meta.write_text(json.dumps([[w["word"].strip(), w["start"], w["end"]] for w in heard["words"]]), "utf-8")
+    wav = raw.with_name(raw.stem + "-clean.wav")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af",
+                    "highpass=f=70,acompressor=threshold=-22dB:ratio=3:attack=4:release=90",
                     "-ar", str(SR), "-ac", "1", wav], check=True)
     return read_wav(wav), json.loads(meta.read_text("utf-8"))
 
@@ -130,7 +179,7 @@ def tighten(samples, words):
     loud = rms_bins(samples, step)
     speech = [i for i, r in enumerate(loud) if r > max(loud) * 0.03]
     first, last = max(0, speech[0] - 3), min(len(loud), speech[-1] + 7)
-    # edge-tts reports words early (0.05 s, 0.1 s for the mayor's voice); the first sound shows by how much
+    # recognised words can start early; the first sound shows by how much
     late = min(0.12, max(0, speech[0] / 100 - words[0][1]))
     cuts = [(0, first)]
     for a, b in zip(speech, speech[1:]):
@@ -160,18 +209,32 @@ def level(samples, db):
 
 
 def script_words(line, spoken):
-    """Give the script's own tokens (with punctuation) the timings of the spoken words."""
-    plain = lambda s: re.sub(r"\W", "", s).lower()
-    out, spoken = [], list(spoken)
-    for token in line.split():
-        got, start, end = "", None, None
-        while len(got) < len(plain(token)):
-            word, a, end = spoken.pop(0)
-            got, start = got + plain(word), a if start is None else start
-        assert got == plain(token), f"{line!r}: heard {got!r} for {token!r}"
-        out.append([token, start, end])
-    assert not spoken, f"{line!r}: extra words {spoken}"
-    return out
+    """Give the script's own tokens the times of the words that were heard; fill in any that were misheard."""
+    plain = lambda w: re.sub(r"\W", "", w).lower()
+    tokens = line.split()
+    times = [None] * len(tokens)
+    match = difflib.SequenceMatcher(None, [plain(t) for t in tokens], [plain(w[0]) for w in spoken], False)
+    for a, b, n in match.get_matching_blocks():
+        for i in range(n):
+            times[a + i] = spoken[b + i][1:]
+    hit = sum(t is not None for t in times) / len(tokens)
+    if hit < 0.6:
+        print(f"  CHECK {line!r}: heard {' '.join(w[0] for w in spoken)!r}")
+    i = 0
+    while i < len(tokens):  # share each unheard stretch out by word length
+        if times[i] is None:
+            j = i
+            while j < len(tokens) and times[j] is None:
+                j += 1
+            start = times[i - 1][1] if i else spoken[0][1]
+            stop = max(start, times[j][0] if j < len(tokens) else spoken[-1][2])
+            size = sum(len(t) for t in tokens[i:j])
+            for k in range(i, j):
+                end = start + (stop - start) * len(tokens[k]) / size
+                times[k], start, size, = [start, end], end, size - len(tokens[k]) or 1
+            i = j
+        i += 1
+    return [[t, a, b] for t, (a, b) in zip(tokens, times)]
 
 
 WEAK = {"a", "an", "the", "and", "or", "he", "to", "on", "in", "my", "your", "you're", "where", "is", "so"}
@@ -235,6 +298,9 @@ def build(shots_arg=None):
         a, b = parse_shots(shots_arg, len(src))
         redo = range(a, b + 1)
     (OUT / "clips").mkdir(parents=True, exist_ok=True)
+    # record everything first: switching between the voice and the listening model is slow
+    takes = {n: speak(s["line"], s["speaker"], script["cast"][s["speaker"]]["voice"], LINE[n][0], STYLE[s["speaker"]][0], n in redo)
+             for n, s in enumerate(src, 1) if s["line"]}
     shots, t = [], 0.0
     r3 = lambda x: round(x, 3)
     for n, s in enumerate(src, 1):
@@ -243,12 +309,9 @@ def build(shots_arg=None):
                 "words": [], "captions": [], "mouth": []}
         length = s["hold_s"]
         if s["line"]:
-            shot["mode"] = "narration" if n in NARRATION else "dialogue"
-            base = STYLE["narration" if n in NARRATION else s["speaker"]]
-            rate, pitch, db = (x + y for x, y in zip(base, LINE.get(n, (0, 0, 0))))
-            raw, spoken = synth(s["line"], script["cast"][s["speaker"]]["voice"], rate, pitch, n in redo)
-            clip, spoken = tighten(raw, spoken)
-            clip = level(clip, db)
+            shot["mode"] = "narration" if s["speaker"] == "narrator" else "dialogue"
+            clip, spoken = tighten(*timed(takes[n], s["line"]))
+            clip = level(clip, STYLE[s["speaker"]][1] + LINE[n][1])
             path = OUT / "clips" / f"{n:02d}-{s['speaker']}.wav"
             write_wav(path, clip)
             talk = len(clip) / SR

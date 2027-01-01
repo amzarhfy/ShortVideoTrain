@@ -12,7 +12,7 @@ A continuing story with dialogue, in the "In this town" format, judged against t
 - **Villain:** the Seamstress, an original design (`docs/characters/seamstress.svg`). She collects the balloons of people's lies.
 - **Voices:** edge-tts, one voice per character, plus music and effects.
 - **Captions:** short white phrases with a black outline.
-- **Script:** `scripts/004-the-one-who-never-lied.json` (Part 1, about 60s spoken).
+- **Script:** `scripts/004-the-one-who-never-lied.json` (Part 1, a little over 1 minute).
 
 ## Checkpoints (each needs the user's OK)
 
