@@ -13,6 +13,7 @@ from pathlib import Path
 from mcp import ROOT, CameraLock, Studio, show
 
 HERE = Path(__file__).parent
+SLOW = 5  # the full town draws about 10 frames a second, so film in slow motion and speed the recording up
 LOCAL = {"Stage": "stage.luau", "Scene": "scene.luau", "Face": "face.luau"}
 DIRECTOR = """
 local RS, run = game:GetService("ReplicatedStorage"), game:GetService("RunService")
@@ -25,7 +26,8 @@ local slate = Instance.new("Frame")
 slate.Size, slate.BorderSizePixel, slate.BackgroundColor3, slate.Parent = UDim2.fromScale(1, 1), 0, Color3.new(0, 1, 0), gui
 gui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
 local cam, now, current, currentLook = workspace.CurrentCamera, 0, nil, nil
-local LEAD = 1.2 -- green slate first, so the recording can be cut exactly where the story starts
+local SLOW = workspace:GetAttribute("Slow")
+local LEAD = 1.2 / SLOW -- green slate first, so the recording can be cut exactly where the story starts
 local function enter(i)
 	local s = scene[job[i].n]
 	s.length = job[i].stop - job[i].start
@@ -37,7 +39,7 @@ end
 workspace:GetAttributeChangedSignal("Go"):Connect(function() now = -LEAD end)
 run:BindToRenderStep("Director", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	cam.CameraType = Enum.CameraType.Scriptable
-	if workspace:GetAttribute("Go") then now += dt end
+	if workspace:GetAttribute("Go") then now += dt / SLOW end
 	local i = current or 1
 	while i < #job and now >= job[i].stop - job[1].start do i += 1 end
 	if i ~= current then enter(i) end
@@ -98,7 +100,8 @@ if sps:FindFirstChild("Director") then sps.Director:Destroy() end
 local d = Instance.new("LocalScript") d.Name = "Director" d.Source = {lua(DIRECTOR)} d.Parent = sps
 game:GetService("Players").CharacterAutoLoads = false
 workspace.StreamingEnabled = false
-workspace:SetAttribute("Go", nil)""")
+workspace:SetAttribute("Go", nil)
+workspace:SetAttribute("Slow", {SLOW})""")
 
 
 # Edit mode caches required modules, so each still requires fresh copies.
@@ -148,15 +151,15 @@ def film(s, jobs, out):
             time.sleep(4)  # textures and lighting settle
             text("video_capture", datamodel_type="Client", is_start=True)
             luau(s, 'workspace:SetAttribute("Go", true)', "Client")
-            time.sleep(length + 2.5)
+            time.sleep(length * SLOW + 2.5)
             info = json.loads(text("video_capture", datamodel_type="Client", is_start=False))
         finally:
             text("start_stop_play", is_start=False)
     raw = info["artifacts"]["video"]
     print("RAW", raw, info.get("warnings"))
     start = slate_end(raw)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-i", raw, "-t", f"{length:.3f}", "-an", "-r", "30",
-                    "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920", "-c:v", "libx264",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-i", raw, "-an", "-t", f"{length:.3f}", "-r", "30",
+                    "-vf", f"setpts=PTS/{SLOW},scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920", "-c:v", "libx264",
                     "-crf", "16", "-preset", "fast", "-pix_fmt", "yuv420p", out], check=True)
     print("SAVED", out, f"{length:.2f}s, slate ended at {start:.3f}s")
 
