@@ -49,7 +49,7 @@ NARRATOR = OUT / "narrator.mp3"  # the user's own recording of every narrator li
 THREADS = "4"  # of 14: this laptop has crashed under heavy load
 # speed (raises the pitch with it, like the viral narrator: a deep voice at 1.4x), level dB
 STYLE = {"narrator": (1.4, 0), "juno": (1.0, 0), "mayor": (1.0, 0), "mom": (1.0, -1.5), "dad": (1.0, -1), "seamstress": (1.0, 0), "whisper": (1.0, 0),
-         "clara": (1.0, 0), "edmund": (1.0, 0), "boy": (1.0, 0), "baker": (1.0, 0), "doctor": (1.0, 0)}
+         "clara": (1.1, 0), "edmund": (1.0, 0), "boy": (1.0, 0), "baker": (1.0, 0), "doctor": (1.0, 0)}
 # What each character says once, to make the sample that every later line copies the voice from.
 SAMPLE = {
     "juno": "I don't really talk about it. People get weird. But honestly? Nobody knows anything.",
@@ -57,11 +57,10 @@ SAMPLE = {
     "mom": "You should eat something before you go. I left the warm one on the table for you.",
     "dad": "Come here, kiddo. Look at that sky. We'll go down to the water tomorrow, I promise.",
     "seamstress": "Hello, little one. Such a pretty thread you have. Hold still for me, won't you?",
-    "clara": "Oh, come in, come in! Mind the thread. Let me have a look at that for you.",
     "edmund": "Good morning. I was told the finest tailor in town works here. They never said she was beautiful.",
     "boy": "My mom said I have to go home now. But can I see the big scissors first?",
 }
-SEED = {"narrator": 7, "baker": 7, "doctor": 7, "clara": 7, "edmund": 7, "boy": 7, "whisper": 51, "juno": 41, "mayor": 7, "mom": 7, "dad": 7, "seamstress": 7}
+SEED = {"narrator": 7, "baker": 7, "doctor": 7, "edmund": 7, "boy": 7, "whisper": 51, "juno": 41, "mayor": 7, "mom": 7, "dad": 7, "seamstress": 7}
 
 def parse_shots(text, count):
     a, _, b = (text or f"1-{count}").partition("-")
@@ -309,10 +308,11 @@ def build(shots_arg=None):
         redo = range(a, b + 1)
     (OUT / "clips").mkdir(parents=True, exist_ok=True)
     look = {who: c["voice"] for who, c in script["cast"].items()}
+    actor = lambda who: script["cast"][who].get("as", who)  # "as" borrows another character's voice
     told = narration({n: s["line"] for n, s in enumerate(src, 1) if s["speaker"] == "narrator"}) if NARRATOR.exists() else {}
-    acted = {n: speak(s.get("say", s["line"]), s["speaker"], look[s["speaker"]], s.get("act", ""), n in redo)
+    acted = {n: speak(s.get("say", s["line"]), actor(s["speaker"]), look[actor(s["speaker"])], s.get("act", ""), n in redo)
              for n, s in enumerate(src, 1) if s["line"] and n not in told}
-    record([sample(who, look[who]) for who in SAMPLE if who in look] + list(acted.values()))
+    record([sample(who, look[who]) for who in SAMPLE if look.get(who)] + list(acted.values()))
     hear(list(acted.values()))
     lines = told | acted
     shots, t = [], 0.0
