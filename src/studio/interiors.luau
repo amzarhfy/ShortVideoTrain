@@ -149,14 +149,14 @@ local PAPER, PAPER2, PURPLE, CREAM = rgb(20, 62, 66), rgb(26, 74, 77), rgb(74, 2
 local WX, WR, SILL, SPRING = 4, 2.4, 4, 8.1
 
 section(office, "Floor", function(m)
-	P(m, V(26, 1, 21), 0, -0.52, -0.5, rgb(206, 184, 150), M.Marble)
-	for i = 0, 11 do for j = i % 2, 9, 2 do -- the rug hides the rest
+	P(m, V(26, 1, 26), 0, -0.52, 2, rgb(206, 184, 150), M.Marble)
+	for i = 0, 11 do for j = i % 2, 11, 2 do -- the rug hides the rest
 		if math.abs(-11 + 2 * i) > 6 or j < 4 then P(m, V(2, 0.1, 2), -11 + 2 * i, -0.05, -9 + 2 * j, rgb(84, 40, 36), M.Marble).Reflectance = 0.05 end
 	end end
 end)
 section(office, "Walls", function(m)
 	wallWithHole(m, WX, WR, SILL, nil, SPRING, PAPER, M.Fabric)
-	for s = -1, 1, 2 do P(m, V(1, 13, 21), s * 12.5, 6.5, -0.5, PAPER, M.Fabric) end
+	for s = -1, 1, 2 do P(m, V(1, 13, 26), s * 12.5, 6.5, 2, PAPER, M.Fabric) end
 	-- wallpaper stripes with gold diamonds
 	for x = -11.25, 11.25, 1.5 do
 		local open = math.abs(x - WX) < WR + 0.7
@@ -165,7 +165,7 @@ section(office, "Walls", function(m)
 			for y = 6.3, 11.4, 2.4 do P(m, V(0.2, 0.2, 0.05), x, y, -9.95, GOLD, M.Metal, 0, 0, 45) end
 		end
 	end
-	for s = -1, 1, 2 do for z = -9, 9, 2 do P(m, V(0.06, 7.6, 1), s * 11.99, 8.4, z, PAPER2, M.Fabric) end end
+	for s = -1, 1, 2 do for z = -8.5, 14, 2.5 do P(m, V(0.06, 7.6, 1.25), s * 11.99, 8.4, z, PAPER2, M.Fabric) end end
 end)
 section(office, "Panelling", function(m)
 	local function run(len, x, z, ry, n) -- a wainscot run centred at x, z
@@ -186,13 +186,13 @@ section(office, "Panelling", function(m)
 		O = home
 	end
 	run(24, 0, -10, 0, 9)
-	run(20, -12, 0, 90, 7)
-	run(20, 12, 0, -90, 7)
+	run(25, -12, 2.5, 90, 8)
+	run(25, 12, 2.5, -90, 8)
 end)
 section(office, "Ceiling", function(m)
-	P(m, V(26, 0.6, 21), 0, 13.3, -0.5, rgb(168, 120, 82), M.Wood)
-	for x = -12, 12, 4 do P(m, V(0.7, 0.8, 20), x, 12.7, 0, DARK, M.Wood) end
-	for z = -10, 10, 4 do P(m, V(24, 0.8, 0.7), 0, 12.72, z, DARK, M.Wood) end
+	P(m, V(26, 0.6, 26), 0, 13.3, 2, rgb(168, 120, 82), M.Wood)
+	for x = -12, 12, 4 do P(m, V(0.7, 0.8, 25), x, 12.7, 2.5, DARK, M.Wood) end
+	for z = -10, 14, 4 do P(m, V(24, 0.8, 0.7), 0, 12.72, z, DARK, M.Wood) end
 	for i = 1, 4 do for j = 0, 2 do
 		P(m, V(2.5, 0.12, 2.5), -10 + 4 * i, 12.95, -8 + 4 * j, rgb(44, 24, 62), M.Wood)
 		P(m, V(0.9, 0.2, 0.9), -10 + 4 * i, 12.85, -8 + 4 * j, GOLD, M.Metal, 0, 45, 0)
@@ -253,10 +253,10 @@ local function portrait(m, w, h, back, suit, bald)
 	end
 	if not bald then P(m, V(w * 0.3, h * 0.2, 0.07), 0, h * 0.25, 0.19, DARK, M.Fabric) P(m, V(w * 0.5, h * 0.03, 0.07), 0, h * 0.16, 0.2, DARK, M.Fabric) end
 	for s = -1, 1, 2 do
-		P(m, V(0.34, h + 0.68, 0.32), s * (w / 2 + 0.17), 0, 0.16, GOLD, M.Wood)
-		P(m, V(w, 0.34, 0.32), 0, s * (h / 2 + 0.17), 0.16, GOLD, M.Wood)
+		P(m, V(0.34, h + 0.68, 0.32), s * (w / 2 + 0.17), 0, 0.16, GOLD)
+		P(m, V(w, 0.34, 0.32), 0, s * (h / 2 + 0.17), 0.16, GOLD)
 		P(m, V(0.12, h, 0.4), s * (w / 2 + 0.04), 0, 0.2, DARK, M.Wood)
-		for t = -1, 1, 2 do P(m, V(0.5, 0.5, 0.4), s * (w / 2 + 0.17), t * (h / 2 + 0.17), 0.2, GOLD, M.Wood, 0, 0, 45) end
+		for t = -1, 1, 2 do P(m, V(0.5, 0.5, 0.4), s * (w / 2 + 0.17), t * (h / 2 + 0.17), 0.2, GOLD, nil, 0, 0, 45) end
 	end
 end
 local function at(x, y, z, ry, fn)
@@ -290,11 +290,11 @@ end
 section(office, "Portraits", function(m)
 	at(-3.2, 8.5, -10, 0, function() portrait(m, 2.5, 3.7, rgb(110, 40, 38), rgb(236, 220, 186), true) end)
 	at(-12, 8.3, 1.5, 90, function() portrait(m, 3, 4, rgb(52, 62, 46), rgb(70, 44, 60), false) end)
-	at(12, 8.3, -2, -90, function() portrait(m, 3, 4, rgb(44, 52, 74), rgb(150, 44, 40), false) end)
 end)
 section(office, "Bookcases", function(m)
 	at(-7.3, 0, -9.7, 0, function() bookcase(m, 4.4, 10) end)
 	asset(m, 11312820132, 9.5, -11.3, 0, -6, yaw(90))
+	asset(m, 11312820132, 9.5, -11.3, 0, 8.2, yaw(90))
 	asset(m, 11312820132, 9.5, 11.3, 0, 3.5, yaw(-90))
 end)
 section(office, "Rug", function(m)
@@ -302,7 +302,6 @@ section(office, "Rug", function(m)
 	local function layer(w, d, y, c) P(m, V(w, 0.05, d), 0, y, z, c, M.Carpet) end
 	layer(13, 9, 0.03, GOLD) layer(12.6, 8.6, 0.05, rgb(84, 26, 92)) layer(11.4, 7.4, 0.07, rgb(224, 190, 130)) layer(11, 7, 0.09, rgb(112, 22, 40))
 	for i = 0, 3 do P(m, V(4 - i, 0.05, 4 - i), 0, 0.11 + 0.02 * i, z, ({ GOLD, rgb(60, 20, 74), rgb(206, 168, 110), rgb(112, 22, 40) })[i + 1], M.Carpet, 0, 45, 0) end
-	for x = -5.6, 5.6, 1.4 do for s = -1, 1, 2 do P(m, V(0.5, 0.05, 0.5), x, 0.07, z + s * 4, GOLD, M.Carpet, 0, 45, 0) end end
 	for s = -1, 1, 2 do for t = -1, 1, 2 do
 		P(m, V(1.3, 0.05, 1.3), s * 4.2, 0.11, z + t * 2.2, rgb(84, 26, 92), M.Carpet, 0, 45, 0)
 		P(m, V(0.7, 0.05, 0.7), s * 4.2, 0.13, z + t * 2.2, GOLD, M.Carpet, 0, 45, 0)
@@ -367,22 +366,32 @@ section(office, "DeskProps", function(m)
 	P(m, V(1.1, 0.03, 1.4), 0.1, TOP + 0.04, -3.1, rgb(252, 240, 210), nil, 0, 8, 0)
 	for i = 0, 4 do P(m, V(0.75 - 0.1 * (i % 3), 0.01, 0.05), 0.1, TOP + 0.06, -3.55 + 0.2 * i, rgb(70, 50, 60), nil, 0, 8, 0) end
 	disk(m, 0.3, 0.06, 0.45, TOP + 0.07, -2.65, rgb(176, 28, 32)).CFrame = O * CFrame.new(0.45, TOP + 0.07, -2.65) * CFrame.Angles(0, 0, rad(90))
-	can(m, 0.4, 0.35, -1.1, TOP, -3.9, rgb(24, 24, 44), M.Glass)
-	P(m, V(0.05, 1.3, 0.22), -1.1, TOP + 0.9, -3.9, CREAM, M.Fabric, 12, 20, -18)
+	can(m, 0.4, 0.35, -2.4, TOP, -4.2, rgb(24, 24, 44))
+	blob(m, V(0.3, 1.5, 0.05), -2.2, TOP + 0.95, -4.2, rgb(252, 244, 226), nil, 15, -18)
 	local books = { rgb(140, 36, 34), rgb(38, 74, 120), rgb(190, 138, 52) }
 	for i = 1, 3 do P(m, V(1.5 - 0.15 * i, 0.3, 1.1), -4, TOP - 0.15 + 0.3 * i, -3.2, books[i], M.Leather, 0, 15 * i - 30, 0) end
 	asset(m, 13543144177, 2.4, 4.3, TOP, -3.5, nil, "Candelabra")
 	asset(m, 9432148785, 4, -8, 0, -6.2, yaw(20), "Globe")
-	asset(m, 13292963760, 7.4, 0, 0, -8.1, nil, "MayorChair")
+	local chair = asset(m, 13292963760, 7.4, 0, 0, -8.1, nil, "MayorChair")
+	for _, d in chair and chair:GetDescendants() or {} do
+		if d:IsA("MeshPart") and d.Name:find("seat") then d.Color, d.Material = PURPLE, M.Fabric end
+	end
 end)
 section(office, "Glass", function(m) -- murky water; move with Glass:PivotTo
 	local x, z = 1.15, -2.3
-	local shell = can(m, 1, 1.45, x, TOP + 0.02, z, rgb(214, 236, 240), M.Glass)
-	shell.Transparency, shell.CastShadow, shell.Name = 0.55, false, "Shell"
-	can(m, 0.84, 0.86, x, TOP + 0.12, z, rgb(140, 98, 44)).Name = "Water"
-	can(m, 0.86, 0.22, x, TOP + 0.11, z, rgb(78, 50, 24)).Name = "Sludge"
-	can(m, 0.84, 0.03, x, TOP + 0.98, z, rgb(176, 130, 66)).Name = "Scum"
-	for i = 1, 6 do local a = i * 2.4 P(m, V(0.07, 0.05, 0.07), x + math.cos(a) * 0.2, TOP + 1.02, z + math.sin(a) * 0.2, rgb(60, 62, 24), nil, 0, i * 40, 0) end
+	local shell = can(m, 1, 1.45, x, TOP + 0.02, z, rgb(214, 236, 240))
+	shell.Transparency, shell.CastShadow, shell.Name = 0.9, false, "Shell"
+	can(m, 0.84, 0.86, x, TOP + 0.12, z, rgb(78, 46, 16)).Name = "Water"
+	can(m, 0.86, 0.22, x, TOP + 0.11, z, rgb(36, 22, 10)).Name = "Sludge"
+	can(m, 0.84, 0.03, x, TOP + 0.98, z, rgb(92, 62, 26)).Name = "Scum"
+	for i = 1, 6 do local a = i * 2.4 P(m, V(0.07, 0.05, 0.07), x + math.cos(a) * 0.2, TOP + 1.02, z + math.sin(a) * 0.2, rgb(40, 44, 14), nil, 0, i * 40, 0) end
+	shell.Reflectance = 0.08
+	for _, e in { { "Base", 0.02, 0.07 }, { "Rim", 1.43, 0.04 } } do
+		local p = can(m, 1.01, e[3], x, TOP + e[2], z, rgb(214, 236, 240))
+		p.Name, p.Transparency = e[1], 0.6
+	end
+	local glint = P(m, V(0.07, 1.1, 0.02), x - 0.26, TOP + 0.76, z + 0.45, rgb(255, 255, 255))
+	glint.Name, glint.Transparency = "Glint", 0.45
 	m.PrimaryPart = shell
 end)
 section(office, "ScissorStand", function(m)
@@ -428,9 +437,10 @@ section(office, "Corner", function(m) -- town banner beside the window
 	disk(m, 1, 0.22, 9.6, 8, -8.3, CREAM, M.Fabric)
 end)
 section(office, "Lights", function(m)
-	light(m, "SpotLight", 4.5, 10.5, 7, { Color = rgb(255, 214, 160), Brightness = 1.7, Range = 36, Angle = 85, Shadows = true }, V(-1, 3.5, -5))
-	light(m, "PointLight", -6, 7, 7, { Color = rgb(255, 190, 150), Brightness = 0.5, Range = 26 })
-	light(m, "PointLight", -0.6, 9.6, -2.5, { Color = rgb(255, 196, 110), Brightness = 0.9, Range = 18 })
+	light(m, "SpotLight", 4.5, 10.5, 7, { Color = rgb(255, 214, 160), Brightness = 0.9, Range = 36, Angle = 85, Shadows = true }, V(-1, 3.5, -5))
+	light(m, "PointLight", -7, 7, 6, { Color = rgb(255, 200, 160), Brightness = 0.7, Range = 24 })
+	light(m, "PointLight", 1.5, 5, 0, { Color = rgb(255, 214, 176), Brightness = 0.28, Range = 12 }) -- Juno's face in reverse angles
+	light(m, "PointLight", -0.6, 9.6, -2.5, { Color = rgb(255, 196, 110), Brightness = 0.5, Range = 18 })
 	light(m, "SpotLight", WX + 0.5, 9.5, -12, { Color = rgb(190, 220, 255), Brightness = 1.6, Range = 24, Angle = 70, Shadows = true }, V(-1, 2.5, -3))
 	light(m, "PointLight", 4.3, 6, -3.2, { Color = rgb(255, 170, 80), Brightness = 0.5, Range = 9 })
 end)
@@ -458,26 +468,25 @@ local function bricks(m, w, h, seed) -- ragged patch of exposed brick on the wal
 	end
 end
 section(bakery, "Floor", function(m)
-	P(m, V(26, 1, 21), 0, -0.56, -0.5, rgb(150, 110, 84), M.Concrete)
-	for i = 0, 13 do for j = 0, 11 do
+	P(m, V(26, 1, 26), 0, -0.56, 2, rgb(150, 110, 84), M.Concrete)
+	for i = 0, 13 do for j = 1, 13 do
 		P(m, V(1.6, 0.1, 1.6), -11.05 + 1.7 * i, -0.05 + rng:NextNumber(-0.02, 0), -9.1 + 1.7 * j, rgb(170, 106, 78):Lerp(rng:NextNumber() < 0.5 and rgb(138, 82, 60) or rgb(200, 146, 110), rng:NextNumber(0, 0.7)), M.Limestone)
 	end end
 end)
 section(bakery, "Walls", function(m)
 	wallWithHole(m, BX, BH, BSILL, BTOP, nil, PLASTER, M.Plaster)
-	for s = -1, 1, 2 do P(m, V(1, 13, 21), s * 12.5, 6.5, -0.5, PLASTER, M.Plaster) end
+	for s = -1, 1, 2 do P(m, V(1, 13, 26), s * 12.5, 6.5, 2, PLASTER, M.Plaster) end
 	at(0, 1.5, -10, 0, function() P(m, V(24, 3, 0.2), 0, 0, 0.1, rgb(206, 168, 118), M.Plaster) P(m, V(24, 0.16, 0.3), 0, 1.5, 0.15, OAK, M.Wood) end)
-	for s = -1, 1, 2 do P(m, V(0.2, 3, 20), s * 11.9, 1.5, 0, rgb(206, 168, 118), M.Plaster) P(m, V(0.3, 0.16, 20), s * 11.85, 3, 0, OAK, M.Wood) end
+	for s = -1, 1, 2 do P(m, V(0.2, 3, 25), s * 11.9, 1.5, 2.5, rgb(206, 168, 118), M.Plaster) P(m, V(0.3, 0.16, 25), s * 11.85, 3, 2.5, OAK, M.Wood) end
 	at(-0.4, 10.6, -10, 0, function() bricks(m, 4.2, 2.4, 11) end)
 	at(8.8, 10.4, -10, 0, function() bricks(m, 3.4, 2.6, 12) end)
 	at(12, 8.4, 3.6, -90, function() bricks(m, 4.5, 3.4, 13) end)
-	at(-12, 7.5, 2, 90, function() bricks(m, 4, 3, 14) end)
 end)
 section(bakery, "Ceiling", function(m)
-	P(m, V(26, 0.6, 21), 0, 13.3, -0.5, rgb(206, 158, 104), M.WoodPlanks)
-	for z = -9.5, 9.5, 3.8 do P(m, V(24, 0.9, 0.8), 0, 12.6, z, OAK, M.Wood) end
-	P(m, V(0.9, 0.7, 20), -3.4, 12, 0, OAK, M.Wood)
-	P(m, V(0.9, 0.7, 20), 3.8, 12, 0, OAK, M.Wood)
+	P(m, V(26, 0.6, 26), 0, 13.3, 2, rgb(206, 158, 104), M.WoodPlanks)
+	for z = -9.5, 15, 3.8 do P(m, V(24, 0.9, 0.8), 0, 12.6, z, OAK, M.Wood) end
+	P(m, V(0.9, 0.7, 25), -3.4, 12, 2.5, OAK, M.Wood)
+	P(m, V(0.9, 0.7, 25), 3.8, 12, 2.5, OAK, M.Wood)
 end)
 section(bakery, "Oven", function(m)
 	local cx, z0, r, sp = -6.1, -7.3, 1.45, 3.6 -- centre, front face, arch radius, arch spring
@@ -512,7 +521,7 @@ section(bakery, "Oven", function(m)
 	can(m, 0.6, 0.9, cx + 1.7, 7.35, -7.6, rgb(70, 122, 140), M.SmoothPlastic)
 	P(m, V(0.16, 7, 0.16), L - 0.3, 3.6, -6.9, PINE, M.Wood, -6, 0, 4)
 	P(m, V(1.2, 1.5, 0.1), L - 0.6, 7.4, -7.3, PINE, M.Wood, -6, 0, 4)
-	light(m, "PointLight", cx, 3.9, -7.6, { Color = rgb(255, 120, 40), Brightness = 1.6, Range = 11 })
+	light(m, "PointLight", cx, 3.9, -7.6, { Color = rgb(255, 140, 60), Brightness = 1.5, Range = 9 })
 end)
 section(bakery, "Window", function(m)
 	for s = -1, 1, 2 do P(m, V(0.35, BTOP - BSILL + 0.7, 0.5), BX + s * (BH + 0.1), (BTOP + BSILL) / 2, -9.9, PINE, M.Wood) end
@@ -535,19 +544,22 @@ end)
 section(bakery, "DadClues", function(m) -- empty hook, pale patch where a picture hung, the photo face down below it
 	P(m, V(1.5, 1.9, 0.04), 2.7, 7.6, -9.97, rgb(255, 244, 216), M.Plaster)
 	P(m, V(0.08, 0.08, 0.25), 2.7, 8.35, -9.9, rgb(60, 50, 46), M.Metal)
-	P(m, V(2.2, 0.16, 0.8), 2.7, 5.4, -9.6, PINE, M.Wood)
+	P(m, V(2.2, 0.16, 1), 2.7, 5.4, -9.5, PINE, M.Wood)
 	for s = -1, 1, 2 do P(m, V(0.14, 0.5, 0.5), 2.7 + s * 0.8, 5.1, -9.75, PINE, M.Wood) end
-	P(m, V(1, 0.1, 0.7), 2.5, 5.55, -9.55, OAK, M.Wood, 0, 12, 0)
-	P(m, V(0.3, 0.05, 0.5), 2.5, 5.68, -9.55, rgb(70, 46, 34), M.Wood, 24, 12, 0)
-	-- peg rail: shawl, apron, and one bare hook over a coat-shaped patch the sun never faded
-	P(m, V(4, 0.5, 0.16), -1, 8, -9.9, OAK, M.Wood)
-	for i, x in { -2.4, -1, 0.4 } do
-		P(m, V(0.3, 0.42, 0.06), x, 8, -9.8, rgb(44, 38, 38), M.Metal)
-		rope(m, 0.13, rgb(44, 38, 38), { V(x, 8, -9.8), V(x, 7.72, -9.6), V(x, 7.68, -9.4), V(x, 7.86, -9.28) }, M.Metal)
+	P(m, V(1.3, 0.12, 1), 2.6, 5.56, -9.5, rgb(150, 104, 50), M.Wood, 0, 12, 0) P(m, V(1.1, 0.14, 0.8), 2.6, 5.57, -9.5, rgb(66, 44, 34), M.Cardboard, 0, 12, 0)
+	P(m, V(0.34, 0.05, 0.6), 2.6, 5.76, -9.5, rgb(70, 46, 34), M.Wood, 24, 12, 0)
+	-- peg rail: an apron, and one bare hook over a coat-shaped patch the sun never faded
+	P(m, V(2.5, 0.5, 0.16), -2.15, 8, -9.9, OAK, M.Wood)
+	for _, x in { -2.9, -1.5 } do
+		P(m, V(0.34, 0.5, 0.06), x, 8, -9.8, rgb(34, 30, 32), M.Metal)
+		rope(m, 0.15, rgb(34, 30, 32), { V(x, 8, -9.8), V(x, 7.68, -9.6), V(x, 7.62, -9.36), V(x, 7.86, -9.2) }, M.Metal)
 	end
-	for i = -2, 2 do P(m, V(0.3, 2.5 - 0.12 * math.abs(i), 0.16), -2.4 + 0.2 * i, 6.5, -9.6 + 0.08 * (i % 2), (i % 2 == 0 and rgb(92, 122, 140) or rgb(76, 104, 122)), M.Fabric, 4, 0, i * 3) end
-	P(m, V(1.1, 1.7, 0.05), 0.4, 6.5, -9.985, rgb(255, 244, 216), M.Plaster)
-	P(m, V(0.5, 0.5, 0.05), 0.4, 7.45, -9.985, rgb(255, 244, 216), M.Plaster)
+	for i = -2, 2 do P(m, V(0.26, 2 - 0.1 * math.abs(i), 0.14), -2.9 + 0.22 * i, 6.1, -9.6 + 0.07 * (i % 2), (i % 2 == 0 and rgb(64, 112, 176) or rgb(50, 94, 154)), M.Fabric, 4, 0, i * 2) end
+	P(m, V(0.62, 0.9, 0.16), -2.9, 7.1, -9.62, rgb(64, 112, 176), M.Fabric, 4)
+	P(m, V(0.6, 0.5, 0.1), -2.9, 6.1, -9.44, rgb(238, 226, 200), M.Fabric, 4)
+	for s = -1, 1, 2 do P(m, V(0.08, 0.5, 0.06), -2.9 + s * 0.14, 7.7, -9.5, rgb(238, 226, 200), M.Fabric, 0, 0, s * 20) end
+	P(m, V(1.1, 2, 0.05), -1.5, 6.3, -9.985, rgb(255, 244, 216), M.Plaster)
+	P(m, V(0.5, 0.45, 0.05), -1.5, 7.5, -9.985, rgb(255, 244, 216), M.Plaster)
 end)
 local BT = 3 -- table surface
 section(bakery, "Table", function(m)
@@ -608,6 +620,8 @@ section(bakery, "Hanging", function(m)
 		disk(m, d, 0.25, x, 9.7 - d / 2, -5.2, rgb(198, 108, 62), M.Metal)
 		disk(m, d * 0.82, 0.27, x, 9.7 - d / 2, -5.19, rgb(160, 80, 46), M.Metal)
 	end
+	rope(m, 0.14, rgb(176, 160, 96), { V(11.6, 9.9, -0.45), V(11.6, 6.6, -0.45) })
+	for i = 0, 8 do blob(m, V(0.36, 0.34, 0.36), 11.55, 9.3 - 0.3 * i, -0.45 + 0.17 * (i % 2 * 2 - 1), rgb(236, 220, 196)) end -- garlic
 	rope(m, 0.1, PINE, { V(4.4, 11.3, -6), V(8.6, 11.3, -6) }, M.Wood)
 	asset(m, 14925161106, 2.3, 5.2, 9.1, -6)
 	asset(m, 12161990867, 2.2, 7.3, 9.1, -6)
@@ -624,7 +638,7 @@ end)
 section(bakery, "Lights", function(m)
 	light(m, "SpotLight", -3.5, 10.5, 7, { Color = rgb(255, 226, 186), Brightness = 1.4, Range = 36, Angle = 80, Shadows = true }, V(1, 3, -4))
 	light(m, "PointLight", 6, 7, 7, { Color = rgb(255, 222, 196), Brightness = 0.45, Range = 26 })
-	light(m, "SpotLight", BX + 0.6, 10, -12.5, { Color = rgb(255, 238, 206), Brightness = 2, Range = 26, Angle = 60, Shadows = true }, V(2.5, 2, -2))
+	light(m, "SpotLight", BX + 0.6, 10, -12.5, { Color = rgb(255, 244, 222), Brightness = 4, Range = 26, Angle = 60, Shadows = true }, V(2.5, 2, -2))
 	light(m, "PointLight", 1, 9.5, -3, { Color = rgb(255, 200, 130), Brightness = 0.3, Range = 16 })
 end)
 

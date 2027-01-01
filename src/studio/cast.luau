@@ -82,7 +82,7 @@ end
 
 local function brows(g, b, o)
 	for _, s in { -1, 1 } do
-		stroke(g, s * 52, -252 + b[1], s * 105, -252 + (b[1] + b[2]) / 2 - b[3], s * 158, -252 + b[2], o.brow or 15, o.browColor)
+		stroke(g, s * 52, -252 + b[1], s * 105, -252 + (b[1] + b[2]) / 2 - b[3], s * 158, -252 + b[2], o.brow or 18, o.browColor)
 	end
 end
 
@@ -91,14 +91,26 @@ local function mouth(g, m, o)
 	local kind, a, b = m[1], m[2], m[3]
 	local y = MOUTH_Y + (o.mouthDy or 0)
 	if kind == "line" then -- a = half width, b = sag (positive smiles)
-		stroke(g, -a, y - b / 2, 0, y + b * 1.5, a, y - b / 2, 15)
+		stroke(g, -a, y - b / 2, 0, y + b * 1.5, a, y - b / 2, 18)
 	elseif kind == "smirk" then
-		stroke(g, -a, y + 10, a * 0.3, y + 30, a, y - b, 15)
+		stroke(g, -a, y + 10, a * 0.3, y + 30, a, y - b, 18)
 	elseif kind == "grin" then -- clenched teeth, as in the printed classic faces
 		local f = blob(g, 0, y, a * 2, b, rgb(255, 255, 255), UDim.new(0.34, 0))
 		local u = Instance.new("UIStroke")
 		u.Thickness, u.Color, u.Parent = 13, INK, f
 		stroke(g, -a + 4, y, 0, y + 6, a - 4, y, 9)
+	elseif kind == "beam" then -- toothy smile: the lower half of an oval
+		local clip = Instance.new("Frame")
+		clip.BackgroundTransparency = 1
+		clip.ClipsDescendants = true
+		clip.Position = at(-a - 20, y - b / 2)
+		clip.Size = UDim2.fromOffset(a * 2 + 40, b + 20)
+		clip.Parent = g
+		local f = blob(clip, 0, 0, a * 2, b * 2, rgb(255, 255, 255), UDim.new(1, 0), UDim2.fromOffset(a + 20, 0))
+		local u = Instance.new("UIStroke")
+		u.Thickness, u.Color, u.Parent = 13, INK, f
+		stroke(g, -a - 6, y - b / 2, 0, y - b / 2, a + 6, y - b / 2, 13)
+		stroke(g, -a * 0.86, y - b * 0.06, 0, y + b * 0.06, a * 0.86, y - b * 0.06, 8)
 	elseif kind == "open" then -- a = half width, b = height
 		local f = blob(g, 0, y, a * 2, b, rgb(96, 26, 32), UDim.new(0.5, 0))
 		f.ClipsDescendants = true
@@ -118,7 +130,7 @@ local FACES = {
 	sad = { "half", { -30, 30, 0 }, { "line", 52, -36 }, { "open", 50, 64 } },
 	talking = { "dot", { -8, -4, 12 }, TALK, { "open", 50, 46 } },
 	neutral = { "dot", { 0, 0, 10 }, { "line", 62, 14 }, TALK },
-	grin = { "dot", { -6, -22, 22 }, { "grin", 92, 72 }, { "open", 88, 100 } },
+	grin = { "dot", { -14, -18, 34 }, { "beam", 104, 84 }, { "open", 88, 100 } },
 	cold = { "half", { 34, 30, 0 }, { "line", 54, -6 }, { "open", 54, 52 } },
 	furious = { "dot", { 62, -24, 0 }, { "grin", 84, 84 }, { "open", 88, 120 } },
 	sly = { "half", { 30, -34, 14 }, { "smirk", 70, 34 }, { "open", 60, 56 } },
@@ -173,7 +185,7 @@ end
 ---------------------------------------------------------------- printed clothing extras
 -- Draws flat shapes straight onto a body part, 200 px per stud, so they move with the limb.
 local function paint(part, back, draw)
-	local w, h, z = part.Size.X, part.Size.Y, part.Size.Z / 2 + 0.015
+	local w, h, z = part.Size.X - 0.04, part.Size.Y - 0.04, part.Size.Z / 2 + 0.015
 	local plate = addPlate(part, part.Name .. " Paint", w, h, CFrame.Angles(0, if back then math.pi else 0, 0) * CFrame.new(0, 0, -z))
 	local g = Instance.new("SurfaceGui")
 	g.Face = Enum.NormalId.Front
@@ -186,10 +198,11 @@ local function paint(part, back, draw)
 		f.Rotation = rot or 0
 		return f
 	end)
-	-- Studio's Edit view does not draw a SurfaceGui that has no Path2D in it, so add one nobody sees.
+	-- Studio's Edit view does not draw a SurfaceGui that has no Path2D in it, so hide a 1 px one on the first shape.
+	local first = g:FindFirstChildWhichIsA("Frame")
 	local p = Instance.new("Path2D")
-	p.Transparency = 1
-	p:SetControlPoints({ Path2DControlPoint.new(UDim2.new()), Path2DControlPoint.new(UDim2.fromOffset(4, 4)) })
+	p.Thickness, p.Color3 = 1, first.BackgroundColor3
+	p:SetControlPoints({ Path2DControlPoint.new(first.Position), Path2DControlPoint.new(first.Position + UDim2.fromOffset(2, 0)) })
 	p.Parent = g
 	g.Parent = plate
 end
@@ -237,8 +250,8 @@ end
 local TOWN = { "neutral", "happy", "shocked" }
 local CAST = {
 	Juno = {
-		skin = rgb(255, 208, 165), torso = rgb(214, 158, 14), shirtTint = rgb(255, 205, 255),
-		Shirt = 3122161273, Pants = 16095067598, HairAccessory = "111413244981070",
+		skin = rgb(255, 201, 152), torso = rgb(214, 158, 14), shirtTint = rgb(255, 205, 255),
+		Shirt = 3122161273, Pants = 16095067598, HairAccessory = "111413244981070", move = Vector3.new(0, 0.23, 0), hairScale = Vector3.new(1.03, 0.74, 1.1),
 		lash = true, eyeW = 74, eyeH = 116,
 		faces = { "flat", "worried", "angry", "shocked", "sad", "talking" },
 	},
@@ -248,7 +261,7 @@ local CAST = {
 		extra = function(m) widen(m, 2.5, 1.5) sash(m) end,
 	},
 	Mom = {
-		skin = rgb(255, 210, 172), Shirt = 14788609561, Pants = 85720712185422, HairAccessory = "139448640121982", move = Vector3.new(0, 0.1, 0.02), hairTint = Vector3.new(0.72, 0.5, 0.45),
+		skin = rgb(255, 210, 172), Shirt = 14788609561, Pants = 85720712185422, HairAccessory = "139448640121982", move = Vector3.new(0, 0.19, 0.03), hairTint = Vector3.new(0.6, 0.58, 0.55),
 		lash = true, browColor = rgb(92, 42, 26), faces = { "tired", "guarded", "sad", "talking" },
 		extra = function(m) 
 			apronSkirt(m, rgb(0, 136, 226), rgb(225, 238, 248), 190)
@@ -261,7 +274,14 @@ local CAST = {
 	},
 	Dad = {
 		skin = rgb(244, 194, 150), Shirt = 117607472280681, Pants = 85720712185422, HairAccessory = "12827668239",
-		NeckAccessory = "119694632032293", brow = 19, faces = TOWN,
+		NeckAccessory = "119694632032293", brow = 20, faces = TOWN,
+		extra = function(m)
+			for _, x in m:GetDescendants() do
+				if x:IsA("Attachment") and x.Name == "NeckAttachment" and x.Parent.Name == "Handle" then
+					x.Parent:FindFirstChildWhichIsA("SpecialMesh").VertexColor = Vector3.new(0.92, 0.72, 0.5)
+				end
+			end
+		end,
 	},
 	Barber = {
 		skin = rgb(255, 205, 168), Shirt = 7019607574, Pants = 7019616782, HairAccessory = "136563949678515",
@@ -273,19 +293,19 @@ local CAST = {
 		extra = function(m) widen(m, 2.4, 1.3) apronSkirt(m, rgb(214, 212, 198), rgb(150, 150, 140), 210) end,
 	},
 	TownA = { -- grandmother in lilac
-		skin = rgb(255, 214, 184), Shirt = 6258389026, Pants = 183008826, HairAccessory = "134988931540034",
+		skin = rgb(255, 214, 184), Shirt = 6258389026, Pants = 17629707094, HairAccessory = "134988931540034", move = Vector3.new(0, 0.12, 0.02),
 		FaceAccessory = "13794874676", browColor = rgb(150, 146, 146), faces = TOWN,
 	},
 	TownB = { -- young man, curls, sailor stripes
-		skin = rgb(176, 118, 78), Shirt = 5063584165, Pants = 139573724057527, HairAccessory = "93594235279324", faces = TOWN,
+		skin = rgb(176, 118, 78), Shirt = 5063584165, Pants = 139573724057527, HairAccessory = "93594235279324", move = Vector3.new(0, 0.12, 0.02), faces = TOWN,
 	},
 	TownC = { -- blonde woman in red
 		skin = rgb(255, 212, 176), Shirt = 88364003157332, Pants = 13188099605, HairAccessory = "7870359249",
 		lash = true, browColor = rgb(150, 104, 50), faces = TOWN,
 	},
-	TownD = { -- bearded man, cap, rust jumper
-		skin = rgb(122, 78, 52), Shirt = 112377571558713, Pants = 6100825538, HatAccessory = "121482141020900",
-		FaceAccessory = "117521306481515", brow = 22, faces = TOWN,
+	TownD = { -- man in a flat cap and argyle vest
+		skin = rgb(122, 78, 52), Shirt = 11380030651, Pants = 6100825538, HatAccessory = "121482141020900",
+		move = Vector3.new(0, 0.1, 0.03), brow = 22, faces = TOWN,
 	},
 }
 
@@ -308,8 +328,21 @@ local function build(name, o)
 	m.Humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	m.Humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	if o.shirtTint then m.Shirt.Color3 = o.shirtTint end
-	local handle = (m:FindFirstChildWhichIsA("Accessory") or error("no accessory loaded")).Handle
-	if o.move then handle.AccessoryWeld.C1 = CFrame.new(o.move) * handle.AccessoryWeld.C1 end
+	-- move and hairTint apply to the hair or hat, or to the only accessory if there is neither
+	local handle
+	for _, a in m:GetChildren() do
+		if a:IsA("Accessory") and (not handle or a.Handle:FindFirstChild("HairAttachment") or a.Handle:FindFirstChild("HatAttachment")) then
+			handle = a.Handle
+		end
+	end
+	assert(handle, "no accessory loaded")
+	if o.move then -- move the attachment, not only the weld: the Humanoid rebuilds the weld from it when the model is cloned
+		local att = handle:FindFirstChildWhichIsA("Attachment")
+		att.CFrame = CFrame.new(-o.move) * att.CFrame
+		handle.AccessoryWeld.C0 = att.CFrame
+		handle.CFrame = m.Head.CFrame * handle.AccessoryWeld.C1 * att.CFrame:Inverse()
+	end
+	if o.hairScale then handle:FindFirstChildWhichIsA("SpecialMesh").Scale *= o.hairScale end -- keeps the locks out of the chest
 	if o.hairTint then handle:FindFirstChildWhichIsA("SpecialMesh").VertexColor = o.hairTint end
 	drawFaces(m, o)
 	if o.extra then o.extra(m) end
