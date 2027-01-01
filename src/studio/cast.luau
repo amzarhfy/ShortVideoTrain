@@ -1,5 +1,6 @@
 -- Builds the story's characters as R6 models in ServerStorage.Cast. Faces are drawn here, switched by face.luau.
 -- Models pivot on HumanoidRootPart: PivotTo(CFrame.new(x, 3, z)) puts the feet at y = 0. They face -Z.
+local ONLY = nil -- { Clara = true } builds only those names; Part 1's people are approved, so set it in a scratch copy before running this
 local Players = game:GetService("Players")
 local rgb = Color3.fromRGB
 local INK = rgb(22, 18, 20)
@@ -46,33 +47,68 @@ local function stroke(parent, x0, y0, cx, cy, x1, y1, thick, color)
 	oval(parent, x1, y1, thick, thick, color or INK)
 end
 
-local function eyes(g, kind, o)
-	local y, w, h = -145, o.eyeW or 68, o.eyeH or 108
+local WHITE = rgb(255, 255, 255)
+-- An open eye. With an iris colour it is big and shiny, like the Seamstress's; red also gives it her needle pupil.
+local function ball(parent, pos, w, h, iris, red)
+	local function put(dx, dy, ww, hh, color)
+		return blob(parent, 0, 0, ww, hh, color, UDim.new(1, 0), pos + UDim2.fromOffset(dx, dy))
+	end
+	put(0, 0, w, h, INK)
+	if not iris then return end
+	local grad = Instance.new("UIGradient")
+	grad.Rotation = 90
+	grad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, iris:Lerp(INK, 0.75)), ColorSequenceKeypoint.new(0.5, iris), ColorSequenceKeypoint.new(1, iris:Lerp(WHITE, if red then 0.12 else 0.4)) })
+	grad.Parent = put(0, 0, w - 16, h - 16, WHITE)
+	if red then put(0, 4, w * 0.18, h - 24, INK) else put(0, 2, w * 0.46, h * 0.5, INK) end
+	put(w * 0.2, -h * 0.2, w * 0.26, h * 0.22, WHITE)
+	put(-w * 0.2, h * 0.24, w * 0.12, h * 0.1, rgb(255, 236, 220))
+end
+
+-- red = true draws only the character's left eye (+x here), as the Seamstress's; skip = true leaves that eye out.
+local function eyes(g, kind, o, red, skip)
+	local w, h = o.eyeW or 68, o.eyeH or 108
+	if red then w, h = w * 1.35, h * 1.15 end
+	local iris = if red then rgb(232, 12, 28) else o.iris
+	local y = o.eyeY or -145
+	local r = if iris then w / 2 + 2 else 42 -- half width of a closed eye
 	for _, s in { -1, 1 } do
-		local x = s * 98 + (if kind == "aside" then 34 else 0)
+		if (red and s == -1) or (skip and s == 1) then continue end
+		local x = s * (o.eyeX or 98) + (if kind == "aside" then 34 else 0)
+		local lid = if kind == "half" then y - (if iris then h * 0.2 else 8) else y - h / 2
+		if red then
+			for _, grow in { 130, 84, 40 } do oval(g, x, (lid + y + h / 2) / 2, w + grow, y + h / 2 - lid + grow, rgb(255, 20, 30)).BackgroundTransparency = 0.86 end
+		end
 		if kind == "shut" then
-			stroke(g, x - 42, y + 12, x, y + 34, x + 42, y + 12, 15)
+			stroke(g, x - r, y + 12, x, y + 34, x + r, y + 12, 15)
 		elseif kind == "happy" then
-			stroke(g, x - 42, y + 24, x, y - 42, x + 42, y + 24, 17)
+			stroke(g, x - r, y + 24, x, y - 42, x + r, y + 24, 17)
 		elseif kind == "wide" then
-			local e = oval(g, x, y, w * 1.5, h * 1.35, rgb(255, 255, 255))
+			local k = if iris then 1.22 else 1.5
+			local e = oval(g, x, y, w * k, h * (if iris then 1.22 else 1.35), WHITE)
 			local u = Instance.new("UIStroke")
 			u.Thickness, u.Color, u.Parent = 11, INK, e
-			oval(g, x, y, w * 0.55, h * 0.5, INK)
+			if iris then ball(g, at(x, y), w * 0.72, h * 0.72, iris, red) else oval(g, x, y, w * 0.55, h * 0.5, INK) end
 		elseif kind == "half" then
 			-- a clipped oval: the lid is the straight top edge
+			local half = math.max(60, w / 2 + 6)
 			local clip = Instance.new("Frame")
 			clip.BackgroundTransparency = 1
 			clip.ClipsDescendants = true
-			clip.Position = at(x - 60, y - 8)
-			clip.Size = UDim2.fromOffset(120, 100)
+			clip.Position = at(x - half, lid)
+			clip.Size = UDim2.fromOffset(half * 2, math.max(100, h))
 			clip.Parent = g
-			blob(clip, 0, 0, w, h, INK, UDim.new(1, 0), UDim2.fromOffset(60, 8))
-			stroke(g, x - 48, y - 8, x, y - 12, x + 48, y - 8, 13)
+			ball(clip, UDim2.fromOffset(half, y - lid), w, h, iris, red)
+			local e = if iris then w / 2 else 48
+			stroke(g, x - e, lid, x, lid - 4, x + e, lid, 13)
 		else
-			oval(g, x, y, w, h, INK)
+			ball(g, at(x, y), w, h, iris, red)
 		end
-		if o.lash and kind ~= "shut" and kind ~= "happy" then
+		if o.lash and iris then -- thick lash line and two flicks
+			local top = if kind == "shut" then y + 12 elseif kind == "happy" then y + 22 elseif kind == "wide" then y - h * 0.5 else lid
+			if kind ~= "shut" and kind ~= "happy" and kind ~= "half" then stroke(g, x - w / 2, top + 30, x, top - 30, x + w / 2, top + 30, 15) end
+			local out = if kind == "half" or kind == "shut" or kind == "happy" then top else top + 28
+			for i = 0, 1 do stroke(g, x + s * (w / 2 - i * 14), out - i * 22, x + s * (w / 2 + 16 - i * 10), out - 6 - i * 24, x + s * (w / 2 + 30 - i * 12), out - 24 - i * 28, 10) end
+		elseif o.lash and kind ~= "shut" and kind ~= "happy" then
 			local top = if kind == "wide" then y - 46 else y - 28
 			local out = if kind == "wide" then 48 else 26
 			stroke(g, x + s * out, top, x + s * (out + 20), top - 4, x + s * (out + 32), top - 22, 11)
@@ -81,17 +117,23 @@ local function eyes(g, kind, o)
 end
 
 local function brows(g, b, o)
+	local x, y = (o.eyeX or 98) - 98, -252 + (o.browDy or 0)
 	for _, s in { -1, 1 } do
-		stroke(g, s * 52, -252 + b[1], s * 105, -252 + (b[1] + b[2]) / 2 - b[3], s * 158, -252 + b[2], o.brow or 18, o.browColor)
+		stroke(g, s * (x + 52), y + b[1], s * (x + 105), y + (b[1] + b[2]) / 2 - b[3], s * (x + 158), y + b[2], o.brow or 18, o.browColor)
 	end
 end
 
 local MOUTH_Y = 175
+local THREAD = rgb(170, 8, 28)
 local function mouth(g, m, o)
 	local kind, a, b = m[1], m[2], m[3]
 	local y = MOUTH_Y + (o.mouthDy or 0)
+	if o.stitched then -- sewn shut, talking or not
+		kind, a, b, o = "line", 96, -20, { lip = THREAD }
+		for i = -3, 3 do stroke(g, i * 27 - 4, y - 24 - i * i, i * 27, y - 1, i * 27 + 4, y + 22 - i * i, 11, THREAD) end
+	end
 	if kind == "line" then -- a = half width, b = sag (positive smiles)
-		stroke(g, -a, y - b / 2, 0, y + b * 1.5, a, y - b / 2, 18)
+		stroke(g, -a, y - b / 2, 0, y + b * 1.5, a, y - b / 2, 18, o.lip)
 	elseif kind == "smirk" then
 		stroke(g, -a, y + 10, a * 0.3, y + 30, a, y - b, 18)
 	elseif kind == "grin" then -- clenched teeth, as in the printed classic faces
@@ -136,6 +178,9 @@ local FACES = {
 	sly = { "half", { 30, -34, 14 }, { "smirk", 70, 34 }, { "open", 60, 56 } },
 	tired = { "half", { -6, 18, 4 }, { "line", 48, -12 }, { "open", 50, 60 } },
 	guarded = { "aside", { -14, 12, 0 }, { "line", 38, -8 }, { "open", 42, 50 } },
+	smile = { "dot", { -10, -4, 18 }, { "line", 84, 46 }, { "open", 74, 88 } },
+	numb = { "wide", { -34, -22, 12 }, { "line", 30, 0 }, TALK },
+	tear = { "half", { -34, 26, 0 }, { "line", 52, -36 }, { "open", 50, 64 } },
 	happy = { "happy", { -24, -10, 20 }, { "line", 92, 56 }, { "open", 84, 104 } },
 }
 
@@ -160,7 +205,7 @@ local function drawFaces(model, o)
 	local folder = Instance.new("Folder")
 	folder.Name = "Faces"
 	folder.Parent = model
-	local function draw(name, eye, brow, mth)
+	local function sheet(name)
 		local g = Instance.new("SurfaceGui")
 		g.Name = name
 		g.Face = Enum.NormalId.Front
@@ -169,13 +214,25 @@ local function drawFaces(model, o)
 		g.LightInfluence = 1
 		g.Enabled = name == o.faces[1]
 		g.Adornee = plate
-		eyes(g, eye, o)
+		g.Parent = folder
+		return g
+	end
+	local function draw(name, eye, brow, mth)
+		local red = name:find("_red") and eye ~= "shut"
+		local g = sheet(name)
+		if o.under then o.under(g, name) end -- freckles, cake, shadows: below the features
+		eyes(g, eye, o, false, red)
 		brows(g, brow, o)
 		mouth(g, mth, o)
-		g.Parent = folder
+		if o.over then o.over(g, name) end -- glasses, tears
+		if red then -- the glowing eye needs its own sheet; face.luau shows every sheet with the chosen name
+			local glow = sheet(name)
+			glow.LightInfluence, glow.Brightness, glow.ZOffset = 0, 1.7, 1
+			eyes(glow, eye, o, true)
+		end
 	end
 	for _, name in o.faces do
-		local f = FACES[name]
+		local f = FACES[(name:gsub("_red", ""))]
 		draw(name, f[1], f[2], f[3])
 		draw(name .. "_talk", f[1], f[2], f[4])
 		draw(name .. "_blink", "shut", f[2], f[3])
