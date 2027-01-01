@@ -1,6 +1,6 @@
 # 005: The Seamstress (Part 2)
 
-About 3 minutes. Fast and charming, then slow. Sad, twisted, no blood.
+About 3 minutes. Fast and charming, then slow. Sad and twisted. Blood is allowed (the user's choice): used at her first stitch, the wedding and the river, so each time means something. Juno gets the crack, not blood.
 
 **The line that comes back:** "Hold still. This won't hurt." Said four times: to a child, to herself, to Dad, and by Juno. It starts true and ends as a lie.
 
@@ -51,7 +51,7 @@ HER: But a lie doesn't disappear when you cut it.
 
 HER: It comes looking for somewhere to live.
 HER: So I did the only thing I knew. I sewed one in.
-> A glowing red thread runs from a balloon into her palm. She is alone at the mirror.
+> A glowing red thread runs from a balloon into her palm. One drop of blood falls on the white cloth, then the thread drinks it. She is alone at the mirror.
 
 CLARA: Hold still. This won't hurt.
 HER: And it didn't. But in the morning, there was a crack in my cheek.
@@ -85,7 +85,7 @@ BOY: She hurt me.
 > A balloon rises over him. Then another, over the baker. Then the doctor. Then everyone.
 
 HER: Three hundred lies. And every one came to me.
-> The strings all turn towards her. Red thread whips round her like a storm. Cracks race across her face. Her hair goes white. Her eyes open red.
+> The strings all turn towards her. Red thread whips round her like a storm. Cracks race across her face and bleed. Red spreads over the white wedding dress until all of it is red: this is where her red coat comes from. Her hair goes white. Her eyes open red.
 
 HER: That was the last day I was Clara.
 
@@ -106,12 +106,12 @@ HER: He had a little girl. So I made her a scarf.
 > Mustard yellow. We know that scarf.
 
 HER: He found out what's in the water. He was going to tell everyone.
-> Night. A bridge. The mayor, smiling, holding out a glass. Cut to the glass rolling, alone.
+> Night. A bridge. The mayor, smiling, holding out a glass. Cut to the glass rolling, alone, leaving a thin red trail. The river below runs dark.
 
 HER: I found him in the river, almost gone.
 HER: I don't know how to save people. I only know how to sew.
 CLARA (in her old, soft voice): Hold still. This won't hurt.
-> Darkness, and one red thread glowing. Then a red balloon rises behind HER. Her first.
+> Her hands, red to the wrist. Darkness, and one red thread glowing. Then a red balloon rises behind HER. Her first.
 
 HER: It's the only lie I ever told.
 

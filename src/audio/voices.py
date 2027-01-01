@@ -1,4 +1,5 @@
-"""Voice clips and renders/audio/timeline.json for scripts/004.
+"""Voice clips and the timeline for one episode: EPISODE=005 picks the script, 004 is the default.
+Episode 004 lives in renders/audio, later ones in renders/audio/005 and so on.
 
     PY src/audio/voices.py                 missing clips + the whole timeline
     PY src/audio/voices.py --shots 10-16   also re-record those lines; this can move every
@@ -30,8 +31,10 @@ import argparse, array, difflib, hashlib, json, math, os, random, re, subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = ROOT / "scripts/004-the-one-who-never-lied.json"
-OUT = ROOT / "renders/audio"
+EPISODE = os.environ.get("EPISODE", "004")  # which script everything works on
+SCRIPT = next((ROOT / "scripts").glob(f"{EPISODE}-*.json"))
+AUDIO = ROOT / "renders/audio"  # raw recordings, shared by every episode
+OUT = AUDIO if EPISODE == "004" else AUDIO / EPISODE
 TIMELINE = OUT / "timeline.json"
 FPS, SR = 30, 48000
 
@@ -42,10 +45,11 @@ MAX_PAUSE = 0.4   # longer pauses inside a line are shortened to this, or to the
 # Apache-2.0, so videos may earn money; VoiceStudio's default model is non-commercial, so don't switch to it.
 ENGINE = Path(os.path.expandvars(r"%APPDATA%/OmniVoice/engines/voxcpm2/voxcpm2/.venv/Scripts/python.exe"))  # runs speak.py
 LISTENER = Path(os.path.expandvars(r"%APPDATA%/VoiceStudio/runtime/project/.venv/Scripts/python.exe"))  # runs hear.py
-NARRATOR = OUT / "narrator.mp3"  # the user's own recording of every narrator line in order, at normal speed
+NARRATOR = OUT / "narrator.mp3"  # the user's own recording of every narrator line in order, at normal speed; until it exists, a stand-in speaks
 THREADS = "4"  # of 14: this laptop has crashed under heavy load
 # speed (raises the pitch with it, like the viral narrator: a deep voice at 1.4x), level dB
-STYLE = {"narrator": (1.4, 0), "juno": (1.0, 0), "mayor": (1.0, 0), "mom": (1.0, -1.5), "dad": (1.0, -1), "seamstress": (1.0, 0), "whisper": (1.0, 0)}
+STYLE = {"narrator": (1.4, 0), "juno": (1.0, 0), "mayor": (1.0, 0), "mom": (1.0, -1.5), "dad": (1.0, -1), "seamstress": (1.0, 0), "whisper": (1.0, 0),
+         "clara": (1.0, 0), "edmund": (1.0, 0), "boy": (1.0, 0), "baker": (1.0, 0), "doctor": (1.0, 0)}
 # What each character says once, to make the sample that every later line copies the voice from.
 SAMPLE = {
     "juno": "I don't really talk about it. People get weird. But honestly? Nobody knows anything.",
@@ -53,30 +57,11 @@ SAMPLE = {
     "mom": "You should eat something before you go. I left the warm one on the table for you.",
     "dad": "Come here, kiddo. Look at that sky. We'll go down to the water tomorrow, I promise.",
     "seamstress": "Hello, little one. Such a pretty thread you have. Hold still for me, won't you?",
+    "clara": "Oh, come in, come in! Mind the thread. Let me have a look at that for you.",
+    "edmund": "Good morning. I was told the finest tailor in town works here. They never said she was beautiful.",
+    "boy": "My mom said I have to go home now. But can I see the big scissors first?",
 }
-SEED = {"whisper": 51, "juno": 41, "mayor": 7, "mom": 7, "dad": 7, "seamstress": 7}
-# How each line is acted: direction, extra level dB.
-LINE = {
-    10: ("booming, overjoyed, singing the words, huge welcoming smile", 0),
-    11: ("smooth, sly, honeyed, persuasive", 0),
-    12: ("flat, unimpressed, sharp teenage attitude", 0),
-    13: ("savouring every syllable, smug, chuckling", 0),
-    16: ("ice cold, slow menacing threat", 0),
-    17: ("nervous, tired sigh, too cheerful, hiding something", 0),
-    18: ("heartbroken, quiet, sighing", -1),
-    19: ("warm, tender, smiling, full of love", 0),
-    20: ("fragile, hopeful, pleading, close to tears", -1),
-    21: ("guarded, voice cracking with guilt", 0),
-    24: ("teasing, gleeful, smug, taunting", 0),
-    25: ("shouting, furious, accusing", 1),
-    27: ("exploding with rage, snarling", 1),
-    28: ("cruel whisper, slow, enjoying it", -2),
-    29: ("defiant, strong, voice rising with courage", 0),
-    31: ("crying, voice breaking, sobbing whisper", -1.5),
-    33: ("soft, sweet, smiling, deeply menacing", 0),
-    35: ("delighted, giggling, purring, sinister and playful", 0),
-}
-
+SEED = {"narrator": 7, "baker": 7, "doctor": 7, "clara": 7, "edmund": 7, "boy": 7, "whisper": 51, "juno": 41, "mayor": 7, "mom": 7, "dad": 7, "seamstress": 7}
 
 def parse_shots(text, count):
     a, _, b = (text or f"1-{count}").partition("-")
@@ -110,8 +95,8 @@ def rms_bins(samples, step):
 
 
 def cached(*key):
-    (OUT / "raw").mkdir(parents=True, exist_ok=True)
-    return OUT / "raw" / (hashlib.sha1("|".join(map(str, key)).encode()).hexdigest()[:12] + ".wav")
+    (AUDIO / "raw").mkdir(parents=True, exist_ok=True)
+    return AUDIO / "raw" / (hashlib.sha1("|".join(map(str, key)).encode()).hexdigest()[:12] + ".wav")
 
 
 def sample(who, look):
@@ -145,7 +130,7 @@ def hear(jobs):
 
 
 def engine(python, script, jobs, *args):
-    todo = OUT / "raw/jobs.json"
+    todo = AUDIO / "raw/jobs.json"
     todo.write_text(json.dumps(jobs), "utf-8")
     subprocess.run([python, "-W", "ignore", "-u", ROOT / "src/audio" / script, todo, *args], check=True,
                    env={**os.environ, "HF_HUB_OFFLINE": "1", "PYTHONUTF8": "1"})
@@ -324,10 +309,10 @@ def build(shots_arg=None):
         redo = range(a, b + 1)
     (OUT / "clips").mkdir(parents=True, exist_ok=True)
     look = {who: c["voice"] for who, c in script["cast"].items()}
-    told = narration({n: s["line"] for n, s in enumerate(src, 1) if s["speaker"] == "narrator"})
-    acted = {n: speak(s.get("say", s["line"]), s["speaker"], look[s["speaker"]], LINE.get(n, ("",))[0], n in redo)
+    told = narration({n: s["line"] for n, s in enumerate(src, 1) if s["speaker"] == "narrator"}) if NARRATOR.exists() else {}
+    acted = {n: speak(s.get("say", s["line"]), s["speaker"], look[s["speaker"]], s.get("act", ""), n in redo)
              for n, s in enumerate(src, 1) if s["line"] and n not in told}
-    record([sample(who, look[who]) for who in SAMPLE] + list(acted.values()))
+    record([sample(who, look[who]) for who in SAMPLE if who in look] + list(acted.values()))
     hear(list(acted.values()))
     lines = told | acted
     shots, t = [], 0.0
@@ -338,9 +323,9 @@ def build(shots_arg=None):
                 "words": [], "captions": [], "mouth": []}
         length, lead = s["hold_s"], s.get("lead_s", 0)
         if s["line"]:
-            shot["mode"] = "narration" if s["speaker"] in ("narrator", "whisper") else "dialogue"
+            shot["mode"] = "narration" if s["speaker"] in ("narrator", "whisper") or s.get("vo") else "dialogue"
             clip, spoken = tighten(*timed(Path(lines[n]["out"]), STYLE[s["speaker"]][0], s.get("tempo", 1)), s.get("pause_s", MAX_PAUSE))
-            clip = level(clip, STYLE[s["speaker"]][1] + (LINE[n][1] if n in LINE else 0))
+            clip = level(clip, STYLE[s["speaker"]][1] + s.get("db", 0))
             path = OUT / "clips" / f"{n:02d}-{s['speaker']}.wav"
             write_wav(path, clip)
             talk = len(clip) / SR
