@@ -10,22 +10,33 @@
     "I have never lied in my life.",
     "Not even once.",
     "The town has never seen my sky.",
-    "And that is exactly how I plan to keep it.",
+    "They put me in the arena to prove it. Everyone came to watch me lie.",
+    "The whole town waited for my balloon.",
+    "The sky stayed empty.",
     "Huss. Huss. Huss.",
-    "Because in this town, the man with no balloons... owns everything."
+    "Because in this town, the man with no balloons owns everything.",
+    "There is already a statue of me outside the arena.",
+    "The inscription just says: Part Two."
   ],
   "shots": [
     { "text": "In this town, every lie you tell makes a red balloon appear above your head.", "scene": "town_wide_day", "beat": "rule" },
-    { "text": "The mayor said the water was clean. Seven balloons.", "scene": "mayor_fountain", "beat": "example_1" },
-    { "text": "The banker said the vault was empty. Twelve balloons.", "scene": "bank_vault", "beat": "example_2" },
-    { "text": "The whole town clapped for the mayor at the festival. Three hundred balloons.", "scene": "festival_crowd", "beat": "example_3" },
+    { "text": "The mayor said the water was clean.", "scene": "mayor_fountain", "beat": "example_1a" },
+    { "text": "Seven balloons.", "scene": "mayor_fountain_balloons", "beat": "example_1b" },
+    { "text": "The banker said the vault was empty.", "scene": "bank_vault", "beat": "example_2a" },
+    { "text": "Twelve balloons.", "scene": "bank_vault_balloons", "beat": "example_2b" },
+    { "text": "The whole town clapped for the mayor at the festival.", "scene": "festival_crowd", "beat": "example_3a" },
+    { "text": "Three hundred balloons.", "scene": "festival_sky_balloons", "beat": "example_3b" },
     { "text": "I have never lied in my life.", "scene": "narrator_room_night", "beat": "turn" },
     { "text": "Not even once.", "scene": "narrator_room_night", "beat": "turn" },
     { "text": "The town has never seen my sky.", "scene": "narrator_sky_hidden", "beat": "turn" },
-    { "text": "And that is exactly how I plan to keep it.", "scene": "narrator_room_night", "beat": "twist_prep" },
+    { "text": "They put me in the arena to prove it. Everyone came to watch me lie.", "scene": "arena_narrator_center", "beat": "climax" },
+    { "text": "The whole town waited for my balloon.", "scene": "arena_crowd_waiting", "beat": "climax" },
+    { "text": "The sky stayed empty.", "scene": "arena_empty_sky", "beat": "climax" },
     { "text": "Huss. Huss. Huss.", "scene": "narrator_training_dark", "beat": "training" },
-    { "text": "Because in this town, the man with no balloons... owns everything.", "scene": "narrator_throne_room", "beat": "punchline" }
+    { "text": "Because in this town, the man with no balloons owns everything.", "scene": "narrator_throne_room", "beat": "punchline" },
+    { "text": "There is already a statue of me outside the arena.", "scene": "statue_reveal", "beat": "series_bait" },
+    { "text": "The inscription just says: Part Two.", "scene": "statue_inscription_closeup", "beat": "series_bait" }
   ],
-  "voice": "en-US-ChristopherNeural",
-  "pacing": { "base_wpm": 165, "pause_between_shots_ms": 250 }
+  "voice": "en-US-AndrewMultilingualNeural",
+  "pacing": { "target_cut_interval_s": 1.3, "impact_burst_s": 0.03, "hold_for_emotional_beats_s": 5, "pause_between_shots_ms": 280 }
 }

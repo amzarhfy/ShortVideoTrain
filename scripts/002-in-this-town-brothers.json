@@ -13,21 +13,29 @@
     "He did not have to.",
     "My brother kept his promise. And mine is still waiting to be used.",
     "Huss. Huss. Huss.",
-    "Because in this town, the man who keeps waiting... is never alone."
+    "Because in this town, the man who keeps waiting is never alone.",
+    "I promised him I would find out who took him.",
+    "The gate was still open.",
+    "Part Two."
   ],
   "shots": [
     { "text": "In this town, every man keeps exactly one promise in his whole life.", "scene": "town_wide_day", "beat": "rule" },
-    { "text": "My father used his on a stranger. Died with nothing else to say.", "scene": "father_grave", "beat": "example_1" },
+    { "text": "My father used his on a stranger.", "scene": "father_grave", "beat": "example_1a" },
+    { "text": "Died with nothing else to say.", "scene": "father_grave_closeup", "beat": "example_1b" },
     { "text": "My brother used his on me. He promised he would come home.", "scene": "brother_handshake", "beat": "example_2" },
-    { "text": "Ten years he was gone. Ten years I watched that road.", "scene": "empty_road_years", "beat": "example_3" },
+    { "text": "Ten years he was gone.", "scene": "empty_road_years", "beat": "example_3a" },
+    { "text": "Ten years I watched that road.", "scene": "empty_road_window", "beat": "example_3b" },
     { "text": "The town told me to stop waiting. Balloons rose the day I believed them.", "scene": "town_mocking", "beat": "turn" },
     { "text": "Yesterday, a man in a coat stood at the gate at dawn.", "scene": "gate_dawn_silhouette", "beat": "twist_prep" },
     { "text": "He did not say a word.", "scene": "gate_closeup", "beat": "twist_prep" },
     { "text": "He did not have to.", "scene": "gate_closeup", "beat": "twist_prep" },
     { "text": "My brother kept his promise. And mine is still waiting to be used.", "scene": "brothers_reunited", "beat": "twist" },
     { "text": "Huss. Huss. Huss.", "scene": "narrator_training_dark", "beat": "training" },
-    { "text": "Because in this town, the man who keeps waiting... is never alone.", "scene": "brothers_walking_road", "beat": "punchline" }
+    { "text": "Because in this town, the man who keeps waiting is never alone.", "scene": "brothers_walking_road", "beat": "punchline" },
+    { "text": "I promised him I would find out who took him.", "scene": "night_street_vigil", "beat": "series_bait" },
+    { "text": "The gate was still open.", "scene": "gate_open_night", "beat": "series_bait" },
+    { "text": "Part Two.", "scene": "cut_to_black", "beat": "series_bait" }
   ],
-  "voice": "en-US-ChristopherNeural",
-  "pacing": { "base_wpm": 155, "pause_between_shots_ms": 350 }
+  "voice": "en-US-AndrewMultilingualNeural",
+  "pacing": { "target_cut_interval_s": 1.3, "impact_burst_s": 0.03, "hold_for_emotional_beats_s": 5, "pause_between_shots_ms": 280 }
 }
