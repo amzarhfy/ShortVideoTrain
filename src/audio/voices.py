@@ -43,10 +43,9 @@ MAX_PAUSE = 0.4   # longer pauses inside a line are shortened to this, or to the
 ENGINE = Path(os.path.expandvars(r"%APPDATA%/OmniVoice/engines/voxcpm2/voxcpm2/.venv/Scripts/python.exe"))  # runs speak.py
 LISTENER = Path(os.path.expandvars(r"%APPDATA%/VoiceStudio/runtime/project/.venv/Scripts/python.exe"))  # runs hear.py
 NARRATOR = OUT / "narrator.mp3"  # the user's own recording of every narrator line in order, at normal speed
-BREATHY = {34: (0.9, 0.9)}  # narrator lines told deep and breathy: {shot: (speed, breath 0-1)}
-THREADS = "6"  # of 14: this laptop has crashed under heavy load
+THREADS = "4"  # of 14: this laptop has crashed under heavy load
 # speed (raises the pitch with it, like the viral narrator: a deep voice at 1.4x), level dB
-STYLE = {"narrator": (1.4, 0), "juno": (1.0, 0), "mayor": (1.0, 0), "mom": (1.0, -1.5), "dad": (1.0, -1), "seamstress": (1.0, 0)}
+STYLE = {"narrator": (1.4, 0), "juno": (1.0, 0), "mayor": (1.0, 0), "mom": (1.0, -1.5), "dad": (1.0, -1), "seamstress": (1.0, 0), "whisper": (1.0, 0)}
 # What each character says once, to make the sample that every later line copies the voice from.
 SAMPLE = {
     "juno": "I don't really talk about it. People get weird. But honestly? Nobody knows anything.",
@@ -55,7 +54,7 @@ SAMPLE = {
     "dad": "Come here, kiddo. Look at that sky. We'll go down to the water tomorrow, I promise.",
     "seamstress": "Hello, little one. Such a pretty thread you have. Hold still for me, won't you?",
 }
-SEED = {"juno": 7, "mayor": 7, "mom": 7, "dad": 7, "seamstress": 7}
+SEED = {"whisper": 51, "juno": 41, "mayor": 7, "mom": 7, "dad": 7, "seamstress": 7}
 # How each line is acted: direction, extra level dB.
 LINE = {
     10: ("booming, overjoyed, singing the words, huge welcoming smile", 0),
@@ -123,6 +122,8 @@ def sample(who, look):
 
 def speak(text, who, look, direction, redo=False):
     """The job for one acted line, cached by everything that changes the sound."""
+    if who not in SAMPLE:  # a voice with one line says it straight from its description
+        return {"text": text, "how": look, "ref": None, "seed": SEED[who], "out": str(cached(text, look, SEED[who]))}
     voice = sample(who, look)["out"]
     raw = cached(text, Path(voice).name, direction, "float32")
     if redo:
@@ -172,7 +173,7 @@ def narration(lines):
             raise SystemExit(f"{NARRATOR.name}: no pause after {line!r}")
         cuts.append(sum(best) // 2)
     jobs, i = {}, 0
-    for (n, line), a, b in zip(lines.items(), cuts, cuts[1:] + [len(loud)]):
+    for (n, line), a, b in zip(lines.items(), cuts, cuts[1:] + [round(words[-1][2] * 100) + 30]):
         raw, i, first = whole.with_name(f"{whole.stem}-{n:02d}.wav"), i + len(line.split()), i
         write_wav(raw, samples[a * step:b * step])
         raw.with_suffix(".json").write_text(json.dumps([[w, max(0, x - a / 100), y - a / 100] for w, x, y in words[first:i]]), "utf-8")
@@ -180,14 +181,12 @@ def narration(lines):
     return jobs
 
 
-def timed(raw, speed, breath=0):
+def timed(raw, speed):
     """Cleaned samples at the final speed and [word, start, end] of each word heard in them."""
     wav = raw.with_name(raw.stem + "-clean.wav")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af",
                     f"aresample={SR},asetrate={SR * speed:.0f},aresample={SR},highpass=f=70,acompressor=threshold=-22dB:ratio=3:attack=4:release=90",
                     "-ar", str(SR), "-ac", "1", wav], check=True)
-    if breath:
-        subprocess.run([LISTENER, ROOT / "src/audio/breathy.py", wav, str(breath)], check=True)
     return read_wav(wav), [[w, a / speed, b / speed] for w, a, b in json.loads(raw.with_suffix(".json").read_text("utf-8"))]
 
 
@@ -326,7 +325,7 @@ def build(shots_arg=None):
     (OUT / "clips").mkdir(parents=True, exist_ok=True)
     look = {who: c["voice"] for who, c in script["cast"].items()}
     told = narration({n: s["line"] for n, s in enumerate(src, 1) if s["speaker"] == "narrator"})
-    acted = {n: speak(s["line"], s["speaker"], look[s["speaker"]], LINE[n][0], n in redo)
+    acted = {n: speak(s.get("say", s["line"]), s["speaker"], look[s["speaker"]], LINE.get(n, ("",))[0], n in redo)
              for n, s in enumerate(src, 1) if s["line"] and n not in told}
     record([sample(who, look[who]) for who in SAMPLE] + list(acted.values()))
     hear(list(acted.values()))
@@ -339,9 +338,9 @@ def build(shots_arg=None):
                 "words": [], "captions": [], "mouth": []}
         length, lead = s["hold_s"], s.get("lead_s", 0)
         if s["line"]:
-            shot["mode"] = "narration" if s["speaker"] == "narrator" else "dialogue"
-            clip, spoken = tighten(*timed(Path(lines[n]["out"]), *BREATHY.get(n, (STYLE[s["speaker"]][0],))), s.get("pause_s", MAX_PAUSE))
-            clip = level(clip, STYLE[s["speaker"]][1] + (LINE[n][1] if n in acted else 0))
+            shot["mode"] = "narration" if s["speaker"] in ("narrator", "whisper") else "dialogue"
+            clip, spoken = tighten(*timed(Path(lines[n]["out"]), STYLE[s["speaker"]][0]), s.get("pause_s", MAX_PAUSE))
+            clip = level(clip, STYLE[s["speaker"]][1] + (LINE[n][1] if n in LINE else 0))
             path = OUT / "clips" / f"{n:02d}-{s['speaker']}.wav"
             write_wav(path, clip)
             talk = len(clip) / SR

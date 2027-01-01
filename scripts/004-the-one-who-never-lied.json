@@ -3,7 +3,8 @@
   "title": "In this town, the girl with no balloons (Part 1)",
   "cast": {
     "narrator": {"look": "never seen; tells the story from outside", "voice": "Middle-aged American man, very deep low-pitched baritone voice, rich chest resonance, smooth, confident, natural storyteller"},
-    "juno": {"look": "girl, 15, short black hair, mustard hoodie, green overalls", "voice": "fifteen-year-old American girl, bright natural teenage voice, dry and guarded"},
+    "whisper": {"look": "never seen; a darker voice than the narrator, for the rooftop", "voice": "An old man with a very deep, low, breathy voice, whispering slowly, sinister, suspenseful horror story narrator"},
+    "juno": {"look": "girl, 15, short black hair, mustard hoodie, green overalls", "voice": "A teenage girl, fifteen, clearly female, high-pitched light feminine voice, American accent, a little guarded"},
     "mayor": {"look": "round bald man, curled moustache, cream suit, purple sash", "voice": "pompous British man in his sixties, rich oily theatrical voice"},
     "mom": {"look": "woman, auburn bun, blue apron with flour", "voice": "American woman in her early forties, soft, husky, tired and warm"},
     "dad": {"look": "tall man, black hair, mustard scarf (only in the flashback)", "voice": "American man in his late thirties, gentle, warm, low voice"},
@@ -44,7 +45,7 @@
     {"speaker": "juno", "line": "...Then where is he?", "set": "street_dusk", "action": "Juno turns to Mom, who looks away", "expression": "tearful", "camera": "extreme close", "hold_s": 0.8, "lead_s": 0.3, "pause_s": 0.9},
     {"speaker": "", "line": "", "set": "street_dusk", "action": "the balloon hangs over Juno while the crowd steps back", "expression": "numb", "camera": "wide", "hold_s": 2.5},
     {"speaker": "mayor", "line": "Ask me nicely.", "set": "street_dusk", "action": "mayor smiles", "expression": "smile", "camera": "close", "hold_s": 0.8, "lead_s": 0.4, "pause_s": 0.9},
-    {"speaker": "narrator", "line": "But the mayor wasn't the only one watching.", "set": "street_dusk", "action": "the camera climbs from the square to a figure on a rooftop, holding giant shears", "expression": "-", "camera": "low angle, rising", "hold_s": 0.8, "lead_s": 1.0, "pause_s": 0.9},
+    {"speaker": "whisper", "line": "But the mayor wasn't the only one watching.", "say": "But the mayor... wasn't the only one... watching.", "set": "street_dusk", "action": "the camera climbs from the square to a figure on a rooftop, holding giant shears", "expression": "-", "camera": "low angle, rising", "hold_s": 0.6, "lead_s": 0.7, "pause_s": 0.7},
     {"speaker": "seamstress", "line": "Oh, that one's mine.", "set": "street_dusk", "action": "she opens the shears and smiles, cut to black, PART 2", "expression": "delighted", "camera": "slow push in", "hold_s": 1.2, "lead_s": 0.6, "pause_s": 0.9}
   ]
 }
