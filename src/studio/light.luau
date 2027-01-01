@@ -1,4 +1,4 @@
--- Installs ReplicatedStorage.Looks: require(it)("day" | "dusk" | "night" | "office"). Used in Edit and by the Director in Play.
+-- Installs ReplicatedStorage.Looks: require(it)("day" | "dusk" | "gloom" | "night" | "office"). Used in Edit and by the Director in Play.
 local rs = game:GetService("ReplicatedStorage")
 local old = rs:FindFirstChild("Looks")
 if old then old:Destroy() end
@@ -17,9 +17,12 @@ local LOOKS = {
 	day = { sky = "SkyAnime", clock = 10.1, lat = 34, bright = 3.2, exposure = 0, ambient = rgb(100, 92, 98), outdoor = rgb(146, 137, 140),
 		top = rgb(255, 228, 185), bottom = rgb(208, 192, 184), env = 0.5, density = 0.22, haze = 0.6, air = rgb(199, 219, 240), decay = rgb(120, 150, 190),
 		sat = 0.16, contrast = 0.1, tint = rgb(255, 250, 240), bloom = 0.35, rays = 0.04 },
-	dusk = { sky = "SkySunset", clock = 7.1, lat = 30, bright = 3.2, exposure = 0.05, ambient = rgb(112, 84, 96), outdoor = rgb(150, 112, 120),
-		top = rgb(255, 176, 110), bottom = rgb(150, 130, 190), env = 0.4, density = 0.33, haze = 1.9, air = rgb(255, 178, 128), decay = rgb(226, 110, 100),
-		sat = 0.18, contrast = 0.12, tint = rgb(255, 238, 222), bloom = 0.3, rays = 0.08 },
+	dusk = { sky = "SkySunset", clock = 9.3, lat = 34, bright = 3.4, exposure = -0.05, ambient = rgb(74, 52, 82), outdoor = rgb(98, 70, 104),
+		top = rgb(255, 150, 78), bottom = rgb(110, 84, 160), env = 0.3, density = 0.4, haze = 2.4, air = rgb(255, 160, 105), decay = rgb(215, 90, 80),
+		sat = 0.14, contrast = 0.2, tint = rgb(255, 236, 218), bloom = 0.5, rays = 0.06 },
+	gloom = { sky = "SkySunset", clock = 8.5, lat = 34, bright = 2.8, exposure = 0.1, ambient = rgb(70, 50, 84), outdoor = rgb(86, 62, 104),
+		top = rgb(255, 104, 58), bottom = rgb(80, 64, 140), env = 0.2, density = 0.46, haze = 2.8, air = rgb(190, 84, 84), decay = rgb(120, 40, 60),
+		sat = 0.05, contrast = 0.2, tint = rgb(255, 222, 214), bloom = 0.6, rays = 0.03 },
 	night = { sky = "SkyNight", clock = 22.5, lat = 30, bright = 3, exposure = 1.1, ambient = rgb(134, 104, 132), outdoor = rgb(142, 116, 152),
 		top = rgb(190, 205, 255), bottom = rgb(120, 120, 170), env = 0.4, density = 0.28, haze = 0.8, air = rgb(90, 104, 170), decay = rgb(50, 50, 100),
 		sat = 0, contrast = 0.16, tint = rgb(255, 232, 236), bloom = 0.9, rays = 0 },

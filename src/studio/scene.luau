@@ -33,7 +33,7 @@ scene[6] = { look = "day", cam = { from = V(-3, 5, -6), to = V(-2, 5.4, -7.5), l
 	{ who = "Fishmonger", at = { 7.6, -20.5, -32 }, pose = "open", face = "happy", balloons = 40, height = 2.6, spread = 0.85 },
 } }
 scene[7] = { look = "day", cam = { from = V(2.4, 5.2, -10.8), to = V(2.8, 5.3, -11.8), look = V(6.5, 4.9, -20.8), fov = 44 }, actors = {
-	{ who = "Fishmonger", at = { 7.6, -20.5, -30 }, pose = "present", pose2 = "holdup", when = 0.5, prop = "Fish", grip = CFrame.Angles(math.rad(-90), 0, math.rad(90)), face = "happy", balloons = 12, height = 2.8 },
+	{ who = "Fishmonger", at = { 7.6, -20.5, -30 }, pose = "present", pose2 = "holdup", when = 0.9, prop = "Fish", grip = CFrame.Angles(math.rad(-90), 0, math.rad(90)), face = "happy", balloons = 12, height = 2.8 },
 } }
 scene[8] = { look = "day", cam = { from = V(-2.2, 4.2, 9.5), to = V(-2.2, 4.2, 14.5), look = V(0.9, 4.1, -1), lookTo = V(0.9, 4.1, 4), fov = 40 }, actors = {
 	{ who = "Juno", at = { 1.4, -2, 8 }, to = { 1.4, 3 }, walk = 2.6, pace = 8, face = "flat" },
@@ -52,7 +52,7 @@ scene[10] = office({ from = V(899, 5.4, 9), to = V(899.4, 5.2, 6.5), look = V(90
 	{ who = "Mayor", at = { 900, -6.2 }, pose = "proud", pose2 = "open", when = 0.3, face = "grin", talk = true },
 	{ who = "Juno", at = { 897, 2, 165 }, face = "flat" } }, { { "Glass", glassFar } })
 scene[11] = office({ from = V(898, 5.4, 2.4), to = V(898.1, 5.1, 1.6), look = V(899.4, 4.5, -4), fov = 40 }, {
-	{ who = "Mayor", at = { 900, -5.6, -8 }, pose = "lean", pose2 = "present", when = 0.3, face = "grin", talk = true } }, { { "Glass", glassFar, glassNear, 0.5 } })
+	{ who = "Mayor", at = { 900, -5.6, -8 }, pose = "lean", pose2 = "present", when = 1.6, face = "grin", talk = true } }, { { "Glass", glassFar, glassNear, 1.8 } })
 scene[12] = office({ from = V(902.4, 4.7, -0.3), to = V(901.9, 4.7, -0.1), look = V(897, 4.4, 2), fov = 42 }, {
 	{ who = "Juno", at = { 897, 2, 128 }, pose = "sulk", pose2 = "idle", when = 0.25, face = "flat", talk = true } })
 scene[13] = office({ from = V(898.6, 4.8, 1.6), to = V(898.8, 4.9, 0.8), look = V(900.2, 4.9, -6), fov = 48 }, {
@@ -102,9 +102,9 @@ scene[25] = dusk({ from = V(0.4, 4.8, 10), to = V(0.3, 4.8, 8.6), look = V(0.1, 
 scene[26] = dusk({ from = V(-3, 5, 0), to = V(-1, 5, 0), look = V(-6, 5.2, -9), lookTo = V(5, 5.2, -9), fov = 44 }, crowd("shocked", -20, {}))
 scene[27] = dusk({ from = onMayor.from, to = onMayor.to, look = onMayor.look, fov = 46, shake = 4 }, crowd("shocked", nil, { { who = "Mayor", at = { -2.2, -1.4, 60 }, look = -22, pose = "step_back", pose2 = "point", when = 0.15, face = "furious", talk = true } }, { TownA = true }))
 scene[28] = dusk({ from = V(0.9, 4.5, 2.6), to = V(0.6, 4.5, 2.2), look = V(-2.1, 4, -1.4), fov = 36 }, crowd("neutral", nil, { { who = "Mayor", at = { -2.2, -1.4, 38 }, pose = "lean", face = "sly", talk = true } }, { TownA = true, TownB = true }))
-scene[29] = dusk(onJuno, crowd("neutral", nil, { { who = "Juno", at = { 2.2, -1, -35 }, pose = "idle", pose2 = "proud", when = 0.15, face = "angry", talk = true } }, { TownC = true, TownD = true }))
+scene[29] = dusk(onJuno, crowd("neutral", nil, { { who = "Juno", at = { 2.2, -1, -35 }, pose = "idle", pose2 = "proud", when = 0.4, face = "angry", talk = true } }, { TownC = true, TownD = true }))
 scene[30] = dusk({ from = V(0.2, 4.6, 8.5), to = V(0.7, 4.8, 6.4), look = V(2.1, 5.5, -1), fov = 44 }, crowd("shocked", nil, {
-	{ who = "Juno", at = { 2.2, -1, -30 }, face = "angry", face2 = "shocked", faceAt = 1.6, pose = "idle", pose2 = "lookup", when = 2, balloons = 1, balloonAt = 0.7, height = 2 } }, { TownC = true, TownD = true, Fishmonger = true }))
+	{ who = "Juno", at = { 2.2, -1, -30 }, face = "angry", face2 = "shocked", faceAt = 1.6, pose = "idle", pose2 = "lookup", when = 2, balloons = 1, balloonAt = 0.4, height = 2 } }, { TownC = true, TownD = true, Fishmonger = true }))
 scene[31] = dusk({ from = V(-0.4, 4.6, 3.2), to = V(-0.1, 4.6, 2.7), look = V(2.3, 4.2, -1), fov = 42 }, crowd("shocked", nil, {
 	{ who = "Juno", at = { 2.2, -1, -38 }, pose = "sulk", face = "sad", talk = true, turn = -8, turnAt = 0.9, balloons = 1, height = 2 } }, { TownC = true, TownD = true }))
 scene[32] = dusk({ from = V(0, 6, 8), to = V(-0.4, 9, 17), look = V(1.4, 5.4, -3), fov = 46 }, crowd("shocked", nil, {
@@ -118,4 +118,6 @@ scene[34] = dusk({ from = V(1.5, 5, 3), to = V(1, 17, -3), look = V(-3, 5.4, -12
 scene[35] = dusk({ from = V(-6.5, 25.6, -15.5), to = V(-8.3, 26, -17.8), look = V(-12.5, 26.1, -23), fov = 44 }, {
 	{ who = "Seamstress", at = { -12.5, -23, 40 }, y = 22.2, pose = "idle", pose2 = "lean", when = 0.3, face = "delighted", talk = true } })
 
+for n = 30, 35 do scene[n].look = "gloom" end -- the light drops when Juno gets a balloon
+scene[35].lamp = 0.15 -- the sun already reaches the roof
 return scene

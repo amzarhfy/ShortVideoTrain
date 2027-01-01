@@ -34,7 +34,9 @@ local JOINT = { RA = "Right Shoulder", LA = "Left Shoulder", RL = "Right Hip", L
 local PLUMB = { Glass = true, Scarf = true, Strings = true } -- held props that hang straight down whatever the arm does
 
 local Stage = {}
-local shot, actors, folder
+local shot, actors, folder, key
+-- evening looks: a warm lamp beside the camera so faces stay readable { brightness, color }
+local KEYS = { dusk = { 1.6, Color3.fromRGB(255, 196, 146) }, gloom = { 2.2, Color3.fromRGB(255, 170, 128) } }
 
 local function spring(u) -- quick move with a small overshoot, settling by u = 1
 	if u <= 0 then return 0 elseif u >= 1 then return 1 end
@@ -96,6 +98,14 @@ function Stage.setup(s)
 	shot = s
 	folder = Instance.new("Folder")
 	folder.Name, folder.Parent = "Actors", workspace
+	key = nil
+	if KEYS[s.look] then
+		key = Instance.new("Part")
+		key.Name, key.Anchored, key.CanCollide, key.CastShadow, key.Transparency, key.Size = "Key", true, false, false, 1, V3(0.2, 0.2, 0.2)
+		local lamp = Instance.new("SpotLight")
+		lamp.Brightness, lamp.Color, lamp.Angle, lamp.Range, lamp.Shadows, lamp.Parent = KEYS[s.look][1] * (s.lamp or 1), KEYS[s.look][2], 100, 26, false, key
+		key.Parent = folder
+	end
 	for _, d in s.dressing or {} do
 		d.model = (RS:FindFirstChild("Props") or game:GetService("ServerStorage").Props)[d[1]]:Clone()
 		d.model.PrimaryPart.Anchored = true
@@ -251,6 +261,7 @@ function Stage.step(t)
 	local s = (c.shake or 1) * 0.02
 	eye += V3(noise(t * 0.9, 1), noise(t * 0.8, 2), 0) * s * 3
 	look += V3(noise(t * 1.1, 3), noise(t, 4), 0) * s * 2
+	if key then key.CFrame = CFrame.lookAt((CFrame.lookAt(eye, look) * CFrame.new(-3, 2, 0)).Position, look) end
 	return CFrame.lookAt(eye, look) * CFrame.Angles(0, 0, rad(c.roll or 0)), (c.fov or 40) + ((c.fovTo or c.fov or 40) - (c.fov or 40)) * u
 end
 

@@ -220,13 +220,13 @@ section(office, "Window", function(m)
 				p.TextureID = ""
 				p.Size = V(10, p.Size.Y, p.Size.Z)
 				p.Color, p.Material = PURPLE, M.Fabric
-				-- the mesh has small holes that let the sky through: show back faces and hang a second layer just behind
 				pcall(function() p.DoubleSided = true end)
-				local lining = p:Clone()
-				lining:ClearAllChildren() -- drop the copied SurfaceAppearance
-				lining.Name, lining.CFrame, lining.Parent = "Lining", p.CFrame + V(0, -0.1, -0.12), p.Parent
 			elseif p:IsA("SurfaceAppearance") then p:Destroy() end
 		end
+		-- the mesh has bright flaws along its sloping edge: a gold trim covers them
+		local top, tie = V(903.07, 10.39, -8.35), V(901.27, 7.52, -8.35)
+		local trim = P(m, V(0.4, 0.08, (top - tie).Magnitude), 0, 0, 0, GOLD, M.Fabric)
+		trim.CFrame = CFrame.lookAt((top + tie) / 2, tie, V(0, 0, 1))
 	end
 	-- pelmet with gold fringe
 	for i = 0, 7 do
