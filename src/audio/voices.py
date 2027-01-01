@@ -42,7 +42,7 @@ MAX_PAUSE = 0.26  # longer pauses inside a line are shortened to this
 ENGINE = Path(os.path.expandvars(r"%APPDATA%/OmniVoice/engines/voxcpm2/voxcpm2/.venv/Scripts/python.exe"))  # runs speak.py
 LISTENER = Path(os.path.expandvars(r"%APPDATA%/VoiceStudio/runtime/project/.venv/Scripts/python.exe"))  # runs hear.py
 NARRATOR = OUT / "narrator.mp3"  # the user's own recording of every narrator line in order, at normal speed
-THREADS = "6"  # of 14: this laptop has crashed under heavy load
+THREADS = "4"  # of 14: this laptop has crashed under heavy load
 # speed (raises the pitch with it, like the viral narrator: a deep voice at 1.4x), level dB
 STYLE = {"narrator": (1.4, 0), "juno": (1.0, 0), "mayor": (1.0, 0), "mom": (1.0, -1.5), "dad": (1.0, -1), "seamstress": (1.0, 0)}
 # What each character says once, to make the sample that every later line copies the voice from.
