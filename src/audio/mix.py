@@ -16,6 +16,7 @@ from voices import AUDIO, EPISODE, FPS, OUT, ROOT, SR, load, read_wav, write_wav
 
 LUFS = -15       # master target
 DUCK = -8        # music under speech, dB, on top of the level below
+FX_DUCK = 0      # the same for effects
 FADE = 0.25      # seconds for the music to dip and come back
 
 # Kevin MacLeod, incompetech.com, CC BY 4.0: free for commercial use, but docs/CREDITS.md must go in the video's description
@@ -69,7 +70,7 @@ CUES = [
 BEDS = []  # like MUSIC, but runs on underneath it and is never turned down for speech; also takes sounds005.py's loops
 
 if EPISODE == "005":
-    DUCK = -4
+    DUCK, FX_DUCK = -4, -4
     MUSIC = [
         (1, 3, "Darkest Child", 0, -3),
         # shot 4, the page cut in half, has no music
@@ -86,7 +87,7 @@ if EPISODE == "005":
         (50, 55, "Lost Time", 3, -3),
         (56, 58, "Long Note Two", 120.7, -1),           # its hit, at 126 s, lands on shot 58, the river
         (59, 64, "Wounded", 72, -2),
-        (65, 69, "Past the Edge", 19, -2),
+        (65, 69, "Past the Edge", 19, -4),
         (71, 77, "Seventh Seal", 29.5, 1),              # its peak, from 43.5 s, lands on shot 77, Juno changing; then it stops dead
     ]
     BEDS = [
@@ -101,14 +102,14 @@ if EPISODE == "005":
         (50, 55, "amb_night", 3, -10), (50, 55, "Deep Noise", 70, -13),
         (56, 61, "amb_river", 0, -11), (56, 61, "amb_dread", 2, -12),
         (62, 62, "amb_dread", 11, -7),
-        (63, 77, "amb_night", 5, -11), (63, 77, "amb_dread", 0, -11),
+        (63, 77, "amb_night", 5, -13), (63, 77, "amb_dread", 0, -13),
         (78, 78, "amb_night", 12, -6), (78, 79, "amb_dread", 15, -10),
     ]
     beats = lambda n, level, *at: [(n, x, "heartbeat", level) for x in at]
     CUES = [
         # the storybook
         (1, 0.0, "hit", -12), (1, 0.1, "bell", -12), (2, 0.0, "creak", -9), (2, 1.0, "swell", -15), (3, 0.3, "snip", -9), (3, 0.45, "balloon", -10),
-        (3, 1.15, "stitch", -6), (3, 1.75, "stitch", -6), (4, -2.7, "riser", -10), (4, 0.3, "snip", -2), (4, 0.3, "hit", -5), (4, 0.45, "whoosh", -12),
+        (3, 1.15, "stitch", -6), (3, 1.75, "stitch", -6), (4, -2.7, "riser", -10), (4, 0.3, "snip", -1), (4, 0.3, "hit", -6), (4, 0.45, "whoosh", -12),
         # the shop
         (8, 0.9, "creak", -18), (9, 0.0, "door", -8), (9, 0.5, "steps", -12), (10, 0.3, "rubber", -19), (11, 0.9, "breath", -18),
         (12, 0.25, "snip", -4), (12, 0.4, "balloon", -9), (12, 0.3, "swell", -14), (13, 0.0, "murmur", -14), (13, 1.2, "rubber", -15),
@@ -117,31 +118,31 @@ if EPISODE == "005":
         # the first night
         (19, 0.0, "hit", -10), (19, 0.6, "rubber", -10), (19, 2.0, "rubber", -8), (20, -3.0, "riser", -10), (20, 0.0, "hit", -2), (20, 0.0, "sting", -6),
         *beats(21, -6, 0.4, 1.5, 2.6), (21, 1.2, "creak", -11), (22, 0.3, "stitch", -4), (22, 1.3, "stitch", -4), *beats(22, -6, 0.5, 1.5),
-        (23, 0.9, "stitch", -6), (23, 2.3, "stitch", -4), *beats(23, -6, 0.1, 1.2, 2.2), (24, 0.5, "breath", -9), (24, 0.5, "swell", -9),
+        (23, 0.9, "stitch", -6), (23, 2.3, "stitch", -4), *beats(23, -6, 0.1, 1.2, 2.2), (24, 1.0, "breath", -11), (24, 0.3, "swell", -15),
         (25, 0.9, "crack", -2), (25, 1.0, "sting", -11), (25, 2.5, "crack", -7),
         # Edmund
         (26, 0.0, "door", -7), (26, 0.4, "steps", -10), (29, 1.0, "crack", -13), (30, 1.5, "swell", -9),
-        (31, 0.0, "hit", -7), (31, 0.5, "rubber", -9), (31, 2.2, "rubber", -7), (32, 0.3, "stitch", -5), (32, 1.4, "stitch", -5), *beats(32, -7, 0.2, 1.3, 2.2),
+        (31, 0.0, "hit", -7), (31, 0.5, "rubber", -14), (31, 2.9, "rubber", -7), (32, 0.3, "stitch", -5), (32, 1.4, "stitch", -5), *beats(32, -7, 0.2, 1.3, 2.2),
         # the wedding
         (33, 0.0, "bell", -5), (33, 0.0, "murmur", -14), (34, 0.3, "bell", -12), (35, 0.4, "balloon", -3), (35, 0.4, "hit", -6), (35, 0.45, "sting", -9),
         *beats(36, -5, 0.1, 1.1), *beats(37, -6, 0.0, 1.0, 2.0), (37, 0.4, "stitch", -7), (37, 1.1, "stitch", -7), (37, 1.8, "stitch", -7),
         (38, -0.22, "whoosh", -10), (38, 1.0, "snip", -3), (38, 1.1, "swell", -8), (39, 0.0, "hit", -7), (39, 1.2, "gasp", -4),
-        (40, 0.0, "murmur", -9), (40, 1.4, "murmur", -12), *beats(41, -4, 0.1, 0.9), (42, 0.9, "swell", -5),
+        (40, 0.0, "murmur", -13), (40, 1.4, "murmur", -14), *beats(41, -4, 0.1, 0.9), (42, 0.9, "swell", -5),
         (43, 0.0, "hit", -2), (43, 0.35, "balloon", -6), (43, 0.51, "balloon", -7), (43, 0.67, "balloon", -8), (43, 0.83, "balloon", -8), (43, 0.5, "gasp", -4),
-        (43, 0.7, "rubber", -6), (44, 0.0, "lies", -3), (44, 0.1, "thunder", -7), *beats(44, -5, 0.5, 1.4, 2.2, 2.9, 3.5, 4.0),
+        (43, 0.7, "rubber", -6), (44, 0.0, "lies", -8), (44, 0.1, "thunder", -11), *beats(44, -5, 0.5, 1.4, 2.2, 2.9, 3.5, 4.0),
         (45, -0.2, "whoosh", -5), (45, 0.2, "thunder", -4), (45, 0.35, "whoosh", -6), (45, 0.3, "riser", -3), (45, 0.9, "whoosh", -5), (45, 0.9, "hit", -4),
         (45, 0.5, "stitch", -4), (45, 1.1, "stitch", -4), (45, 1.6, "stitch", -4), (45, 1.45, "whoosh", -5), (45, 1.9, "crack", -4), (45, 2.0, "whoosh", -5), (45, 2.55, "whoosh", -5),
         (46, 0.0, "hit", 0), (46, 0.0, "thunder", -5), *beats(46, -6, 1.2, 2.3), (46, 1.7, "bell", -11),
         # thirty years
         (48, 0.3, "creak", -14), (49, 2.0, "snip", -4), (49, 2.0, "hit", -9), (50, 0.2, "rubber", -14), (51, 0.9, "creak", -9),
-        (52, -0.3, "steps", -3), (52, 0.3, "creak", -5), (53, 1.3, "breath", -14), (54, 0.9, "heartbeat", -8), (55, 1.9, "stitch", -12),
+        (52, -1.1, "steps", -6), (52, 1.1, "creak", -6), (53, 1.3, "breath", -14), (54, 0.9, "heartbeat", -8), (55, 1.9, "stitch", -12),
         # the river
         (56, 0.6, "clink", -8), (57, 0.0, "sting", -12), (57, 0.8, "steps", -11), (58, -3.0, "riser", -7), (58, 0.0, "hit", -2), (58, 0.25, "splash", -1), (58, 0.9, "clink", -10),
         *beats(59, -6, 0.3, 1.7), *beats(60, -7, 0.4, 2.0), *beats(61, -9, 1.0), (61, 1.0, "swell", -7),
         (62, 0.0, "hit", -7), *((62, x, "stitch", -3) for x in (0.2, 0.95, 1.7, 2.45, 3.2)), *beats(62, -4, 0.5, 1.4, 2.2, 2.9, 3.6), (62, 2.8, "swell", -6),
         (63, 0.0, "breath", -5), (63, 0.3, "balloon", -7), (64, 0.9, "sting", -14),
         # now
-        (65, 1.6, "creak", -11), (66, 0.0, "swell", -12), (66, 0.1, "creak", -7), (67, 0.3, "heartbeat", -6), (68, 1.5, "crack", -11),
+        (65, 1.6, "creak", -15), (66, 0.0, "swell", -12), (66, 0.1, "creak", -7), (67, 0.3, "heartbeat", -6), (68, 1.5, "crack", -11),
         (69, 0.2, "swell", -4), (70, 0.35, "crack", -1), (70, 0.4, "hit", -3), (70, 0.4, "sting", -5), (71, 1.5, "crack", -6), *beats(71, -6, 0.6, 1.6, 2.6),
         *((72, x, "snap", -5) for x in (0.8, 1.25, 1.7, 2.1, 2.45, 2.75, 3.1)), (72, 1.5, "creak", -8), *beats(72, -5, 0.3, 1.2, 2.0, 2.8),
         (73, 0.3, "clink", -6), *beats(73, -4, 0.2, 0.9), (74, 0.5, "crack", -7), *beats(74, -4, 0.1, 0.8, 1.5), *beats(75, -3, 0.0, 0.6, 1.2),
@@ -212,14 +213,16 @@ def stems(shots):
     write_wav(OUT / "music.wav", music, 2)
 
     fx = array("d", bytes(16 * frames))
+    dips = [db(FX_DUCK * u) for u in under]
     for n, offset, name, level in CUES:
         at, gain = round((shots[n - 1]["start"] + offset) * SR), db(level)
         with wave.open(str(sounds.DIR / f"{name}.wav")) as w:
             wide = w.getnchannels()
         x = read_wav(sounds.DIR / f"{name}.wav")
         for i in range(max(0, -at), min(len(x) // wide, frames - at)):
-            fx[2 * (at + i)] += x[i * wide] * gain
-            fx[2 * (at + i) + 1] += x[i * wide + wide - 1] * gain
+            dip = gain * dips[(at + i) // 480]
+            fx[2 * (at + i)] += x[i * wide] * dip
+            fx[2 * (at + i) + 1] += x[i * wide + wide - 1] * dip
     write_wav(OUT / "effects.wav", fx, 2)
 
 

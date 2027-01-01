@@ -500,12 +500,12 @@ scene[79] = { look = "midnight", lamp = 0, cam = { from = VOID + V(0, 0, 9), to 
 scene[79].fx = function(f) -- her eyes open in the dark, then Juno's; both pairs go out with the snip, at 2.9 s
 	void(f)
 	local eyes, black = {}, rgb(0, 0, 0)
-	for _, pair in { { V(-0.15, 1.25, 0), 0.62, 0.84, 0.75 }, { V(0.3, -0.1, 0), 0.42, 0.56, 1.15 } } do
+	for _, pair in { { V(-0.12, 1.15, 0), 0.74, 1.12, 0.75 }, { V(0.3, -0.35, 0), 0.5, 0.76, 1.15 } } do
 		for side = -1, 1, 2 do
-			local eye, slit, lid = block(f, V(1, 1, 1), rgb(255, 16, 30), Enum.Material.Neon), block(f, V(1, 1, 0.1), black, Enum.Material.Neon), block(f, V(pair[3] * 1.5, 0.5, 0.1), black, Enum.Material.Neon)
+			local eye, slit, lid = block(f, V(1, 1, 1), rgb(255, 16, 30), Enum.Material.Neon), block(f, V(1, 1, 0.1), black, Enum.Material.Neon), block(f, V(pair[3] * 1.5, pair[3], 0.1), black, Enum.Material.Neon)
 			local round = Instance.new("SpecialMesh")
 			round.MeshType, round.Parent = Enum.MeshType.Sphere, eye
-			lid.CFrame = C(pair[1] + VOID + V(side * pair[2], pair[3] * 0.33 + 0.25, 0.4)) * CFrame.Angles(0, 0, side * 0.24)
+			lid.CFrame = C(pair[1] + VOID + V(side * pair[2], pair[3] * 0.66, 0.4)) * CFrame.Angles(0, 0, side * 0.3)
 			table.insert(eyes, { eye, slit, pair[1] + VOID + V(side * pair[2], 0, 0), pair[3], pair[4] })
 		end
 	end
@@ -513,7 +513,7 @@ scene[79].fx = function(f) -- her eyes open in the dark, then Juno's; both pairs
 		for _, e in eyes do
 			local open = t < 2.9 and ease(t, e[5], e[5] + 0.16) or 0
 			e[1].Size, e[1].Position = V(e[4], math.max(0.001, e[4] * 0.8 * open), 0.1), open > 0 and e[3] or VOID - V(0, 90, 0)
-			e[2].Size, e[2].Position = V(e[4] * 0.13, math.max(0.001, e[4] * 0.8 * open), 0.1), open > 0 and e[3] + V(0, 0, 0.2) or VOID - V(0, 90, 0)
+			e[2].Size, e[2].Position = V(e[4] * 0.26, math.max(0.001, e[4] * 0.86 * open), 0.1), open > 0 and e[3] + V(0, 0, 0.2) or VOID - V(0, 90, 0)
 		end
 	end
 end
