@@ -1,0 +1,33 @@
+{
+  "id": "002",
+  "title": "In this town, brothers (Emotional Twist)",
+  "hook": "In this town, every man keeps one promise. My brother kept two.",
+  "narration": [
+    "In this town, every man keeps exactly one promise in his whole life.",
+    "My father used his on a stranger. Died with nothing else to say.",
+    "My brother used his on me. He promised he would come home.",
+    "Ten years he was gone. Ten years I watched that road.",
+    "The town told me to stop waiting. Balloons rose the day I believed them.",
+    "Yesterday, a man in a coat stood at the gate at dawn.",
+    "He did not say a word.",
+    "He did not have to.",
+    "My brother kept his promise. And mine is still waiting to be used.",
+    "Huss. Huss. Huss.",
+    "Because in this town, the man who keeps waiting... is never alone."
+  ],
+  "shots": [
+    { "text": "In this town, every man keeps exactly one promise in his whole life.", "scene": "town_wide_day", "beat": "rule" },
+    { "text": "My father used his on a stranger. Died with nothing else to say.", "scene": "father_grave", "beat": "example_1" },
+    { "text": "My brother used his on me. He promised he would come home.", "scene": "brother_handshake", "beat": "example_2" },
+    { "text": "Ten years he was gone. Ten years I watched that road.", "scene": "empty_road_years", "beat": "example_3" },
+    { "text": "The town told me to stop waiting. Balloons rose the day I believed them.", "scene": "town_mocking", "beat": "turn" },
+    { "text": "Yesterday, a man in a coat stood at the gate at dawn.", "scene": "gate_dawn_silhouette", "beat": "twist_prep" },
+    { "text": "He did not say a word.", "scene": "gate_closeup", "beat": "twist_prep" },
+    { "text": "He did not have to.", "scene": "gate_closeup", "beat": "twist_prep" },
+    { "text": "My brother kept his promise. And mine is still waiting to be used.", "scene": "brothers_reunited", "beat": "twist" },
+    { "text": "Huss. Huss. Huss.", "scene": "narrator_training_dark", "beat": "training" },
+    { "text": "Because in this town, the man who keeps waiting... is never alone.", "scene": "brothers_walking_road", "beat": "punchline" }
+  ],
+  "voice": "en-US-ChristopherNeural",
+  "pacing": { "base_wpm": 155, "pause_between_shots_ms": 350 }
+}

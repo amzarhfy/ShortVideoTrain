@@ -1,0 +1,31 @@
+{
+  "id": "001",
+  "title": "In this town, every lie makes a balloon (Strange Rule)",
+  "hook": "In this town, every lie you tell makes a red balloon appear above your head.",
+  "narration": [
+    "In this town, every lie you tell makes a red balloon appear above your head.",
+    "The mayor said the water was clean. Seven balloons.",
+    "The banker said the vault was empty. Twelve balloons.",
+    "The whole town clapped for the mayor at the festival. Three hundred balloons.",
+    "I have never lied in my life.",
+    "Not even once.",
+    "The town has never seen my sky.",
+    "And that is exactly how I plan to keep it.",
+    "Huss. Huss. Huss.",
+    "Because in this town, the man with no balloons... owns everything."
+  ],
+  "shots": [
+    { "text": "In this town, every lie you tell makes a red balloon appear above your head.", "scene": "town_wide_day", "beat": "rule" },
+    { "text": "The mayor said the water was clean. Seven balloons.", "scene": "mayor_fountain", "beat": "example_1" },
+    { "text": "The banker said the vault was empty. Twelve balloons.", "scene": "bank_vault", "beat": "example_2" },
+    { "text": "The whole town clapped for the mayor at the festival. Three hundred balloons.", "scene": "festival_crowd", "beat": "example_3" },
+    { "text": "I have never lied in my life.", "scene": "narrator_room_night", "beat": "turn" },
+    { "text": "Not even once.", "scene": "narrator_room_night", "beat": "turn" },
+    { "text": "The town has never seen my sky.", "scene": "narrator_sky_hidden", "beat": "turn" },
+    { "text": "And that is exactly how I plan to keep it.", "scene": "narrator_room_night", "beat": "twist_prep" },
+    { "text": "Huss. Huss. Huss.", "scene": "narrator_training_dark", "beat": "training" },
+    { "text": "Because in this town, the man with no balloons... owns everything.", "scene": "narrator_throne_room", "beat": "punchline" }
+  ],
+  "voice": "en-US-ChristopherNeural",
+  "pacing": { "base_wpm": 165, "pause_between_shots_ms": 250 }
+}

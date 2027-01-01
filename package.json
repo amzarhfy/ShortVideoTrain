@@ -1,0 +1,28 @@
+{
+  "name": "shortvideotrain",
+  "version": "1.0.0",
+  "description": "Short-form video project for TikTok. Details, scripts, assets, and tooling live here.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amzarhfy/ShortVideoTrain.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/amzarhfy/ShortVideoTrain/issues"
+  },
+  "homepage": "https://github.com/amzarhfy/ShortVideoTrain#readme",
+  "dependencies": {
+    "puppeteer": "^26.3.0",
+    "three": "^0.188.0"
+  }
+}
