@@ -8,8 +8,8 @@ scene[1] = { look = "day", cam = { from = V(3, 30, 30), to = V(1, 9, 20), look =
 	{ who = "TownB", at = { 4.5, -2, 160 }, to = { 5, -14 }, walk = 4, balloons = 5, face = "neutral" },
 	{ who = "TownC", at = { 0.5, -22, 0 }, to = { 1.5, -12 }, walk = 4, balloons = 2, face = "neutral" },
 	{ who = "TownD", at = { -6, -24, 60 }, balloons = 7, pose = "hips", face = "happy" },
-	{ who = "Fishmonger", at = { 9, -21, 70 }, balloons = 14, pose = "present", face = "happy" },
-	{ who = "Barber", at = { -9, -11, -70 }, balloons = 9, pose = "proud", face = "happy" },
+	{ who = "Fishmonger", at = { 9, -21, -60 }, balloons = 14, pose = "present", face = "happy" },
+	{ who = "Barber", at = { -9, -11, 60 }, balloons = 9, pose = "proud", face = "happy" },
 } }
 scene[2] = { look = "day", cam = { from = V(-3, 4.2, 12), to = V(-1.5, 4.2, 11), look = V(0.5, 4.6, -4), lookTo = V(0.8, 4.8, -4), fov = 40 }, actors = {
 	{ who = "TownB", at = { 3.5, -8, 30 }, to = { 0.8, 0 }, walk = 3, balloons = 4, face = "happy" },
@@ -22,26 +22,26 @@ scene[3] = { look = "day", cam = { from = V(0.6, 4.6, 11), to = V(0.4, 5.2, 8.2)
 	{ who = "TownC", at = { 4.8, -14, 40 }, balloons = 2, face = "neutral" },
 } }
 scene[4] = { look = "day", cam = { from = V(1.5, 4.6, 3), to = V(0.4, 4.8, 1.4), look = V(-6.5, 5.6, -11), fov = 40 }, actors = {
-	{ who = "Barber", at = { -6.6, -11.5, -28 }, pose = "proud", pose2 = "snip", when = 0.35, act = "snip", face = "happy", balloons = 9, height = 2.8 },
-	{ who = "TownA", at = { -4.4, -10.6, -35 }, y = -0.9, pose = "sulk", face = "neutral" },
+	{ who = "Barber", at = { -6.6, -11.5, 28 }, pose = "proud", pose2 = "snip", when = 0.2, act = "snip", prop = "Scissors", face = "happy", balloons = 9, height = 2.8 },
+	{ who = "TownA", at = { -4.4, -10.6, 30 }, y = -0.9, pose = "sulk", face = "neutral" },
 } }
 scene[5] = { look = "day", cam = { from = V(-1.6, 4.6, -4.5), to = V(-2, 4.7, -5.2), look = V(-5.2, 4.9, -11), fov = 40 }, actors = {
-	{ who = "TownB", at = { -4.5, -10.2, -30 }, y = -0.9, pose = "sulk", pose2 = "lookup", when = 0.9, face = "neutral", face2 = "shocked" },
-	{ who = "Barber", at = { -6.6, -11.8, -28 }, pose = "snip", act = "snip", face = "happy", balloons = 10, balloonAt = 0.8, height = 2.4 },
+	{ who = "TownB", at = { -4.5, -10.2, 25 }, y = -0.9, pose = "sulk", pose2 = "lookup", when = 0.9, face = "neutral", face2 = "shocked" },
+	{ who = "Barber", at = { -6.6, -11.8, 28 }, pose = "snip", act = "snip", prop = "Scissors", face = "happy", balloons = 10, balloonAt = 0.8, height = 2.4 },
 } }
 scene[6] = { look = "day", cam = { from = V(-3, 5, -6), to = V(-2, 5.4, -7.5), look = V(7.6, 6.6, -21), fov = 44 }, actors = {
-	{ who = "Fishmonger", at = { 7.6, -20.5, 38 }, pose = "open", face = "happy", balloons = 40, height = 2.6, spread = 0.85 },
+	{ who = "Fishmonger", at = { 7.6, -20.5, -32 }, pose = "open", face = "happy", balloons = 40, height = 2.6, spread = 0.85 },
 } }
-scene[7] = { look = "day", cam = { from = V(2.6, 4.8, -13.6), to = V(3, 4.9, -14.4), look = V(7.4, 5, -20.5), fov = 40 }, actors = {
-	{ who = "Fishmonger", at = { 7.6, -20.5, 36 }, pose = "present", pose2 = "holdup", when = 0.5, prop = "Fish", grip = CFrame.Angles(0, math.rad(90), 0), face = "happy", balloons = 12, height = 2.8 },
+scene[7] = { look = "day", cam = { from = V(2.4, 5.2, -10.8), to = V(2.8, 5.3, -11.8), look = V(6.5, 5.6, -20.8), fov = 44 }, actors = {
+	{ who = "Fishmonger", at = { 7.6, -20.5, -30 }, pose = "present", pose2 = "holdup", when = 0.5, prop = "Fish", grip = CFrame.Angles(math.rad(-90), 0, math.rad(90)), face = "happy", balloons = 12, height = 2.8 },
 } }
 scene[8] = { look = "day", cam = { from = V(-2.2, 4.2, 9.5), to = V(-2.2, 4.2, 14.5), look = V(0.9, 4.1, -1), lookTo = V(0.9, 4.1, 4), fov = 40 }, actors = {
 	{ who = "Juno", at = { 1.4, -2, 8 }, to = { 1.4, 3 }, walk = 2.6, pace = 8, face = "flat" },
 	{ who = "TownC", at = { -4.5, -12, 170 }, to = { -4, -18 }, walk = 4, balloons = 4, face = "neutral" },
 	{ who = "TownD", at = { 5.5, -13, 30 }, balloons = 6, pose = "hips", face = "neutral" },
 } }
-scene[9] = { look = "day", cam = { from = V(2, 2.2, -14), to = V(1.4, 2.4, -15), look = V(-9, 12, -26), fov = 42 }, actors = {
-	{ who = "Mayor", at = { -9.4, -26, -35 }, y = 10, pose = "wave", act = "wave", face = "sly" },
+scene[9] = { look = "day", cam = { from = V(6, 6.5, -13), to = V(5, 7, -14.5), look = V(-9, 14, -26), fov = 32 }, actors = {
+	{ who = "Mayor", at = { -8.6, -28.2, 42 }, y = 10, pose = "wave", act = "wave", face = "sly" },
 } }
 
 -- The mayor's office, centred on x = 900. Mayor stands behind the desk, Juno in front of it.
@@ -69,7 +69,7 @@ scene[16] = office({ from = V(898.6, 3.6, 0.4), to = V(898.9, 3.8, -0.4), look =
 local function bakery(cam, actors) return { look = "office", cam = cam, actors = actors } end
 scene[17] = bakery({ from = V(699, 5.4, 8), to = V(699.3, 5.3, 6.6), look = V(701, 4.6, -4), fov = 42 }, {
 	{ who = "Mom", at = { 700, -5 }, pose = "knead", act = "knead", face = "tired", talk = true },
-	{ who = "Juno", at = { 704, 0, 130 }, pose = "sulk", face = "worried" } })
+	{ who = "Juno", at = { 704, 0, -130 }, pose = "sulk", face = "worried" } })
 scene[18] = bakery({ from = V(701, 4.9, 3.2), to = V(701.5, 4.9, 2.7), look = V(704, 4.5, 0), fov = 42 }, {
 	{ who = "Juno", at = { 704, 0, -35 }, pose = "clutch", prop = "Scarf", face = "sad", talk = true } })
 scene[20] = bakery({ from = V(701.2, 5, 1.6), to = V(701.8, 5, 1.2), look = V(704, 4.8, 0), fov = 40 }, {
@@ -102,7 +102,7 @@ scene[25] = dusk({ from = V(1.5, 4.8, 9), to = V(1.2, 4.9, 7.6), look = V(0.4, 4
 	{ who = "Mayor", at = { -2, -1.4, 40 }, pose = "proud", pose2 = "step_back", when = 0.6, face = "sly" } }))
 scene[26] = dusk({ from = V(-3, 5, 0), to = V(-1, 5, 0), look = V(-6, 5.2, -9), lookTo = V(5, 5.2, -9), fov = 44 }, crowd("shocked", -20, {}))
 scene[27] = dusk(onMayor, crowd("shocked", nil, { { who = "Mayor", at = { -2.2, -1.4, 40 }, pose = "sulk", pose2 = "lean", when = 0.3, face = "furious", talk = true } }))
-scene[28] = dusk({ from = V(-0.6, 4.9, 2), to = V(-0.9, 4.9, 1.5), look = V(-2.2, 4.8, -1.4), fov = 34 }, crowd("neutral", nil, { { who = "Mayor", at = { -2.2, -1.4, 38 }, pose = "lean", face = "sly", talk = true } }))
+scene[28] = dusk({ from = V(-0.6, 4.9, 2), to = V(-0.9, 4.9, 1.5), look = V(-1.75, 4.6, -1.4), fov = 42 }, crowd("neutral", nil, { { who = "Mayor", at = { -2.2, -1.4, 38 }, pose = "lean", face = "sly", talk = true } }))
 scene[29] = dusk(onJuno, crowd("neutral", nil, { { who = "Juno", at = { 2.2, -1, -35 }, face = "angry", talk = true } }))
 scene[30] = dusk({ from = V(0.2, 4.6, 8.5), to = V(0.7, 4.8, 6.4), look = V(2.1, 5.9, -1), fov = 44 }, crowd("shocked", nil, {
 	{ who = "Juno", at = { 2.2, -1, -30 }, face = "angry", face2 = "shocked", faceAt = 1.6, pose = "idle", pose2 = "lookup", when = 2, balloons = 1, balloonAt = 0.7, height = 2 } }))
