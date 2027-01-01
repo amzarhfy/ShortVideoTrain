@@ -38,13 +38,13 @@
     {"speaker": "juno", "line": "No. And he cuts his balloons.", "set": "street_dusk", "action": "Juno yanks open his coat: a bundle of cut strings", "expression": "angry", "camera": "medium", "hold_s": 0},
     {"speaker": "", "line": "", "set": "street_dusk", "action": "townsfolk turn to the mayor", "expression": "shock", "camera": "pan across faces", "hold_s": 1.5},
     {"speaker": "mayor", "line": "You think you're so honest?", "set": "street_dusk", "action": "mayor's grin drops", "expression": "furious", "camera": "close", "hold_s": 0},
-    {"speaker": "mayor", "line": "Then tell them where your father is.", "set": "street_dusk", "action": "he whispers it", "expression": "sly", "camera": "extreme close", "hold_s": 0},
-    {"speaker": "juno", "line": "My dad is dead.", "set": "street_dusk", "action": "Juno says it without thinking", "expression": "certain", "camera": "close", "hold_s": 0},
+    {"speaker": "mayor", "line": "Then tell them where your father is.", "set": "street_dusk", "action": "he whispers it", "expression": "sly", "camera": "extreme close", "hold_s": 0.3},
+    {"speaker": "juno", "line": "My dad is dead.", "set": "street_dusk", "action": "Juno says it without thinking", "expression": "certain", "camera": "close", "hold_s": 0.5, "lead_s": 0.4},
     {"speaker": "", "line": "", "set": "street_dusk", "action": "silence; a red balloon rises behind her head", "expression": "stunned", "camera": "slow push in", "hold_s": 3.0},
-    {"speaker": "juno", "line": "...Then where is he?", "set": "street_dusk", "action": "Juno turns to Mom, who looks away", "expression": "tearful", "camera": "extreme close", "hold_s": 0},
+    {"speaker": "juno", "line": "...Then where is he?", "set": "street_dusk", "action": "Juno turns to Mom, who looks away", "expression": "tearful", "camera": "extreme close", "hold_s": 0.8, "lead_s": 0.3, "pause_s": 0.9},
     {"speaker": "", "line": "", "set": "street_dusk", "action": "the balloon hangs over Juno while the crowd steps back", "expression": "numb", "camera": "wide", "hold_s": 2.5},
-    {"speaker": "mayor", "line": "Ask me nicely.", "set": "street_dusk", "action": "mayor smiles", "expression": "smile", "camera": "close", "hold_s": 0},
-    {"speaker": "narrator", "line": "But the mayor wasn't the only one watching.", "set": "street_dusk", "action": "the camera climbs from the square to a figure on a rooftop, holding giant shears", "expression": "-", "camera": "low angle, rising", "hold_s": 0.6},
-    {"speaker": "seamstress", "line": "Oh, that one's mine.", "set": "street_dusk", "action": "she opens the shears and smiles, cut to black, PART 2", "expression": "delighted", "camera": "slow push in", "hold_s": 0.6}
+    {"speaker": "mayor", "line": "Ask me nicely.", "set": "street_dusk", "action": "mayor smiles", "expression": "smile", "camera": "close", "hold_s": 0.8, "lead_s": 0.4, "pause_s": 0.9},
+    {"speaker": "narrator", "line": "But the mayor wasn't the only one watching.", "set": "street_dusk", "action": "the camera climbs from the square to a figure on a rooftop, holding giant shears", "expression": "-", "camera": "low angle, rising", "hold_s": 0.8, "lead_s": 1.0, "pause_s": 0.9},
+    {"speaker": "seamstress", "line": "Oh, that one's mine.", "set": "street_dusk", "action": "she opens the shears and smiles, cut to black, PART 2", "expression": "delighted", "camera": "slow push in", "hold_s": 1.2, "lead_s": 0.6, "pause_s": 0.9}
   ]
 }
