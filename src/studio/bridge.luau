@@ -14,7 +14,7 @@ local O = C(1400, 0, 0)
 
 local STONE, STONE2, DARK = rgb(128, 120, 130), rgb(98, 92, 106), rgb(46, 42, 54)
 local MUD, GRASS, IRON, WOOD = rgb(70, 54, 46), rgb(52, 74, 50), rgb(30, 28, 36), rgb(84, 56, 42)
-local CLAY, BLOOD = rgb(150, 74, 54), rgb(96, 4, 14)
+local CLAY, BLOOD = rgb(150, 74, 54), rgb(66, 2, 8)
 local WATER = -4 -- top of the normal water
 
 local function P(par, size, x, y, z, col, mat, rx, ry, rz, class, shape)
@@ -76,6 +76,7 @@ section("Arch", function(m)
 		P(m, V(i == 7 and 1.25 or 1, 1, 0.5 + (i % 2) * 0.08), x, y + 0.15, -0.1, shade(STONE, 0, 0.35), M.Slate, 0, 0, math.deg(math.atan2(math.sin(a) * SPAN, math.cos(a) * 3.7)))
 	end
 	P(m, V(30, 0.34, 0.5), 0, -0.4, 0.05, STONE:Lerp(DARK, 0.2), M.Slate) -- string course under the kerb
+	for s = -1, 1, 2 do P(m, V(0.8, 1.3, 0.6), s * 2.86, -1.22, -0.03, STONE:Lerp(DARK, 0.25), M.Slate) end -- the right one carries the blood down
 end)
 section("Deck", function(m)
 	P(m, V(44, 0.4, 6), 0, -0.29, -3, rgb(40, 36, 46), M.Concrete) -- wet mortar, 0.09 below the stones
@@ -99,15 +100,22 @@ section("Deck", function(m)
 	end
 end)
 section("Parapet", function(m)
-	for s = -1, 1, 2 do
-		for i = 0, 8 do -- front wall, fallen away in the middle so the glass can be seen from the river side
-			local h = i == 0 and 0.8 or i == 1 and 1.7 or 2.5
-			P(m, V(0.96, h, 0.72), s * (5.3 + i), h / 2 + 0.01, -0.36, shade(STONE, 0.05, 0.4), M.Slate)
+	local function course(x0, x1, r, z) -- one row of blocks, joints staggered
+		P(m, V(x1 - x0 - 0.1, 0.84, 0.5), (x0 + x1) / 2, 0.42 + 0.84 * r, z, DARK, M.Concrete) -- core, so no light shows through the joints
+		local x = x0
+		while x < x1 - 0.05 do
+			local w = math.min(x == x0 and r % 2 == 1 and 0.8 or 1.5, x1 - x)
+			P(m, V(w - 0.05, 0.8, 0.72 + rnd(-0.06, 0.06)), x + w / 2, 0.41 + 0.84 * r, z, shade(STONE, 0.05, 0.45), M.Slate)
+			x += w
 		end
-		P(m, V(7.2, 0.32, 1), s * 10.2, 2.68, -0.36, STONE:Lerp(DARK, 0.15), M.Slate)
-		P(m, V(0.9, 0.5, 0.6), s * 6.3, 1.96, -0.36, shade(STONE, 0.1, 0.3), M.Slate, 0, 0, s * 9)
 	end
-	for i = 0, 27 do P(m, V(0.96, 2.5, 0.72), -13.5 + i, 1.26, -5.64, shade(STONE, 0.1, 0.5), M.Slate) end
+	for r = 0, 2 do -- the front wall has fallen away in the middle, so the glass can be seen from the river side
+		course(4.8 + 0.9 * r, 13.8, r, -0.36)
+		course(-13.8, -4.8 - 0.9 * r, r, -0.36)
+		course(-14, 14, r, -5.64)
+	end
+	for i = 0, 7 do P(m, V(1.18, 0.27, 0.56), -4.2 + 1.2 * i, -0.1, 0.06, shade(STONE, 0, 0.35), M.Slate) end -- kerb
+	for s = -1, 1, 2 do P(m, V(7.2, 0.32, 1), s * 10.2, 2.68, -0.36, STONE:Lerp(DARK, 0.15), M.Slate) end
 	P(m, V(28.4, 0.32, 1), 0, 2.68, -5.64, STONE:Lerp(DARK, 0.2), M.Slate)
 end)
 section("Lamp", function(m)
@@ -131,14 +139,14 @@ section("Lamp", function(m)
 end)
 
 ---------------------------------------------------------------- river and banks
-local water = P(root, V(24, 1, 100), 0, WATER - 0.5, -15, rgb(50, 44, 36), M.SmoothPlastic)
+local water = P(root, V(24, 1, 100), 0, WATER - 0.5, -15, rgb(60, 51, 40), M.SmoothPlastic)
 water.Name, water.Reflectance = "Water", 0.06
-local dark = P(root, V(24, 0.05, 100), 0, WATER + 0.065, -15, rgb(74, 8, 14), M.SmoothPlastic)
+local dark = P(root, V(24, 0.05, 100), 0, WATER + 0.065, -15, rgb(76, 5, 13), M.SmoothPlastic)
 dark.Name, dark.Transparency, dark.Reflectance, dark.CastShadow = "WaterDark", 1, 0.05, false
 section("Ripples", function(m) -- between the two surfaces, so WaterDark covers them
 	for i = 1, 60 do
 		local z = i <= 42 and rnd(0.6, 24) or rnd(-40, -7)
-		P(m, V(rnd(1, 3.4), 0.02, rnd(0.03, 0.07)), rnd(-3.4, 5.6), WATER + 0.008, z, rgb(96, 84, 74):Lerp(rgb(50, 44, 36), rnd(0.2, 0.8)))
+		P(m, V(rnd(1, 3.4), 0.02, rnd(0.03, 0.07)), rnd(-3.4, 5.6), WATER + 0.008, z, rgb(96, 84, 74):Lerp(rgb(60, 51, 40), rnd(0.2, 0.8)))
 	end
 	for i = 0, 9 do -- the lamp's reflection, broken up by the current
 		P(m, V(rnd(0.5, 1.5) * (1 - i * 0.05), 0.03, 0.16), 3.5 + rnd(-0.25, 0.25), WATER + 0.02, 1 + i * 0.62 + rnd(-0.1, 0.1), rgb(255, 184, 112), M.Neon).Transparency = 0.25 + i * 0.06
@@ -226,25 +234,24 @@ section("BloodTrail", function(f)
 	local function spot(d, w, x, z, lift, ry) -- a flat oval on the stones
 		add(blob(f, V(d, 0.05, w), x, 0.02 + lift, z, BLOOD, nil, ry))
 	end
-	spot(1, 0.7, -3.1, -2.7, 0.02, 10)
+	spot(1, 0.7, -3.1, -2.7, 0.03, 10)
 	local x, z = -2.9, -2.68
 	for i = 1, 14 do -- neighbours overlap at different heights, so nothing flickers
 		local nx, nz = x + 0.44, -2.62 + 0.16 * math.sin(i * 0.8)
 		if i > 11 then nx, nz = x + 0.24, z + 0.42 end
-		local a, b = V(x, 0.015 + (i % 2) * 0.014, z), V(nx, 0.015 + (i % 2) * 0.014, nz)
-		local p = bar(f, a, b + (b - a).Unit * 0.06, 0.1, BLOOD)
-		p.Size = V(rnd(0.14, 0.26), 0.03, p.Size.Z)
+		local y = (i > 10 and 0.06 or 0.014) + (i % 2) * 0.012 -- the stones beyond the flat strip are up to 0.045 proud
+		local p = bar(f, V(x, y, z), V(nx, y, nz), 0.1, BLOOD)
+		p.Size = V(rnd(0.12, 0.24), 0.014, p.Size.Z + 0.08)
 		add(p)
 		x, z = nx, nz
 	end
-	spot(0.3, 0.24, 0.4, -1.98, 0, 0)
-	spot(0.9, 0.55, x + 0.1, z + 0.15, 0.03, 40)
-	-- over the edge
-	local fx = x + 0.2
-	add(P(f, V(0.24, 0.03, 0.9), fx, 0.05, -0.38, BLOOD))
-	add(P(f, V(0.24, 0.3, 0.03), fx, -0.08, 0.085, BLOOD))
-	add(P(f, V(0.2, 0.36, 0.03), fx, -0.4, 0.325, BLOOD))
-	add(P(f, V(0.16, 1.2, 0.03), fx + 0.02, -1.15, 0.345, BLOOD))
+	spot(0.3, 0.24, 0.4, -1.98, 0.05, 0)
+	spot(0.9, 0.55, x + 0.1, z + 0.15, 0.07, 40)
+	-- over the kerb, down the stone and into the river
+	add(P(f, V(0.22, 0.014, 1.55), 2.86, 0.062, -0.42, BLOOD))
+	add(P(f, V(0.22, 0.64, 0.03), 2.86, -0.255, 0.36, BLOOD))
+	add(P(f, V(0.19, 0.03, 0.12), 2.86, -0.585, 0.315, BLOOD))
+	add(P(f, V(0.17, 1.28, 0.03), 2.87, -1.23, 0.29, BLOOD))
 end, "Folder")
 
 local n, bad = 0, 0

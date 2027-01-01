@@ -298,7 +298,7 @@ section("Strands", function(m) -- pulled tight between the rafters, over everyon
 	end
 end)
 local function free(x, z) -- keep balloons' way up, the door and the view to the curtain open
-	return not (x > -7 and x < -2.4 and z < 0.5 and z > -6.5) and not (x > 2.6 and x < 7 and z > -1 and z < 5.5) and not (x < -4.6 and z < -5.5)
+	return not (x > -7.6 and x < -2.4 and z < 6 and z > -6.5) and not (x > 2.6 and x < 7 and z > -1 and z < 5.5) and not (x < -4.6 and z < -5.5)
 end
 section("CutStrings", function(m) -- what was left of every balloon
 	local n = 0
@@ -450,7 +450,7 @@ section("OldFigures", function(m) -- cloth people sewn long ago, held up by thei
 			for s = -1, 1, 2 do
 				P(m, V(0.9, 2, 0.9), s * 0.5, 1, 0, col:Lerp(DARK, 0.45), M.Fabric)
 				P(m, V(0.85, 2.1, 0.85), s * 1.5, 2.85, 0.1, col:Lerp(DARK, 0.2), M.Fabric, 0, 0, s * 5)
-				bar(m, V(s * 1.5, 3.9, 0), V(s * 1.1, 8.4, 0), 0.05, RED)
+				bar(m, V(s * 1.5, 3.9, 0), V(s * 1.3, 6.1, 0), 0.05, RED)
 			end
 			P(m, V(2, 2, 1), 0, 3, 0, col, M.Fabric)
 			local function h(size, px, py, pz, c, rz)
@@ -464,7 +464,7 @@ section("OldFigures", function(m) -- cloth people sewn long ago, held up by thei
 		end)
 	end
 	figure(8.7, -2.6, -62, 16, rgb(92, 74, 76))
-	figure(-9.2, -6.4, 48, -18, rgb(84, 66, 72))
+	figure(-9.7, -2.9, 74, -14, rgb(84, 66, 72))
 end)
 
 local n, bad = 0, 0

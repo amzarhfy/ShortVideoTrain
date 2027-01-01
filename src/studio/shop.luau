@@ -275,7 +275,7 @@ end)
 do -- Clara's own scissors: a separate model so they can vanish and leave the bare hook
 	local hx, hy = 3.88, 6.3
 	section("Hook", function(m)
-		P(m, V(0.5, 0.8, 0.1), hx, hy + 0.06, BACK + 0.08, PINE, M.Wood)
+		P(m, V(0.5, 0.8, 0.1), hx, hy + 0.06, BACK + 0.08, CREAM, M.Wood)
 		rope(m, 0.1, IRON, { V(hx, hy + 0.1, BACK + 0.1), V(hx, hy - 0.06, BACK + 0.34), V(hx, hy, BACK + 0.5), V(hx, hy + 0.14, BACK + 0.52) }, M.Metal)
 	end)
 	local s = game.ServerStorage.Props.Scissors:Clone()
@@ -283,8 +283,8 @@ do -- Clara's own scissors: a separate model so they can vanish and leave the ba
 	for _, d in s:GetDescendants() do
 		if d:IsA("JointInstance") then d:Destroy() elseif d:IsA("BasePart") then inert(d) end
 	end
-	s:ScaleTo(0.8)
-	s:PivotTo(O * CFrame.new(hx, hy, BACK + 0.42))
+	s:ScaleTo(0.64)
+	s:PivotTo(O * CFrame.new(hx, hy, BACK + 0.76)) -- its mesh hangs 0.32 behind the grip
 	s.Parent = shop
 end
 local function jar(m, x, y, z, d, h)

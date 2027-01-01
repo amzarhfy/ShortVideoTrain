@@ -129,8 +129,8 @@ local function mouth(g, m, o)
 	local kind, a, b = m[1], m[2], m[3]
 	local y = MOUTH_Y + (o.mouthDy or 0)
 	if o.stitched then -- sewn shut, talking or not
-		kind, a, b, o = "line", 96, -20, { lip = THREAD }
-		for i = -3, 3 do stroke(g, i * 27 - 4, y - 24 - i * i, i * 27, y - 1, i * 27 + 4, y + 22 - i * i, 11, THREAD) end
+		kind, a, b, o = "line", 140, -20, { lip = THREAD }
+		for i = -3, 3 do stroke(g, i * 38 - 6, y - 36 + i * i, i * 38, y, i * 38 + 6, y + 34 + i * i, 14, THREAD) end
 	end
 	if kind == "line" then -- a = half width, b = sag (positive smiles)
 		stroke(g, -a, y - b / 2, 0, y + b * 1.5, a, y - b / 2, 18, o.lip)
@@ -284,6 +284,14 @@ local function widen(m, w, d)
 	end
 end
 
+-- Moves an accessory on the head: the attachment, not only the weld, as the Humanoid rebuilds the weld from it when the model is cloned.
+local function shift(m, handle, move)
+	local att = handle:FindFirstChildWhichIsA("Attachment")
+	att.CFrame = CFrame.new(-move) * att.CFrame
+	handle.AccessoryWeld.C0 = att.CFrame
+	handle.CFrame = m.Head.CFrame * handle.AccessoryWeld.C1 * att.CFrame:Inverse()
+end
+
 local function sash(m)
 	local purple, edge, gold = rgb(104, 44, 148), rgb(232, 190, 84), rgb(240, 196, 76)
 	local w = m.Torso.Size.X
@@ -301,6 +309,172 @@ local function sash(m)
 	end
 	paint(m.Torso, false, band(1))
 	paint(m.Torso, true, band(-1))
+end
+
+---------------------------------------------------------------- solid clothing
+-- A part welded to a body part; cf is measured from that part's centre.
+local function add(limb, size, cf, color, name, parent)
+	local p = Instance.new("Part")
+	p.Name, p.Size, p.Color, p.Material = name or "Trim", size, color, Enum.Material.SmoothPlastic
+	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = false, false, false, true
+	p.CFrame = limb.CFrame * cf
+	local w = Instance.new("Weld")
+	w.Part0, w.Part1, w.C0, w.Parent = limb, p, cf, p
+	p.Parent = parent or limb.Parent
+	return p
+end
+local function egg(limb, size, cf, color, name, parent)
+	local p = add(limb, size, cf, color, name, parent)
+	local m = Instance.new("SpecialMesh")
+	m.MeshType, m.Parent = Enum.MeshType.Sphere, p
+	return p
+end
+-- Sleeve, cuff, shoe or hand: a box round a limb from `top` to `bottom` studs below the limb's top.
+local function shell(limb, top, bottom, color, grow, name, parent)
+	return add(limb, Vector3.new(limb.Size.X + grow, bottom - top, limb.Size.Z + grow), CFrame.new(0, limb.Size.Y / 2 - (top + bottom) / 2, 0), color, name, parent)
+end
+local function both(m, kind, f)
+	f(m["Left " .. kind], -1)
+	f(m["Right " .. kind], 1)
+end
+-- Flat triangle out of two wedges, in the limb's own space.
+local function tri(limb, a, b, c, thick, color, name, parent)
+	local ab, ac, bc = b - a, c - a, c - b
+	if ab:Dot(ab) > ac:Dot(ac) and ab:Dot(ab) > bc:Dot(bc) then a, c = c, a
+	elseif ac:Dot(ac) > bc:Dot(bc) then a, b = b, a end
+	ab, ac, bc = b - a, c - a, c - b
+	local right = ac:Cross(ab).Unit
+	local up, back = bc:Cross(right).Unit, bc.Unit
+	local out = {}
+	for i, e in { ab, ac } do
+		local s = if i == 1 then 1 else -1
+		local p = add(limb, Vector3.one, CFrame.fromMatrix((a + a + e) / 2, right * s, up, back * s), color, name, parent)
+		local w = Instance.new("WedgePart")
+		w.Name, w.Size, w.Color, w.Material = p.Name, Vector3.new(thick, math.abs(ab:Dot(up)), math.abs(e:Dot(back))), color, p.Material
+		w.CanCollide, w.CanQuery, w.CanTouch, w.Massless, w.CFrame = false, false, false, true, p.CFrame
+		p.Weld.Part1 = w
+		p.Weld.Parent = w
+		w.Parent = p.Parent
+		p:Destroy()
+		out[i] = w
+	end
+	return out
+end
+-- Cloth hung between rings { y, half width, half depth, squareness, pleat }. from/to in degrees, 0 = front; n panels.
+local function drape(limb, rings, n, from, to, colors, name, parent)
+	local function point(r, i)
+		local a = math.rad(from + (to - from) * i / n)
+		local sx, cz, k = math.sin(a), math.cos(a), 1 + (if i % 2 == 0 then r[5] else -r[5])
+		return Vector3.new(math.sign(sx) * math.abs(sx) ^ r[4] * r[2] * k, r[1], -math.sign(cz) * math.abs(cz) ^ r[4] * r[3] * k)
+	end
+	for j = 2, #rings do
+		for i = 1, n do
+			local a, b, c, d = point(rings[j - 1], i - 1), point(rings[j - 1], i), point(rings[j], i), point(rings[j], i - 1)
+			local color, id = colors[i % #colors + 1], name .. (j - 1)
+			tri(limb, a, b, c, 0.05, color, id, parent)
+			tri(limb, a, c, d, 0.05, color, id, parent)
+		end
+	end
+end
+
+-- A row of red stitches from a to b on a limb's surface; n = direction out of the surface.
+local function stitches(limb, a, b, n, name)
+	local d = b - a
+	local cf = CFrame.fromMatrix(Vector3.zero, d.Unit, n:Cross(d.Unit), n)
+	add(limb, Vector3.new(d.Magnitude, 0.045, 0.03), cf + (a + b) / 2, THREAD, name)
+	local count = math.max(2, math.floor(d.Magnitude / 0.2))
+	for i = 1, count do
+		add(limb, Vector3.new(0.045, 0.2, 0.035), (cf + a:Lerp(b, (i - 0.5) / count)) * CFrame.Angles(0, 0, 0.35), THREAD, name)
+	end
+end
+-- The same all the way round a limb, `y` studs below its top.
+local function seam(limb, y, name)
+	local x, h, z = limb.Size.X / 2 + 0.03, limb.Size.Y / 2 - y, limb.Size.Z / 2 + 0.03
+	local V = Vector3.new
+	stitches(limb, V(-x, h, -z), V(x, h, -z), V(0, 0, -1), name)
+	stitches(limb, V(x, h, z), V(-x, h, z), V(0, 0, 1), name)
+	stitches(limb, V(-x, h, z), V(-x, h, -z), V(-1, 0, 0), name)
+	stitches(limb, V(x, h, -z), V(x, h, z), V(1, 0, 0), name)
+end
+
+---------------------------------------------------------------- cracks
+-- Folder Cracks with sheets 1, 2 and 3, all off. Each level holds the one before, so show exactly one at a time.
+-- Paths are on the face canvas. The character's own left is +x.
+local function cracks(m, o)
+	local X, Y, H = o.eyeX or 98, o.eyeY or -145, o.eyeH or 108
+	local low, lid, top = Y + H / 2, Y - H / 2, o.fringe or -430 -- bottom and top of the eye, edge of the hair
+	-- keep everything on the flat of the face and below the fringe
+	local function fit(x, y)
+		local side = if o.fringe then 250 else 300
+		return math.clamp(x, -side, side), if y < lid then lid - (lid - y) / (lid + 470) * (lid - top) else y
+	end
+	local LEVELS = {
+		{ { 17, X + 14, low + 14, X - 12, low + 62, X + 24, low + 104, X - 4, low + 156, X + 16, low + 206 }, { 9, X + 24, low + 104, X + 66, low + 128 } },
+		{
+			{ 20, X + 70, -470, X + 26, -400, X + 66, -330, X + 18, Y - H / 2 - 52, X + 44, Y - H / 2 - 16 },
+			{ 14, X + 16, low + 206, X - 30, low + 262, X + 8, low + 320, X - 20, 385 },
+			{ 13, X + 66, -330, X + 150, -290, X + 176, -230, X + 236, -214 },
+			{ 13, X - 12, low + 62, X - 74, low + 50, X - 108, low + 92 },
+			{ 13, X + 66, low + 128, X + 120, low + 112, X + 156, low + 158, X + 216, low + 150 },
+			{ 10, X + 120, low + 112, X + 150, low + 62 },
+			{ 10, X - 30, low + 262, X - 84, low + 250 },
+		},
+		{
+			{ 20, X + 26, -400, -20, -350, -64, -392, -150, -330, -190, -262, -290, -250 },
+			{ 15, -64, -392, -84, -470 },
+			{ 15, -20, -350, 10, -250, -22, -160, 14, -60, -14, 20 },
+			{ 18, -X - 10, low + 14, -X + 20, low + 70, -X - 34, low + 122, -X + 4, low + 190, -X - 40, low + 262, -X - 4, low + 320, -X - 30, 385 },
+			{ 13, -X - 34, low + 122, -X - 104, low + 104, -X - 150, low + 150, -X - 220, low + 136 },
+			{ 12, -X + 20, low + 70, -14, 20 },
+			{ 12, -X - 40, low + 262, -X - 120, low + 276, -X - 160, low + 330 },
+			{ 11, 30, 300, 4, 350, 30, 385 },
+			{ 11, 4, 350, -60, 372 },
+		},
+	}
+	-- where blood runs: x, top, length, width
+	local BLOOD = {
+		{ X - 30, low + 2, 330, 30 }, { X + 34, low + 6, 200, 24 }, { X + 66, low + 128, 190, 22 }, { X + 62, -330, 120, 20 }, { X + 176, -232, 210, 22 },
+		{ X - 74, low + 50, 120, 18 }, { -X + 24, low + 2, 250, 28 }, { -X - 34, low + 8, 370, 26 }, { -X - 104, low + 104, 160, 20 }, { -150, -330, 90, 18 }, { -12, 20, 90, 16 }, { 4, 350, 80, 18 },
+	}
+	local GOLD, GAP = rgb(232, 172, 58), rgb(40, 6, 14)
+	local plate = addPlate(m.Head, "CrackPlate", PLATE, PLATE, CFrame.new(0, 0, -0.63))
+	local folder = Instance.new("Folder")
+	folder.Name, folder.Parent = "Cracks", m
+	for level = 1, 3 do
+		local g = Instance.new("SurfaceGui")
+		g.Name, g.Face, g.Adornee, g.Enabled = tostring(level), Enum.NormalId.Front, plate, false
+		g.SizingMode, g.CanvasSize, g.LightInfluence = Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(PLATE * PX, PLATE * PX), 1
+		if level == 3 then
+			for _, b in BLOOD do
+				local x, y = fit(b[1], b[2])
+				local w = b[4]
+				local len = math.min(b[3], 375 - y) -- stop at the chin
+				stroke(g, x, y, x, y + len / 2, x, y + len, w, rgb(122, 4, 16))
+				oval(g, x, y + len, w * 1.5, w * 2, rgb(122, 4, 16))
+				oval(g, x - w * 0.25, y + len, w * 0.35, w * 0.7, rgb(206, 40, 50))
+			end
+		end
+		for pass = 1, 2 do -- gold edge, then the dark gap
+			for l = 1, level do
+				for _, c in LEVELS[l] do
+					if o.fringe and c[3] < lid and c[#c] < lid - 60 then continue end -- forehead branches have no room there
+					local n = (#c - 1) / 2
+					for i = 1, n - 1 do
+						local w = c[1] * (1 - 0.55 * (i - 1) / n) * (if level == 3 then 1.2 else 1)
+						local x0, y0 = fit(c[i * 2], c[i * 2 + 1])
+						local x1, y1 = fit(c[i * 2 + 2], c[i * 2 + 3])
+						stroke(g, x0, y0, (x0 + x1) / 2, (y0 + y1) / 2, x1, y1, if pass == 1 then w + 9 else w, if pass == 1 then GOLD else GAP)
+					end
+				end
+			end
+		end
+		for _, x in g:GetChildren() do -- blood, then gold, then the gap, whatever order Studio draws lines and dots in
+			local c = if x:IsA("Path2D") then x.Color3 else x.BackgroundColor3
+			x.ZIndex = if c == GOLD then 2 elseif c == GAP then 3 else 1
+		end
+		g.Parent = folder
+	end
 end
 
 ---------------------------------------------------------------- characters
@@ -366,13 +540,309 @@ local CAST = {
 	},
 }
 
+---------------------------------------------------------------- Part 2
+local CREAM, RED, DARK = rgb(246, 234, 208), rgb(206, 22, 40), rgb(52, 34, 30)
+local V3, CF = Vector3.new, CFrame.new
+
+local function shoes(m, color, top)
+	both(m, "Leg", function(leg)
+		shell(leg, top, 2.01, color, 0.05, "Shoe")
+		add(leg, V3(1.04, 0.3, 0.2), CF(0, -0.85, -0.6), color, "Shoe")
+	end)
+end
+local function hands(m, skin, top)
+	both(m, "Arm", function(arm) shell(arm, top, 2.01, skin, 0.03, "Hand") end)
+end
+
+local function claraMarks(g)
+	for _, s in { -1, 1 } do
+		oval(g, s * 205, 62, 130, 74, rgb(240, 120, 110)).BackgroundTransparency = 0.72
+		for _, f in { { 140, 42, 13 }, { 176, 66, 15 }, { 212, 38, 12 }, { 236, 72, 13 }, { 196, 96, 11 } } do
+			oval(g, s * f[1], f[2], f[3], f[3], rgb(186, 112, 78))
+		end
+	end
+	oval(g, -18, 30, 11, 11, rgb(186, 112, 78))
+	oval(g, 22, 44, 12, 12, rgb(186, 112, 78))
+end
+
+-- Clara is the Seamstress before she broke: same hair and skin.
+CAST.Clara = {
+	skin = rgb(252, 214, 194), torso = CREAM, legs = CREAM, HairAccessory = "99110745489855", hairTint = V3(0.56, 0.35, 0.21), move = V3(0, 0.3, 0.02), hairScale = V3(1.06, 1, 1.06),
+	lash = true, iris = rgb(150, 84, 40), eyeW = 130, eyeH = 168, eyeX = 126, eyeY = -50, browDy = 78, mouthDy = 20, browColor = rgb(96, 54, 34), brow = 16,
+	under = claraMarks, cracks = true, fringe = -225,
+	faces = { "neutral", "smile", "happy", "shocked", "sad", "worried", "tired", "talking" },
+	extra = function(m)
+		local torso, skirt = m.Torso, rgb(150, 84, 62)
+		both(m, "Arm", function(arm)
+			shell(arm, -0.02, 1.5, CREAM, 0.06, "Sleeve")
+			shell(arm, 1.42, 1.58, RED, 0.1, "Cuff")
+		end)
+		paint(torso, false, function(rect)
+			rect(196, 196, 44, 392, rgb(252, 244, 226))
+			for _, x in { 174, 218 } do rect(x, 196, 4, 392, rgb(214, 196, 164)) end
+			for y = 130, 330, 50 do rect(196, y, 18, 18, RED, 0, 0.5) end
+			for _, s in { -1, 1 } do rect(196 + s * 62, 22, 130, 62, rgb(255, 250, 238), s * -14, 0.4) end
+		end)
+		shell(torso, 1.72, 2.02, skirt, 0.08, "Waist")
+		both(m, "Leg", function(leg) -- the skirt moves with her legs, so she can kneel
+			shell(leg, -0.01, 0.75, skirt, 0.08, "Skirt")
+			shell(leg, 0.7, 1.4, skirt, 0.2, "Skirt")
+			shell(leg, 1.28, 1.34, CREAM, 0.22, "SkirtTrim")
+		end)
+		shoes(m, DARK, 1.6)
+		-- ribbon bow
+		local z = -0.62
+		for _, s in { -1, 1 } do
+			tri(torso, V3(0, 0.78, z), V3(s * 0.44, 1.0, z), V3(s * 0.44, 0.58, z), 0.1, RED, "Ribbon")
+			tri(torso, V3(0, 0.78, z), V3(s * 0.1, 0.2, z), V3(s * 0.32, 0.26, z), 0.05, RED, "Ribbon")
+		end
+		egg(torso, V3(0.22, 0.24, 0.2), CF(0, 0.78, z - 0.02), rgb(168, 12, 30), "Ribbon")
+		-- tape measure round her neck
+		local yellow = rgb(250, 208, 62)
+		for _, t in { { -0.66, 1.5 }, { 0.66, 1.2 } } do
+			local x, len = t[1], t[2]
+			add(torso, V3(0.24, len, 0.05), CF(x, 1.03 - len / 2, -0.535), yellow, "Tape")
+			add(torso, V3(0.24, 0.05, 1.1), CF(x, 1.02, 0), yellow, "Tape")
+			add(torso, V3(0.26, 0.08, 0.07), CF(x, 1.03 - len, -0.54), rgb(190, 196, 206), "Tape")
+			for i = 1, len / 0.12 - 1 do
+				local w = if i % 4 == 0 then 0.15 else 0.08
+				add(torso, V3(w, 0.022, 0.02), CF(x - 0.12 + w / 2, 1.0 - i * 0.12, -0.555), INK, "Tape")
+			end
+		end
+		add(torso, V3(1.56, 0.24, 0.05), CF(0, 0.9, 0.53), yellow, "Tape")
+	end,
+}
+
+CAST.ClaraBride = table.clone(CAST.Clara)
+CAST.ClaraBride.torso, CAST.ClaraBride.legs = nil, rgb(250, 248, 246)
+CAST.ClaraBride.faces = { "neutral", "smile", "happy", "shocked", "sad", "worried", "tired", "talking", "numb" }
+CAST.ClaraBride.extra = function(m)
+	local torso, white, shade = m.Torso, rgb(252, 251, 250), rgb(232, 230, 236)
+	local dress = Instance.new("Folder") -- all plain coloured parts: set Color on each to turn the dress red
+	dress.Name, dress.Parent = "Dress", m
+	shell(torso, 0.42, 1.75, white, 0.1, "Bodice", dress)
+	both(m, "Arm", function(arm, s)
+		egg(arm, V3(1.3, 0.95, 1.3), CF(0, 0.72, 0), white, "Puff", dress)
+		shell(arm, 1.05, 1.12, shade, 0.08, "Cuff", dress)
+		shell(arm, 1.1, 1.75, white, 0.05, "Glove", dress)
+		add(torso, V3(0.5, 0.64, 1.12), CF(s * 0.77, 0.72, 0), white, "Strap", dress)
+	end)
+	for i = -4, 4 do egg(torso, V3(0.26, 0.2, 0.14), CF(i * 0.13, 0.6 - 0.006 * i * i, -0.55), shade, "Lace", dress) end
+	for i = 0, 3 do egg(torso, V3(0.09, 0.09, 0.07), CF(0, 0.38 - i * 0.24, -0.56), shade, "Button", dress) end
+	shell(torso, 1.42, 1.66, shade, 0.16, "Sash", dress)
+	drape(torso, { { -0.55, 1.14, 0.66, 0.4, 0 }, { -1.25, 1.5, 1.05, 0.7, 0.03 }, { -2.05, 1.85, 1.5, 0.9, 0.05 }, { -2.97, 2.25, 1.95, 1, 0.06 } }, 24, 0, 360, { white, shade }, "Skirt", dress)
+	for _, p in dress:GetChildren() do p:SetAttribute("Dress", true) end
+
+	-- The veil hangs from one weld: destroy Veil.Crown.VeilWeld and it comes away whole.
+	local veil = Instance.new("Model")
+	veil.Name, veil.Parent = "Veil", m
+	local crown = add(m.Head, V3(0.2, 0.2, 0.2), CF(0, 0.6, 0.3), white, "Crown", veil)
+	crown.Transparency, crown.Weld.Name, veil.PrimaryPart = 1, "VeilWeld", crown
+	drape(crown, { { 0.36, 0.62, 0.3, 1, 0 }, { -0.2, 0.9, 0.72, 1, 0.02 }, { -1.5, 1.25, 1.0, 1, 0.05 }, { -2.9, 1.6, 1.7, 1, 0.06 } }, 12, 90, 270, { white }, "Tulle", veil)
+	for _, p in veil:GetChildren() do if p ~= crown then p.Transparency, p.CastShadow = 0.45, false end end
+	for i = -4, 4 do
+		local a = math.rad(i * 21)
+		local at3 = CF(math.sin(a) * 0.74, 0.62 - math.abs(i) * 0.03, -0.1 - math.cos(a) * 0.56)
+		local size = if i % 2 == 0 then 0.32 else 0.18
+		egg(crown, V3(size, size * 0.85, size), at3, if i % 2 == 0 then white else rgb(250, 222, 214), "Flower", veil)
+	end
+end
+
+CAST.Edmund = { -- the mayor at 25: his moustache, a thinner suit and all his hair
+	skin = rgb(255, 200, 160), torso = rgb(232, 215, 180), arms = rgb(232, 215, 180), legs = rgb(232, 215, 180),
+	HairAccessory = "62234425", hairTint = V3(0.42, 0.3, 0.3), FaceAccessory = "78123628176588",
+	brow = 20, browColor = rgb(44, 28, 22), mouthDy = 62, faces = { "neutral", "happy", "sly", "shocked", "furious", "cold", "talking" },
+	extra = function(m)
+		for _, a in m:GetChildren() do
+			if a:IsA("Accessory") and not a.Handle:FindFirstChild("HairAttachment") then
+				shift(m, a.Handle, V3(0, 0.1, 0))
+				a.Handle:FindFirstChildWhichIsA("SpecialMesh").VertexColor = V3(0.5, 0.34, 0.26)
+			end
+		end
+		widen(m, 1.8, 0.92)
+		local suit, lapel, line = rgb(232, 215, 180), rgb(242, 228, 198), rgb(190, 168, 128)
+		paint(m.Torso, false, function(rect) -- 352 wide
+			rect(176, 90, 150, 200, rgb(255, 254, 250))
+			rect(176, 110, 34, 190, rgb(150, 24, 34))
+			rect(176, 24, 44, 36, rgb(176, 32, 42), 0, 0.3)
+			for _, s in { -1, 1 } do
+				rect(176 + s * 130, 90, 120, 330, suit, s * 22)
+				rect(176 + s * 76, 92, 46, 236, line, s * 22)
+				rect(176 + s * 79, 90, 42, 232, lapel, s * 22)
+				rect(176 + s * 150, 220, 64, 400, suit)
+			end
+			rect(176, 300, 352, 196, suit)
+			rect(184, 300, 4, 196, line)
+			for _, y in { 232, 290 } do for _, x in { 146, 212 } do rect(x, y, 20, 20, rgb(150, 112, 62), 0, 0.5) end end
+			rect(284, 150, 56, 8, line)
+			rect(284, 138, 44, 20, rgb(176, 32, 42), -8)
+			for _, x in { 62, 290 } do rect(x, 312, 78, 20, line) rect(x, 309, 78, 18, lapel) end
+		end)
+		paint(m.Torso, true, function(rect) rect(176, 196, 4, 392, line) end)
+		both(m, "Arm", function(arm) shell(arm, 1.52, 1.64, rgb(255, 254, 250), 0.04, "Cuff") end)
+		hands(m, rgb(255, 200, 160), 1.62)
+		shoes(m, rgb(92, 52, 32), 1.72)
+	end,
+}
+
+CAST.Boy = {
+	skin = rgb(255, 208, 168), torso = rgb(238, 226, 200), legs = rgb(58, 104, 176), HairAccessory = "117321415395986", move = V3(0, 0.16, 0), scale = 0.7,
+	eyeW = 82, eyeH = 122, browColor = rgb(112, 68, 30), faces = { "neutral", "happy", "sad", "shocked", "worried", "talking" },
+	under = function(g)
+		local choc, cream = rgb(104, 58, 34), rgb(255, 236, 226)
+		for _, c in { { -225, 60, 150, 96, cream }, { -285, 104, 84, 64, choc }, { -190, 116, 90, 60, rgb(244, 150, 170) }, { 232, 84, 140, 84, choc }, { 190, 128, 84, 64, cream }, { 286, 44, 70, 54, rgb(244, 150, 170) },
+			{ 30, 20, 60, 44, cream }, { -120, 236, 110, 60, choc }, { 70, 262, 130, 62, cream }, { 150, 226, 56, 44, choc }, { -40, 282, 50, 36, rgb(244, 150, 170) }, { -262, 190, 30, 26, cream }, { 268, 186, 32, 26, choc } } do
+			oval(g, c[1], c[2], c[3], c[4], c[5])
+		end
+	end,
+	extra = function(m)
+		local blue, dark = rgb(58, 104, 176), rgb(36, 68, 124)
+		both(m, "Arm", function(arm)
+			shell(arm, -0.02, 0.8, rgb(238, 226, 200), 0.06, "Sleeve")
+			shell(arm, 0.22, 0.4, RED, 0.08, "Sleeve")
+			shell(arm, 0.58, 0.8, RED, 0.08, "Sleeve")
+		end)
+		for i, back in { false, true } do
+			paint(m.Torso, back, function(rect)
+				for y = 30, 200, 76 do rect(196, y, 392, 36, RED) end
+				for _, x in { 86, 306 } do rect(x, 80, 48, 180, blue) end
+				rect(196, 250, 268, 220, blue, 0, 0.08)
+				rect(196, 350, 392, 130, blue)
+				if back then return end
+				rect(196, 232, 132, 92, dark, 0, 0.1)
+				rect(196, 230, 122, 82, rgb(74, 122, 196), 0, 0.1)
+				for _, x in { 86, 306 } do rect(x, 156, 34, 34, rgb(240, 200, 90), 0, 0.5) end
+				for _, c in { { 150, 190, 46, 26 }, { 236, 262, 30, 22 }, { 262, 176, 20, 16 } } do rect(c[1], c[2], c[3], c[4], rgb(255, 236, 226), 12, 0.5) end
+			end)
+		end
+		both(m, "Leg", function(leg) shell(leg, 1.42, 1.6, dark, 0.05, "Turnup") end)
+		shoes(m, rgb(112, 62, 38), 1.66)
+	end,
+}
+
+CAST.Baker = {
+	skin = rgb(250, 190, 152), torso = rgb(146, 186, 206), legs = rgb(92, 78, 72), brow = 22, browColor = rgb(104, 62, 36), mouthDy = 10,
+	faces = { "neutral", "happy", "shocked", "sly", "talking" },
+	under = function(g)
+		for _, s in { -1, 1 } do oval(g, s * 215, 60, 160, 120, rgb(236, 96, 84)).BackgroundTransparency = 0.5 end
+	end,
+	extra = function(m)
+		local white = rgb(250, 248, 242)
+		widen(m, 2.6, 1.7)
+		both(m, "Arm", function(arm) shell(arm, -0.02, 0.95, rgb(146, 186, 206), 0.06, "Sleeve") shell(arm, 0.85, 1.05, rgb(176, 208, 222), 0.12, "Sleeve") end)
+		paint(m.Torso, false, function(rect)
+			for _, x in { 120, 392 } do rect(x, 60, 36, 130, white) end
+			rect(256, 250, 330, 320, white, 0, 0.08)
+			rect(256, 330, 512, 150, white)
+		end)
+		egg(m.Torso, V3(2.3, 1.9, 1.5), CF(0, -0.3, -0.62), white, "Belly")
+		apronSkirt(m, white, rgb(210, 204, 190), 220)
+		egg(m.Torso, V3(1.3, 0.34, 1.3), CF(0, 1.02, -0.05), RED, "Neckerchief")
+		shoes(m, DARK, 1.7)
+		local band = add(m.Head, V3(0.5, 1.32, 1.32), CF(0, 0.72, 0) * CFrame.Angles(0, 0, math.pi / 2), white, "Hat")
+		band.Shape = Enum.PartType.Cylinder
+		egg(m.Head, V3(1.5, 0.95, 1.5), CF(0, 1.3, 0), white, "Hat")
+		for i = 1, 6 do
+			local a = i * math.pi / 3
+			egg(m.Head, V3(0.95, 0.85, 0.95), CF(math.sin(a) * 0.5, 1.22, math.cos(a) * 0.5), white, "Hat")
+		end
+	end,
+}
+
+CAST.Doctor = {
+	skin = rgb(214, 160, 122), torso = rgb(246, 248, 250), arms = rgb(246, 248, 250), legs = rgb(70, 78, 96), HairAccessory = "376548738", hairTint = V3(0.6, 0.75, 0.95),
+	eyeW = 56, eyeH = 86, browColor = rgb(70, 62, 62), faces = { "neutral", "happy", "shocked", "sly", "talking" },
+	over = function(g)
+		local gold = rgb(150, 112, 44)
+		for _, s in { -1, 1 } do
+			local lens = oval(g, s * 112, -132, 182, 182, WHITE)
+			lens.BackgroundTransparency = 0.86
+			local u = Instance.new("UIStroke")
+			u.Thickness, u.Color, u.Parent = 14, gold, lens
+			stroke(g, s * 206, -140, s * 300, -150, s * 400, -150, 14, gold)
+		end
+		stroke(g, -20, -140, 0, -160, 20, -140, 14, gold)
+	end,
+	extra = function(m)
+		widen(m, 1.7, 0.85)
+		local white, line = rgb(246, 248, 250), rgb(196, 204, 214)
+		paint(m.Torso, false, function(rect) -- 332 wide
+			rect(166, 90, 120, 200, rgb(168, 200, 222))
+			rect(166, 110, 30, 190, rgb(34, 86, 74))
+			for _, s in { -1, 1 } do
+				rect(166 + s * 122, 90, 120, 330, white, s * 20)
+				rect(166 + s * 69, 92, 44, 230, line, s * 20)
+				rect(166 + s * 73, 90, 42, 226, white, s * 20)
+				rect(166 + s * 140, 220, 60, 400, white)
+			end
+			rect(166, 300, 332, 190, white)
+			rect(166, 300, 4, 190, line)
+			for _, y in { 236, 290, 344 } do rect(186, y, 16, 16, rgb(120, 130, 144), 0, 0.5) end
+			rect(262, 166, 70, 5, line)
+			for i, c in { rgb(200, 30, 40), rgb(40, 70, 170) } do rect(238 + i * 16, 152, 8, 34, c) end
+		end)
+		both(m, "Leg", function(leg, s)
+			shell(leg, -0.02, 1.25, white, 0.08, "Coat")
+			add(leg, V3(0.14, 1.2, 0.03), CF(s * -0.44, 0.38, -0.545), rgb(70, 78, 96), "CoatGap")
+		end)
+		hands(m, rgb(214, 160, 122), 1.62)
+		shoes(m, INK, 1.75)
+		local mirror = add(m.Head, V3(0.07, 0.42, 0.42), CF(0, 0.5, -0.72) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(0, 0, 0.2), rgb(206, 216, 228), "HeadMirror")
+		mirror.Shape, mirror.Material, mirror.Reflectance = Enum.PartType.Cylinder, Enum.Material.Metal, 0.3
+	end,
+}
+
+CAST.DadStitched = table.clone(CAST.Dad)
+for k, v in {
+	skin = rgb(176, 184, 180), shirtTint = rgb(176, 180, 186), pantsTint = rgb(170, 174, 182), stitched = true, iris = rgb(104, 72, 44), eyeW = 84, eyeH = 116, eyeX = 106,
+	faces = { "neutral", "sad", "tear" },
+	under = function(g)
+		for _, s in { -1, 1 } do oval(g, s * 106, -112, 168, 150, rgb(104, 104, 124)).BackgroundTransparency = 0.6 end
+	end,
+	over = function(g, name)
+		if not name:find("tear") then return end
+		for _, c in { { 12, rgb(44, 92, 140) }, { 0, rgb(126, 196, 244) } } do -- outline, then water
+			stroke(g, 120, -70, 128, -10, 124, 60, 22 + c[1], c[2])
+			oval(g, 124, 84, 52 + c[1], 68 + c[1], c[2])
+		end
+		oval(g, 114, 78, 14, 24, WHITE)
+	end,
+	extra = function(m)
+		CAST.Dad.extra(m)
+		local torso, head = m.Torso, m.Head
+		both(m, "Arm", function(arm, s)
+			seam(arm, 0.12, "SeamShoulder")
+			seam(arm, 1.55, "SeamWrist")
+		end)
+		stitches(torso, V3(-0.92, -0.45, -0.53), V3(0.92, 0.1, -0.53), V3(0, 0, -1), "SeamChest")
+		for i = 0, 7 do -- round the jaw, above the scarf
+			local a, b = i * math.pi / 4, (i + 1) * math.pi / 4
+			local p, q = V3(math.sin(a), 0, -math.cos(a)) * 0.61 - V3(0, 0.44, 0), V3(math.sin(b), 0, -math.cos(b)) * 0.61 - V3(0, 0.44, 0)
+			stitches(head, p, q, ((p + q) * V3(1, 0, 1)).Unit, "SeamNeck")
+		end
+		for _, p in { { torso, 0.52, -0.5, rgb(112, 92, 72) }, { m["Left Leg"], 0.05, 0.15, rgb(96, 88, 104) }, { m["Right Arm"], 0.05, 0.05, rgb(128, 108, 84) } } do
+			local limb, x, y, c = p[1], p[2], p[3], p[4]
+			local z, r = -limb.Size.Z / 2 - 0.02, 0.27
+			add(limb, V3(r * 2, r * 2, 0.03), CF(x, y, z), c, "Patch")
+			for i = 0, 3 do
+				local t = CFrame.Angles(0, 0, i * math.pi / 2)
+				for _, k in { -0.16, 0, 0.16 } do add(limb, V3(0.04, 0.15, 0.03), CF(x, y, z - 0.015) * t * CF(k, r, 0), THREAD, "Patch") end
+			end
+		end
+	end,
+} do CAST.DadStitched[k] = v end
+
+CAST.JunoNext = table.clone(CAST.Juno) -- Juno exactly, with cracks and the Seamstress's eye
+CAST.JunoNext.cracks = true
+CAST.JunoNext.faces = { "flat", "worried", "angry", "shocked", "sad", "talking", "flat_red", "sad_red" }
+
 local function build(name, o)
 	local d = Instance.new("HumanoidDescription")
 	for _, k in { "Shirt", "Pants", "GraphicTShirt", "HairAccessory", "HatAccessory", "FaceAccessory", "NeckAccessory", "WaistAccessory" } do
 		if o[k] then d[k] = o[k] end
 	end
 	for _, k in { "HeadColor", "LeftArmColor", "RightArmColor", "LeftLegColor", "RightLegColor" } do
-		d[k] = o.skin
+		d[k] = (k:find("Arm") and o.arms) or (k:find("Leg") and o.legs) or o.skin
 	end
 	d.TorsoColor = o.torso or o.skin
 	local m = Players:CreateHumanoidModelFromDescriptionAsync(d, Enum.HumanoidRigType.R6)
@@ -389,6 +859,7 @@ local function build(name, o)
 	m.Humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	m.Humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	if o.shirtTint then m.Shirt.Color3 = o.shirtTint end
+	if o.pantsTint then m.Pants.Color3 = o.pantsTint end
 	-- move and hairTint apply to the hair or hat, or to the only accessory if there is neither
 	local handle
 	for _, a in m:GetChildren() do
@@ -396,18 +867,14 @@ local function build(name, o)
 			handle = a.Handle
 		end
 	end
-	assert(handle, "no accessory loaded")
-	if o.move then -- move the attachment, not only the weld: the Humanoid rebuilds the weld from it when the model is cloned
-		local att = handle:FindFirstChildWhichIsA("Attachment")
-		att.CFrame = CFrame.new(-o.move) * att.CFrame
-		handle.AccessoryWeld.C0 = att.CFrame
-		handle.CFrame = m.Head.CFrame * handle.AccessoryWeld.C1 * att.CFrame:Inverse()
-	end
+	if o.move then shift(m, handle, o.move) end
 	if o.hairScale then handle:FindFirstChildWhichIsA("SpecialMesh").Scale *= o.hairScale end -- keeps the locks out of the chest
 	if o.hairTint then handle:FindFirstChildWhichIsA("SpecialMesh").VertexColor = o.hairTint end
 	drawFaces(m, o)
 	if o.extra then o.extra(m) end
-	m:PivotTo(CFrame.new(0, 3, 0))
+	if o.cracks then cracks(m, o) end
+	m:ScaleTo(o.scale or 1)
+	m:PivotTo(CFrame.new(0, 3 * (o.scale or 1), 0))
 	return m
 end
 
@@ -419,6 +886,7 @@ if not folder then
 end
 local log, left = {}, 0
 for name, o in CAST do
+	if ONLY and not ONLY[name] then continue end
 	left += 1
 	task.spawn(function()
 		local ok, m = pcall(build, name, o)
