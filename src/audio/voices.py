@@ -191,7 +191,7 @@ def tighten(samples, words):
     """Trim both ends and shorten long inner pauses, moving the word times to match."""
     step = SR // 100
     loud = rms_bins(samples, step)
-    speech = [i for i, r in enumerate(loud) if r > max(loud) * 0.03]
+    speech = [i for i, r in enumerate(loud) if r > max(loud) * 0.05]  # quieter is breath
     first, last = max(0, speech[0] - 3), min(len(loud), speech[-1] + 7)
     # recognised words can start early; the first sound shows by how much
     late = min(0.12, max(0, speech[0] / 100 - words[0][1]))
