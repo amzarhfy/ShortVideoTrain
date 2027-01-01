@@ -1,0 +1,14 @@
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+output/
+renders/
+*.mp4
+*.mov
+*.mkv
+*.webm
+.env
+.DS_Store
+Thumbs.db
