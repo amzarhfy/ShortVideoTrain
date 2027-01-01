@@ -30,6 +30,8 @@ local armL, armR, legL, legR = model["Left Arm"], model["Right Arm"], model["Lef
 model.PrimaryPart = root
 local REST = { [torso] = V(0, 0, 0), [head] = V(0, 1.5, 0), [armL] = V(-1.5, 0, 0), [armR] = V(1.5, 0, 0), [legL] = V(-0.5, -2, 0), [legR] = V(0.5, -2, 0) }
 
+for limb, at in REST do limb.CFrame = root.CFrame * CF(at) end -- joints don't solve outside the workspace
+
 -- Helpers ---------------------------------------------------------------------------------------------------
 local group -- folder that new parts go into
 local function section(name)
@@ -132,6 +134,9 @@ for _, a in model:GetChildren() do
 	local handle = a.Handle
 	local m, w = handle:FindFirstChildWhichIsA("SpecialMesh"), handle:FindFirstChildWhichIsA("Weld", true)
 	handle.Massless, handle.CanCollide = true, false
+	local limb = if w.Part0 == handle then w.Part1 else w.Part0
+	local onLimb = if w.Part0 == handle then w.C1 * w.C0:Inverse() else w.C0 * w.C1:Inverse()
+	handle.CFrame = limb.CFrame * onLimb
 	local function nudge(offset, scale)
 		m.Scale *= scale
 		m.Offset += offset
@@ -148,13 +153,12 @@ for _, a in model:GetChildren() do
 		nudge(V(0, 0.04, -0.06), V(0.8, 0.75, 1))
 	elseif a.AccessoryType == Enum.AccessoryType.Shoulder then
 		a.Name = "CushionL"
-		local cf = if w.Part0 == handle then w.C1 * w.C0:Inverse() else w.C0 * w.C1:Inverse()
 		group = model
 		local copy = handle:Clone()
 		copy:ClearAllChildren()
 		m:Clone().Parent = copy
 		copy.Name = "CushionR"
-		attach(armR, copy, CF(REST[armR]) * CFrame.Angles(0, math.pi, 0) * cf)
+		attach(armR, copy, CF(REST[armR]) * CFrame.Angles(0, math.pi, 0) * onLimb)
 	end
 end
 
@@ -560,7 +564,7 @@ local function gui(name, e, shut, mouth)
 	local g = Instance.new("SurfaceGui")
 	g.Name, g.Adornee, g.Face = name, plate, Enum.NormalId.Front
 	g.SizingMode, g.CanvasSize = Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(600, 600)
-	g.LightInfluence, g.Brightness, g.Enabled = 0, 1.8, name == "smile"
+	g.LightInfluence, g.Brightness, g.Enabled = 0, 3, name == "smile"
 	g.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	mouth(g)
 	for _, s in { -1, 1 } do

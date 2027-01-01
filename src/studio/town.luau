@@ -19,7 +19,7 @@ local IMG = { -- free Creator Store decals, resolved to their image ids
 	pave = "rbxassetid://120559250542350", grille = "rbxassetid://125526488707547",
 	boug1 = "rbxassetid://133536145055462", boug2 = "rbxassetid://73084355064151",
 	red1 = "rbxassetid://115407821414517", red2 = "rbxassetid://1457439533",
-	shutter = "rbxassetid://9233674479", azulejo = "rbxassetid://101168917842843",
+	azulejo = "rbxassetid://101168917842843",
 }
 local STONE, STONE2, IRON, GLASS = rgb(222, 203, 168), rgb(200, 180, 144), rgb(26, 26, 30), rgb(38, 62, 88)
 local CLAY, GREEN = rgb(190, 96, 58), rgb(62, 110, 48)

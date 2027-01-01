@@ -199,7 +199,7 @@ section(office, "Ceiling", function(m)
 	end end
 end)
 section(office, "Window", function(m)
-	archTrim(m, WX, SPRING, WR, 0.35, 0.5, -9.85, 18, GOLD, M.Metal)
+	archTrim(m, WX, SPRING, WR - 0.12, 0.47, 1.4, -10.2, 18, GOLD, M.Metal)
 	archTrim(m, WX, SPRING, WR + 0.35, 0.35, 0.35, -9.85, 18, DARK, M.Wood)
 	for s = -1, 1, 2 do
 		P(m, V(0.35, SPRING - SILL, 0.5), WX + s * (WR + 0.175), (SPRING + SILL) / 2, -9.85, GOLD, M.Metal)
@@ -213,7 +213,7 @@ section(office, "Window", function(m)
 	end
 	P(m, V(9.8, 0.2, 0.2), WX, 11.3, -9.2, GOLD, M.Metal)
 	for s = -1, 1, 2 do P(m, V(0.5, 0.5, 0.5), WX + s * 4.9, 11.3, -9.2, GOLD, M.Metal, 0, 0, 0, "Part", Enum.PartType.Ball) end
-	local c = asset(m, 90838194447129, 10.8, WX, 0.5, -9.1, nil, "Drapes")
+	local c = asset(m, 90838194447129, 12.3, WX, 0.5, -9.1, nil, "Drapes")
 	if c then
 		for _, p in c:GetDescendants() do
 			if p:IsA("MeshPart") then
@@ -370,7 +370,7 @@ section(office, "DeskProps", function(m)
 	local books = { rgb(140, 36, 34), rgb(38, 74, 120), rgb(190, 138, 52) }
 	for i = 1, 3 do P(m, V(1.5 - 0.15 * i, 0.3, 1.1), -4, TOP - 0.15 + 0.3 * i, -3.2, books[i], M.Leather, 0, 15 * i - 30, 0) end
 	asset(m, 13543144177, 2.4, 4.3, TOP, -3.5, nil, "Candelabra")
-	asset(m, 9432148785, 4, -8, 0, -6.2, yaw(20), "Globe")
+	asset(m, 11838381880, 4, -8, 0, -6.2, yaw(20), "Globe")
 	local chair = asset(m, 13292963760, 7.4, 0, 0, -8.1, nil, "MayorChair")
 	for _, d in chair and chair:GetDescendants() or {} do
 		if d:IsA("MeshPart") and d.Name:find("seat") then d.Color, d.Material = PURPLE, M.Fabric end
@@ -380,9 +380,9 @@ section(office, "Glass", function(m) -- murky water; move with Glass:PivotTo
 	local x, z = 1.15, -2.3
 	local shell = can(m, 1, 1.45, x, TOP + 0.02, z, rgb(214, 236, 240), M.Glass)
 	shell.Transparency, shell.CastShadow, shell.Name = 0.6, false, "Shell"
-	can(m, 0.84, 0.86, x, TOP + 0.12, z, rgb(96, 62, 26), M.Mud).Name = "Water"
-	can(m, 0.86, 0.22, x, TOP + 0.11, z, rgb(50, 32, 16), M.Mud).Name = "Sludge"
-	can(m, 0.84, 0.03, x, TOP + 0.98, z, rgb(112, 78, 36), M.Mud).Name = "Scum"
+	can(m, 0.94, 0.86, x, TOP + 0.12, z, rgb(104, 68, 30)).Name = "Water"
+	can(m, 0.945, 0.2, x, TOP + 0.11, z, rgb(84, 54, 24)).Name = "Sludge"
+	can(m, 0.94, 0.03, x, TOP + 0.98, z, rgb(122, 86, 42)).Name = "Scum"
 	for i = 1, 6 do local a = i * 2.4 P(m, V(0.07, 0.05, 0.07), x + math.cos(a) * 0.2, TOP + 1.02, z + math.sin(a) * 0.2, rgb(40, 44, 14), nil, 0, i * 40, 0) end
 	for _, e in { { "Base", 0.02, 0.07 }, { "Rim", 1.43, 0.04 } } do
 		local p = can(m, 1.01, e[3], x, TOP + e[2], z, rgb(214, 236, 240))
@@ -433,10 +433,10 @@ section(office, "Corner", function(m) -- town banner beside the window
 	disk(m, 1, 0.22, 9.6, 8, -8.3, CREAM, M.Fabric)
 end)
 section(office, "Lights", function(m)
-	light(m, "SpotLight", 4.5, 10.5, 7, { Color = rgb(255, 214, 160), Brightness = 1.2, Range = 36, Angle = 85, Shadows = true }, V(-1, 3.5, -5))
+	light(m, "SpotLight", 4.5, 10.5, 7, { Color = rgb(255, 214, 160), Brightness = 0.95, Range = 36, Angle = 85, Shadows = true }, V(-1, 3.5, -5))
 	light(m, "PointLight", -7, 7, 6, { Color = rgb(255, 200, 160), Brightness = 0.75, Range = 24 })
 	light(m, "PointLight", 1.5, 5, 0, { Color = rgb(255, 214, 176), Brightness = 0.18, Range = 12 }) -- Juno's face in reverse angles
-	light(m, "PointLight", -0.6, 9.6, -2.5, { Color = rgb(255, 196, 110), Brightness = 0.75, Range = 18 })
+	light(m, "PointLight", -0.6, 9.6, -2.5, { Color = rgb(255, 196, 110), Brightness = 0.35, Range = 18 })
 	light(m, "SpotLight", WX + 0.5, 9.5, -12, { Color = rgb(190, 220, 255), Brightness = 1.6, Range = 24, Angle = 70, Shadows = true }, V(-1, 2.5, -3))
 	light(m, "PointLight", 4.3, 6, -3.2, { Color = rgb(255, 170, 80), Brightness = 0.25, Range = 9 })
 end)
@@ -571,7 +571,13 @@ section(bakery, "Table", function(m)
 	end
 	blob(m, V(1.5, 0.75, 1.2), 0, BT + 0.3, -3.5, rgb(246, 222, 172), M.SmoothPlastic, 15).Name = "Dough"
 	for i = 0, 2 do blob(m, V(0.65, 0.5, 0.62), 1.7 + 0.62 * i, BT + 0.22, -2.1 - 0.25 * (i % 2), rgb(246, 222, 172)) end
-	asset(m, 5622880269, 0.42, -0.5, BT, -2.2, yaw(12), "RollingPin")
+	local pin = Instance.new("Model")
+	pin.Name = "RollingPin"
+	at(-0.5, BT + 0.23, -2.2, 12, function()
+		pin.PrimaryPart = P(pin, V(1.5, 0.42, 0.42), 0, 0, 0, rgb(206, 158, 104), M.Wood, 0, 0, 0, "Part", Enum.PartType.Cylinder)
+		for s = -1, 1, 2 do P(pin, V(0.42, 0.2, 0.2), s * 0.94, 0, 0, OAK, M.Wood, 0, 0, 0, "Part", Enum.PartType.Cylinder) end
+	end)
+	pin.Parent = m
 	asset(m, 12868013844, 0.85, -2.6, BT, -3.4, nil, "Bowl")
 	can(m, 1.2, 0.35, -2.9, BT, -2, rgb(70, 122, 168)) can(m, 1, 0.37, -2.9, BT, -2, rgb(252, 246, 232), M.Sand)
 	for i = 0, 2 do blob(m, V(0.3, 0.38, 0.3), -1.75 + 0.3 * i, BT + 0.17, -1.85 + 0.1 * (i % 2), rgb(244, 214, 178), nil, 0, 20 * i) end

@@ -4,8 +4,8 @@ import sys
 
 from mcp import Studio
 
-KIT = {"Lamp3": 5539252562, "Trough": 4542793421, "Bush": 8344171779, "BushTall": 10842648544,
-       "Urn": 9575463814, "Pot": 5135125709}
+KIT = {"Lamp3": 5539252562, "Bush": 8344171779, "BushTall": 10842648544,
+       "Pot": 5135125709}
 CLEAN = """
 local out = {}
 for _, m in game.ServerStorage.TownKit:GetChildren() do
