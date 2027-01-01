@@ -37,10 +37,11 @@ FPS, SR = 30, 48000
 END_CARD = 0.8    # after the last line, room for the cut to black
 MAX_PAUSE = 0.26  # longer pauses inside a line are shortened to this
 
-# VoiceStudio (github.com/debpalash/VoiceStudio) must be running. VoxCPM2's weights are Apache-2.0, so videos may earn money;
-# VoiceStudio's default model is non-commercial, so don't switch to it.
-API = "http://127.0.0.1:3900"
+# Both engines come with VoiceStudio (github.com/debpalash/VoiceStudio); its app can stay closed. VoxCPM2's weights are
+# Apache-2.0, so videos may earn money; VoiceStudio's default model is non-commercial, so don't switch to it.
 ENGINE = Path(os.path.expandvars(r"%APPDATA%/OmniVoice/engines/voxcpm2/voxcpm2/.venv/Scripts/python.exe"))  # runs speak.py
+LISTENER = Path(os.path.expandvars(r"%APPDATA%/VoiceStudio/runtime/project/.venv/Scripts/python.exe"))  # runs hear.py
+THREADS = "6"  # of 14: this laptop has crashed under heavy load
 # speed (raises the pitch with it, like the viral narrator: a deep voice at 1.4x), level dB
 STYLE = {"narrator": (1.4, 0), "juno": (1.0, 0), "mayor": (1.0, 0), "mom": (1.0, -1.5), "dad": (1.0, -1), "seamstress": (1.0, 0)}
 # What each character says once, to make the sample that every later line copies the voice from.
@@ -119,21 +120,6 @@ def rms_bins(samples, step):
             for i in range(0, len(samples), step)]
 
 
-def post(path, out=None, **fields):
-    """A form request to VoiceStudio; a Path is sent as a file."""
-    form = []
-    for k, v in fields.items():
-        form += ["-F", f"{k}=@{v}"] if isinstance(v, Path) else ["--form-string", f"{k}={v}"]
-    run = subprocess.run(["curl", "-sS", "--fail-with-body", "-m", "900", *form, *(["-o", str(out)] if out else []), API + path],
-                         capture_output=True, text=True, encoding="utf-8")
-    if run.returncode:
-        detail = out.read_bytes()[:500] if out and out.exists() else run.stdout[:500]
-        if out:
-            out.unlink(missing_ok=True)
-        raise SystemExit(f"VoiceStudio {path}: {run.stderr.strip()} {detail}")
-    return run.stdout
-
-
 def cached(*key):
     (OUT / "raw").mkdir(parents=True, exist_ok=True)
     return OUT / "raw" / (hashlib.sha1("|".join(map(str, key)).encode()).hexdigest()[:12] + ".wav")
@@ -142,13 +128,13 @@ def cached(*key):
 def sample(who, look):
     """The job for one clip in a voice made up from a description; it fixes that character's voice for every line."""
     return {"text": SAMPLE[who], "how": look, "ref": None, "seed": SEED[who],
-            "out": str(cached("sample", who, look, SAMPLE[who], SEED[who], "int8"))}
+            "out": str(cached("sample", who, look, SAMPLE[who], SEED[who], "float32"))}
 
 
 def speak(text, who, look, direction, redo=False):
     """The job for one acted line, cached by everything that changes the sound."""
     voice = sample(who, look)["out"]
-    raw = cached(text, Path(voice).name, direction, "int8")
+    raw = cached(text, Path(voice).name, direction, "float32")
     if redo:
         for old in (raw, raw.with_suffix(".json")):
             old.unlink(missing_ok=True)
@@ -156,27 +142,23 @@ def speak(text, who, look, direction, redo=False):
 
 
 def record(jobs):
-    """Make the clips that don't exist yet."""
-    if all(Path(j["out"]).exists() for j in jobs):
-        return
+    """Make the clips that don't exist yet, then time the words in them."""
     todo = OUT / "raw/jobs.json"
     todo.write_text(json.dumps(jobs), "utf-8")
-    subprocess.run([ENGINE, "-u", ROOT / "src/audio/speak.py", todo], check=True,
-                   env={**os.environ, "HF_HUB_OFFLINE": "1", "PYTHONUTF8": "1"})
+    env = {**os.environ, "HF_HUB_OFFLINE": "1", "PYTHONUTF8": "1"}
+    if not all(Path(j["out"]).exists() for j in jobs):
+        subprocess.run([ENGINE, "-W", "ignore", "-u", ROOT / "src/audio/speak.py", todo, THREADS], check=True, env=env)
+    if not all(Path(j["out"]).with_suffix(".json").exists() for j in jobs):
+        subprocess.run([LISTENER, ROOT / "src/audio/hear.py", todo], check=True, env=env)
 
 
-def timed(raw, text, speed=1.0):
+def timed(raw, speed):
     """Cleaned samples at the final speed and [word, start, end] of each word heard in them."""
-    meta = raw.with_suffix(".json")
-    if not meta.exists():
-        heard = json.loads(post("/v1/audio/transcriptions", file=raw, language="en", prompt=text,
-                                response_format="verbose_json", **{"timestamp_granularities[]": "word"}))
-        meta.write_text(json.dumps([[w["word"].strip(), w["start"], w["end"]] for w in heard["words"]]), "utf-8")
     wav = raw.with_name(raw.stem + "-clean.wav")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af",
                     f"aresample={SR},asetrate={SR * speed:.0f},aresample={SR},highpass=f=70,acompressor=threshold=-22dB:ratio=3:attack=4:release=90",
                     "-ar", str(SR), "-ac", "1", wav], check=True)
-    return read_wav(wav), [[w, a / speed, b / speed] for w, a, b in json.loads(meta.read_text("utf-8"))]
+    return read_wav(wav), [[w, a / speed, b / speed] for w, a, b in json.loads(raw.with_suffix(".json").read_text("utf-8"))]
 
 
 def tighten(samples, words):
@@ -316,7 +298,7 @@ def build(shots_arg=None):
         length = s["hold_s"]
         if s["line"]:
             shot["mode"] = "narration" if s["speaker"] == "narrator" else "dialogue"
-            clip, spoken = tighten(*timed(Path(lines[n]["out"]), s["line"], STYLE[s["speaker"]][0]))
+            clip, spoken = tighten(*timed(Path(lines[n]["out"]), STYLE[s["speaker"]][0]))
             clip = level(clip, STYLE[s["speaker"]][1] + LINE[n][1])
             path = OUT / "clips" / f"{n:02d}-{s['speaker']}.wav"
             write_wav(path, clip)
