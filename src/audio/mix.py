@@ -168,7 +168,7 @@ def mix(video, shots, out):
            "[0:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,setsar=1,"
            f"fps={FPS},tpad=stop=-1:stop_mode=clone,ass=captions.ass[v]",
            "-map", "[v]", "-map", "1:a", "-frames:v", round(length * FPS), "-t", f"{length:.3f}",
-           "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
+           "-c:v", "libx264", "-threads", "4", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-b:a", "192k", "-ar", SR, "-movflags", "+faststart", out, cwd=OUT)
     lufs, peak = loudness(out)
     print(f"{out}  {length:.2f}s  {lufs} LUFS  true peak {peak} dB")
