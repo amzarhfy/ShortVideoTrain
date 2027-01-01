@@ -1,7 +1,8 @@
 """Voice clips and renders/audio/timeline.json for scripts/004.
 
     PY src/audio/voices.py                 missing clips + the whole timeline
-    PY src/audio/voices.py --shots 10-16   also re-record those lines
+    PY src/audio/voices.py --shots 10-16   also re-record those lines; this can move every
+                                           later shot, so not once animation is timed to it
 
 timeline.json always covers every shot; captions.py and mix.py cut out --shots A-B themselves.
 Times are seconds from the start of the whole video. For a section that starts at shot A,
@@ -176,7 +177,7 @@ def script_words(line, spoken):
 WEAK = {"a", "an", "the", "and", "or", "he", "to", "on", "in", "my", "your", "you're", "where", "is", "so"}
 
 
-def chunks(words, limit=21):   # 21 letters is about 790 px, clear of TikTok's buttons
+def chunks(words, limit=22):   # 22 letters is about 800 px, clear of TikTok's buttons
     """Caption phrases of 2-5 words: break at punctuation, then split what is too long."""
     size = lambda ws: len(" ".join(w[0] for w in ws))
 

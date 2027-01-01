@@ -6,7 +6,7 @@ import argparse
 
 from voices import OUT, load
 
-FONT, SIZE = "Segoe UI Black", 88   # seguibl.ttf, part of Windows; the closest match to the reference
+FONT, SIZE = "Segoe UI Black", 85   # seguibl.ttf, part of Windows; the closest match to the reference
 X, Y = 540, 1335                    # centred, 69.5% down; longest phrase stays left of TikTok's buttons
 
 HEADER = f"""[Script Info]

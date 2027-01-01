@@ -12,7 +12,7 @@ from voices import FPS, ROOT, SCRIPT, SR, load, read_wav, rms_bins
 shots = load()[0]
 script = json.loads(SCRIPT.read_text("utf-8"))["shots"]
 assert len(shots) == len(script)
-t, last_caption, worst, heard = 0, 0, (0, ""), 0
+t, last_caption, worst, pauses = 0, 0, (0, ""), []
 for shot, src in zip(shots, script):
     n = shot["n"]
     assert shot["start"] == t < shot["end"], f"shot {n}: gap or overlap"
@@ -21,7 +21,7 @@ for shot, src in zip(shots, script):
     assert " ".join(c["text"] for c in shot["captions"]) == src["line"] == shot["line"], f"shot {n}: words missing"
     for c in shot["captions"]:
         assert max(last_caption, shot["start"]) <= c["start"] < c["end"] <= shot["end"], f"shot {n}: caption {c}"
-        assert len(c["text"].split()) <= 5 and len(c["text"]) <= 21, f"shot {n}: caption too long {c}"
+        assert len(c["text"].split()) <= 5 and len(c["text"]) <= 22, f"shot {n}: caption too long {c}"
         last_caption = c["end"]
     if not src["line"]:
         assert shot["clip"] is None and not shot["mouth"] and abs(t - shot["start"] - src["hold_s"]) < 1 / FPS + .002
@@ -37,13 +37,15 @@ for shot, src in zip(shots, script):
     for c, before in zip(shot["captions"][1:], shot["captions"]):
         if before["text"][-1] in ",.?!":   # a pause is only expected at punctuation
             starts += [x for x in (shot["clip_start"] + o / 100 for o in onsets[1:]) if abs(x - c["start"]) < 0.4][:1]
-    for real in starts:
+    for i, real in enumerate(starts):
         off = min((c["start"] - real for c in shot["captions"]), key=abs)
-        heard += 1
+        if i:   # the first caption is placed at the clip start, so only these test the word timings
+            pauses.append(off)
         worst = max(worst, (abs(off), f"shot {n}, {off:+.3f}s"))
 assert worst[0] < 0.15, f"caption and speech disagree: {worst[1]}"
 for first, last, name, _ in MUSIC:
     assert 1 <= first <= last <= len(shots) and name in LOOPS
 for n, offset, name, _ in CUES:
     assert name in EFFECTS and offset < shots[n - 1]["end"] - shots[n - 1]["start"], f"cue {n} {name} is after its shot"
-print(f"ok: {len(shots)} shots, {t:.2f}s; {heard} speech onsets heard, worst caption error {worst[1]}")
+print(f"ok: {len(shots)} shots, {t:.2f}s; worst caption error {worst[1]}; "
+      f"after the {len(pauses)} pauses inside lines: " + ", ".join(f"{p:+.3f}" for p in pauses))

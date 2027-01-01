@@ -70,7 +70,7 @@ local function clone(src, cf, scale) -- bottom centre of the model lands on cf
 	local box, size = m:GetBoundingBox()
 	m:PivotTo(cf * C(0, size.Y / 2, 0) * box:ToObjectSpace(m:GetPivot()))
 	for _, d in m:GetDescendants() do
-		if d:IsA("BasePart") then tame(d) end
+		if d:IsA("BasePart") then tame(d) elseif d:IsA("Light") then d.Enabled = false end
 	end
 	m.Parent = cur
 	return m
@@ -105,17 +105,17 @@ end
 -- F is a facade frame: x along the wall, y up, +z out into the street.
 
 local function surround(F, x, y, w, h, arched, sill) -- y is the bottom of the opening
-	local t = 0.75
+	local t = 0.6
 	local top = arched and y + h - w / 2 or y + h
 	for _, s in { -1, 1 } do
 		if arched then -- jambs of separate blocks
 			local n = math.max(2, math.floor((top - y) / 1.5))
 			for i = 1, n do
 				local bh = (top - y) / n
-				P(V(t + (i % 2) * 0.35, bh - 0.05, 0.6), F * C(x + s * (w / 2 + t / 2 + (i % 2) * 0.17), y + (i - 0.5) * bh, 0.3), STONE, M.Limestone)
+				P(V(t + (i % 2) * 0.35, bh - 0.05, 0.36), F * C(x + s * (w / 2 + t / 2 + (i % 2) * 0.17), y + (i - 0.5) * bh, 0.18), STONE, M.Limestone)
 			end
 		else
-			P(V(t, h, 0.6), F * C(x + s * (w / 2 + t / 2), y + h / 2, 0.3), STONE, M.Limestone)
+			P(V(t, h, 0.36), F * C(x + s * (w / 2 + t / 2), y + h / 2, 0.18), STONE, M.Limestone)
 		end
 	end
 	if arched then
@@ -123,15 +123,15 @@ local function surround(F, x, y, w, h, arched, sill) -- y is the bottom of the o
 		for i = 1, n do
 			local a = (i - 0.5) / n * PI
 			local key = i == 5
-			P(V(PI * (r + 0.4) / n - 0.05, key and 1.35 or 0.95, key and 0.85 or 0.6),
-				F * C(x + math.cos(a) * r, top + math.sin(a) * (key and r + 0.2 or r), 0.3) * A(0, 0, a - PI / 2), i % 2 == 0 and STONE or STONE2, M.Limestone)
+			P(V(PI * (r + 0.4) / n - 0.05, key and 1.35 or 0.95, key and 0.6 or 0.36),
+				F * C(x + math.cos(a) * r, top + math.sin(a) * (key and r + 0.2 or r), 0.18) * A(0, 0, a - PI / 2), i % 2 == 0 and STONE or STONE2, M.Limestone)
 		end
 	else
-		P(V(w + 2 * t + 0.3, 0.9, 0.75), F * C(x, y + h + 0.45, 0.37), STONE, M.Limestone)
-		P(V(w + 2 * t + 0.8, 0.28, 1.05), F * C(x, y + h + 1.02, 0.5), STONE, M.Limestone)
+		P(V(w + 2 * t + 0.3, 0.8, 0.5), F * C(x, y + h + 0.4, 0.25), STONE, M.Limestone)
+		P(V(w + 2 * t + 0.7, 0.22, 0.75), F * C(x, y + h + 0.9, 0.37), STONE, M.Limestone)
 	end
 	if sill then
-		P(V(w + 2 * t + 0.6, 0.4, 1.15), F * C(x, y - 0.2, 0.55), STONE, M.Limestone)
+		P(V(w + 2 * t + 0.6, 0.35, 0.9), F * C(x, y - 0.17, 0.45), STONE, M.Limestone)
 	end
 end
 
@@ -143,6 +143,7 @@ local function panel(F, x, y, w, h, arched, color, mat)
 end
 
 local function door(F, x, w, h, arched, color)
+	F *= C(0, 0, 0.2) -- clear of the plinth
 	surround(F, x, 0.35, w, h, arched)
 	panel(F, x, 0.35, w, h, arched, color:Lerp(Color3.new(), 0.35), M.Wood)
 	local top = arched and h - w / 2 or h
@@ -318,15 +319,15 @@ local function house(o)
 	local F = facade(o.side, o.z, o.setback)
 	local toCam = -o.side * -1 -- local x direction that points at the camera (+z)
 	P(V(w, h, 14), F * C(0, h / 2, -7), o.color, M.Plaster)
-	P(V(w, 2, 0.6), F * C(0, 1, 0), STONE2, M.Limestone)
-	P(V(w, 0.25, 0.8), F * C(0, 2.1, 0), STONE, M.Limestone)
+	P(V(w, 2, 0.4), F * C(0, 1, 0), STONE2, M.Limestone)
+	P(V(w, 0.2, 0.55), F * C(0, 2.1, 0), STONE, M.Limestone)
 	for f = 1, o.floors - 1 do
-		P(V(w, 0.55, 0.9), F * C(0, f * H, 0), STONE, M.Limestone)
-		P(V(w, 0.25, 1.2), F * C(0, f * H + 0.35, 0), STONE, M.Limestone)
+		P(V(w, 0.45, 0.5), F * C(0, f * H, 0), STONE, M.Limestone)
+		P(V(w, 0.2, 0.8), F * C(0, f * H + 0.3, 0), STONE, M.Limestone)
 	end
 	-- cornice, tiled eave, roof
-	P(V(w, 0.7, 1.4), F * C(0, h - 0.9, 0), STONE, M.Limestone)
-	P(V(w, 0.5, 2.4), F * C(0, h - 0.35, 0), STONE, M.Limestone)
+	P(V(w, 0.5, 0.9), F * C(0, h - 0.8, 0), STONE, M.Limestone)
+	P(V(w, 0.45, 2), F * C(0, h - 0.33, 0), STONE, M.Limestone)
 	local slope = 0.32
 	P(V(w, 0.5, 12), F * C(0, h + 1.35, -3.5) * A(slope, 0, 0), o.roof or CLAY, M.ClayRoofTiles)
 	local n = math.floor(w / (det >= 1 and 0.95 or 1.9))
@@ -336,10 +337,10 @@ local function house(o)
 			(o.roof or CLAY):Lerp(rgb(226, 142, 92), rnd(0, 0.7)), M.Slate, "Cylinder")
 	end
 	if det >= 1 then
-		for _, s in det >= 2 and { -1, 1 } or { toCam } do -- corner stones
+		for _, s in o.quoins and { -1, 1 } or {} do -- corner stones
 			for i = 0, math.floor((h - 4) / 1.5) do
 				local long = i % 2 == 0
-				P(V(long and 1.5 or 0.95, 1.42, 0.4), F * C(s * (w / 2 - (long and 0.75 or 0.47)), 3 + i * 1.5, 0), i % 3 == 0 and STONE2 or STONE, M.Limestone)
+				P(V(long and 1.5 or 0.95, 1.42, 0.24), F * C(s * (w / 2 - (long and 0.75 or 0.47)), 3 + i * 1.5, 0), i % 3 == 0 and STONE2 or STONE, M.Limestone)
 			end
 		end
 		if o.chimney then
@@ -356,7 +357,7 @@ begin("Ground")
 local road = P(V(26, 2, 164), C(0, -1, -50), rgb(214, 196, 160), M.Limestone)
 road.Name, road.CanCollide = "Street", true
 local tex = Instance.new("Texture")
-tex.Face, tex.Texture, tex.StudsPerTileU, tex.StudsPerTileV, tex.Color3 = "Top", IMG.pave, 7, 7, Color3.new(1.22, 1.08, 0.84)
+tex.Face, tex.Texture, tex.StudsPerTileU, tex.StudsPerTileV, tex.Color3 = "Top", IMG.pave, 5, 5, Color3.new(1.42, 1.19, 0.86)
 tex.Parent = road
 P(V(600, 1, 500), C(0, -2.2, -120), rgb(196, 176, 130), M.Sandstone).CastShadow = false
 for _, s in { -1, 1 } do -- drain line and kerb stones at the foot of the houses
@@ -372,18 +373,25 @@ local TERRA, OCHRE, CREAM = rgb(206, 98, 58), rgb(232, 168, 72), rgb(240, 222, 1
 local PINK, BLUE, CORAL = rgb(222, 140, 128), rgb(138, 180, 210), rgb(226, 120, 88)
 local WOOD = rgb(124, 72, 42)
 
+-- houses beside and behind the camera, for reverse shots
+local function plan(F, H, d)
+	door(F, 2.9, 3.4, 7.6, true, WOOD)
+	window(F, -3.2, 3, 3, 4.6, { grille = true, detail = d })
+	balcony(F, 0, H + 0.6, 8, d, "red", GREENS)
+end
+
 -- left side, near to far
-house { name = "L1", side = -1, z = 20, w = 20, floors = 3, color = CREAM, detail = 0 }
+house { name = "L1", side = -1, z = 20, w = 20, floors = 3, color = CREAM, detail = 1, build = plan }
 house { name = "L2", side = -1, z = 3.5, w = 13, floors = 2, extra = 1, color = BLUE, detail = 1, build = function(F, H, d)
 	door(F, 2.5, 3.6, 7.6, false, WOOD)
 	window(F, -3, 3.4, 3, 4.4, { grille = true, detail = d })
 	balcony(F, 0, H + 0.6, 8, d, "pink", GREENS)
 end }
-house { name = "L3_Barber", side = -1, z = -10, w = 14, floors = 3, color = TERRA, detail = 2, chimney = true, build = function(F, H, d)
+house { name = "L3_Barber", side = -1, z = -10, w = 14, floors = 3, color = TERRA, detail = 2, quoins = true, chimney = true, build = function(F, H, d)
 	window(F, -3.6, 2.6, 3.8, 5.4, { arched = true, detail = d })
 	door(F, 1.9, 3.5, 7.4, false, rgb(96, 52, 32))
 	lantern(F, 4.9, 6.6)
-	hangSign(F, -0.6, 9, "BARBER", rgb(30, 52, 92), 6.1)
+	hangSign(F, -0.6, 9, "BARBER", rgb(30, 52, 92), 5.5)
 	balcony(F, -1.6, H + 0.6, 8.6, d, "red", GREENS)
 	window(F, 4.9, H + 2.6, 2.2, 4.6, { shutter = nil, grille = true, detail = d })
 	window(F, -3.4, 2 * H + 2.6, 2.7, 4.8, { shutter = GREENS, box = "pink", detail = d })
@@ -405,13 +413,13 @@ house { name = "L5_Bakery", side = -1, z = -36, w = 14, floors = 3, extra = 1, c
 	window(F, -2.8, 2.2, 5.4, 5, { detail = d })
 	door(F, 3.8, 3.2, 7.4, false, WOOD)
 	awning(F, -2.8, 9.2, 7.6, rgb(198, 62, 48), rgb(250, 240, 220))
-	hangSign(F, 1.2, 11.2, "BAKERY", rgb(120, 60, 32), 6.2)
+	hangSign(F, -6.2, 11.6, "BAKERY", rgb(120, 60, 32), 6.2)
 	window(F, -3.6, H + 2.8, 2.8, 4.8, { shutter = BROWN, box = "red", detail = d })
 	balcony(F, 3, H + 0.6, 6.4, d, "red", BROWN)
 	window(F, -3.6, 2 * H + 2.6, 2.8, 4.8, { shutter = BROWN, detail = d })
 	window(F, 3.4, 2 * H + 2.6, 2.8, 4.8, { shutter = BROWN, box = "pink", detail = d })
 end }
-house { name = "L6", side = -1, z = -49, w = 12, floors = 3, setback = 0.4, color = PINK, detail = 1, build = function(F, H, d)
+house { name = "L6", side = -1, z = -49, w = 12, floors = 3, setback = 0.4, color = PINK, detail = 1, quoins = true, build = function(F, H, d)
 	door(F, -2.8, 3.4, 7.6, true, rgb(70, 92, 66))
 	window(F, 3, 3, 3, 4.4, { grille = true, detail = d })
 	lantern(F, 0.2, 7)
@@ -421,9 +429,9 @@ house { name = "L6", side = -1, z = -49, w = 12, floors = 3, setback = 0.4, colo
 end }
 
 -- right side, near to far
-house { name = "R1", side = 1, z = 19, w = 22, floors = 3, color = OCHRE, detail = 0 }
-house { name = "R2", side = 1, z = 1, w = 14, floors = 2, extra = 2, color = PINK, detail = 0 }
-house { name = "R3", side = 1, z = -12, w = 12, floors = 3, color = CREAM, detail = 1, build = function(F, H, d)
+house { name = "R1", side = 1, z = 19, w = 22, floors = 3, color = OCHRE, detail = 1, build = plan }
+house { name = "R2", side = 1, z = 1, w = 14, floors = 2, extra = 2, color = PINK, detail = 1, build = plan }
+house { name = "R3", side = 1, z = -12, w = 12, floors = 3, color = CREAM, detail = 1, quoins = true, build = function(F, H, d)
 	door(F, 2.6, 3.4, 7.6, true, WOOD)
 	window(F, -2.8, 3, 3, 4.6, { grille = true, detail = d })
 	balcony(F, -0.5, H + 0.6, 8, d, "red", BLUES)
@@ -433,7 +441,7 @@ house { name = "R4_Fish", side = 1, z = -25, w = 14, floors = 2, extra = 2, colo
 	window(F, 1.9, 2.2, 6, 5, { detail = d })
 	door(F, -4.4, 3, 7.4, false, rgb(44, 78, 128))
 	awning(F, 1.9, 9.2, 8, rgb(40, 96, 168), rgb(250, 246, 236))
-	hangSign(F, 6.2, 11.4, "FISH", rgb(24, 84, 120), 6)
+	hangSign(F, -0.6, 12, "FISH", rgb(24, 84, 120), 6.6)
 	balcony(F, -2, H + 0.6, 8, d, "pink", rgb(236, 232, 220))
 	window(F, 4.8, H + 2.8, 2.4, 4.6, { shutter = BLUES, box = "red", detail = d })
 	-- crates of fish on ice
@@ -442,8 +450,13 @@ house { name = "R4_Fish", side = 1, z = -25, w = 14, floors = 2, extra = 2, colo
 		P(V(2, 0.7, 2.6), B, rgb(150, 104, 62), M.WoodPlanks)
 		P(V(1.8, 0.2, 2.4), B * C(0, 0.35, 0), rgb(226, 242, 250), M.Ice)
 		for k = 0, 3 do
-			P(V(0.38, 0.3, 1.5), B * C(-0.66 + k * 0.44, 0.55, 0), i == 1 and rgb(238, 128, 104) or rgb(128, 158, 186), M.SmoothPlastic)
-			P(V(0.1, 0.5, 0.45), B * C(-0.66 + k * 0.44, 0.55, 0.9), i == 1 and rgb(214, 100, 82) or rgb(98, 128, 160), M.SmoothPlastic, "Wedge")
+			local fish = B * C(-0.66 + k * 0.44, 0.6, rnd(-0.2, 0.2)) * A(0, rnd(-0.25, 0.25), 0)
+			local c = (i == 1 and rgb(240, 132, 104) or rgb(150, 176, 200)):Lerp(rgb(90, 110, 130), rnd(0, 0.3))
+			local b = Instance.new("SpecialMesh")
+			b.MeshType = Enum.MeshType.Sphere
+			b.Parent = P(V(0.46, 0.42, 1.5), fish, c)
+			P(V(0.08, 0.55, 0.4), fish * C(0, 0, 0.8) * A(0, PI, 0), c, M.SmoothPlastic, "Wedge")
+			P(V(0.5, 0.09, 0.09), fish * C(0, 0.08, -0.52), rgb(20, 20, 24)) -- eyes
 		end
 		P(V(1.7, 1.5, 1.8), F * C(i * 2.1, 0.75, 2.3), rgb(128, 86, 52), M.WoodPlanks)
 	end
@@ -549,7 +562,9 @@ local function tree(x, z, s, yaw)
 	P(V(3.8, 0.4, 3.8), cf * C(0, 2.6, 0), STONE, M.Limestone)
 	for _, r in { 0, PI / 2, -PI / 2 } do card(cf * A(0, r, 0) * C(0, 1.2, 1.74), 2.9, 2.1, IMG.azulejo) end
 	P(V(3, 0.3, 3), cf * C(0, 2.75, 0), rgb(84, 58, 40), M.Ground)
-	clone(Kit.OrangeTree, cf * C(0, 2.7, 0) * A(0, yaw, 0), s)
+	for _, d in clone(Kit.OrangeTree, cf * C(0, 2.7, 0) * A(0, yaw, 0), s):GetDescendants() do
+		if d.Name == "Leaves" then d.Color = rgb(74, 128, 44):Lerp(rgb(122, 164, 60), rnd(0, 1)) end
+	end
 end
 local function lamp(x, z) clone(TKit.Lamp3, C(x, 0, z), 0.72) end
 local function bench(x, z, side) clone(Kit.Bench, C(x, 0, z) * A(0, side * -PI / 2, 0), 0.78) end
@@ -560,10 +575,10 @@ local function car(x, z, yaw, paint)
 		elseif d:IsA("BasePart") and d.Name == "paint" then d.Color = paint end
 	end
 end
-tree(-10.2, -26, 0.3, 0.5)
+tree(-10.4, -27.5, 0.28, 0.5)
 tree(10.3, -41, 0.3, 2)
 tree(-10.3, -58, 0.32, 4)
-lamp(-10.4, -19)
+lamp(-10.6, -19.5)
 lamp(10.4, -32)
 lamp(-10.4, -46)
 lamp(10.4, -60)
@@ -611,8 +626,9 @@ for _, d in Town:GetDescendants() do
 		assert(d.Anchored, "loose part " .. d:GetFullName())
 		local c, s = d.CFrame, d.Size / 2
 		local hx = math.abs(c.RightVector.X) * s.X + math.abs(c.UpVector.X) * s.Y + math.abs(c.LookVector.X) * s.Z
+		local hy = math.abs(c.RightVector.Y) * s.X + math.abs(c.UpVector.Y) * s.Y + math.abs(c.LookVector.Y) * s.Z
 		local hz = math.abs(c.RightVector.Z) * s.X + math.abs(c.UpVector.Z) * s.Y + math.abs(c.LookVector.Z) * s.Z
-		if d.Name ~= "Street" and c.Y > 0 and c.Y < 12 and math.abs(c.X) - hx < 7 and c.Z - hz < 15 and c.Z + hz > -20 then
+		if d.Name ~= "Street" and c.Y > 0 and c.Y - hy < 7.8 and math.abs(c.X) - hx < 7 and c.Z - hz < 15 and c.Z + hz > -20 then
 			error(("blocks the actors: %s at %s size %s"):format(d:GetFullName(), tostring(c.Position), tostring(d.Size)))
 		end
 	elseif d:IsA("LuaSourceContainer") then

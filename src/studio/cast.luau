@@ -118,7 +118,7 @@ local FACES = {
 	sad = { "half", { -30, 30, 0 }, { "line", 52, -36 }, { "open", 50, 64 } },
 	talking = { "dot", { -8, -4, 12 }, TALK, { "open", 50, 46 } },
 	neutral = { "dot", { 0, 0, 10 }, { "line", 62, 14 }, TALK },
-	grin = { "dot", { 6, -26, 14 }, { "grin", 92, 72 }, { "open", 88, 100 } },
+	grin = { "dot", { -6, -22, 22 }, { "grin", 92, 72 }, { "open", 88, 100 } },
 	cold = { "half", { 34, 30, 0 }, { "line", 54, -6 }, { "open", 54, 52 } },
 	furious = { "dot", { 62, -24, 0 }, { "grin", 84, 84 }, { "open", 88, 120 } },
 	sly = { "half", { 30, -34, 14 }, { "smirk", 70, 34 }, { "open", 60, 56 } },
@@ -127,18 +127,24 @@ local FACES = {
 	happy = { "happy", { -24, -10, 20 }, { "line", 92, 56 }, { "open", 84, 104 } },
 }
 
+-- Invisible sheet welded just in front of a body part, to hold a SurfaceGui.
+local function addPlate(part, name, w, h, offset)
+	local plate = Instance.new("Part")
+	plate.Name = name
+	plate.Size = Vector3.new(w, h, 0.02)
+	plate.Transparency = 1
+	plate.CanCollide, plate.CanQuery, plate.CanTouch, plate.CastShadow, plate.Massless = false, false, false, false, true
+	plate.CFrame = part.CFrame * offset
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0, weld.Part1, weld.Parent = part, plate, plate
+	plate.Parent = part.Parent
+	return plate
+end
+
 local function drawFaces(model, o)
 	local head = model.Head
 	head.face:Destroy()
-	local plate = Instance.new("Part")
-	plate.Name = "FacePlate"
-	plate.Size = Vector3.new(PLATE, PLATE, 0.02)
-	plate.Transparency = 1
-	plate.CanCollide, plate.CanQuery, plate.CanTouch, plate.CastShadow, plate.Massless = false, false, false, false, true
-	plate.CFrame = head.CFrame * CFrame.new(0, 0, -(o.faceZ or 0.62))
-	local w = Instance.new("WeldConstraint")
-	w.Part0, w.Part1, w.Parent = head, plate, plate
-	plate.Parent = model
+	local plate = addPlate(head, "FacePlate", PLATE, PLATE, CFrame.new(0, 0, -0.62))
 	local folder = Instance.new("Folder")
 	folder.Name = "Faces"
 	folder.Parent = model
@@ -166,10 +172,11 @@ end
 
 ---------------------------------------------------------------- printed clothing extras
 -- Draws flat shapes straight onto a body part, 200 px per stud, so they move with the limb.
-local function paint(part, face, w, h, draw)
+local function paint(part, back, draw)
+	local w, h, z = part.Size.X, part.Size.Y, part.Size.Z / 2 + 0.015
+	local plate = addPlate(part, part.Name .. " Paint", w, h, CFrame.Angles(0, if back then math.pi else 0, 0) * CFrame.new(0, 0, -z))
 	local g = Instance.new("SurfaceGui")
-	g.Name = "Paint" .. face
-	g.Face = Enum.NormalId[face]
+	g.Face = Enum.NormalId.Front
 	g.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
 	g.CanvasSize = Vector2.new(w * 200, h * 200)
 	g.LightInfluence = 1
@@ -179,12 +186,17 @@ local function paint(part, face, w, h, draw)
 		f.Rotation = rot or 0
 		return f
 	end)
-	g.Parent = part
+	-- Studio's Edit view does not draw a SurfaceGui that has no Path2D in it, so add one nobody sees.
+	local p = Instance.new("Path2D")
+	p.Transparency = 1
+	p:SetControlPoints({ Path2DControlPoint.new(UDim2.new()), Path2DControlPoint.new(UDim2.fromOffset(4, 4)) })
+	p.Parent = g
+	g.Parent = plate
 end
 
 local function apronSkirt(m, color, trim, len)
 	for _, leg in { m["Left Leg"], m["Right Leg"] } do
-		paint(leg, "Front", 1, 2, function(rect)
+		paint(leg, false, function(rect)
 			rect(100, len / 2, 200, len, color)
 			rect(100, len - 9, 200, 6, trim)
 		end)
@@ -197,8 +209,8 @@ local function widen(m, w, d)
 	torso.Size = Vector3.new(w, 2, d)
 	for _, j in { "Right Shoulder", "Left Shoulder", "Right Hip", "Left Hip" } do
 		local c = torso[j].C0
-		local side = if j:find("Right") then -1 else 1
-		torso[j].C0 = CFrame.new(-side * w / 2, c.Y, 0) * c.Rotation
+		local x = if j:find("Hip") then w / 2 - 0.2 else w / 2
+		torso[j].C0 = CFrame.new(math.sign(c.X) * x, c.Y, 0) * c.Rotation
 	end
 end
 
@@ -217,8 +229,8 @@ local function sash(m)
 			end
 		end
 	end
-	paint(m.Torso, "Front", w, 2, band(1))
-	paint(m.Torso, "Back", w, 2, band(-1))
+	paint(m.Torso, false, band(1))
+	paint(m.Torso, true, band(-1))
 end
 
 ---------------------------------------------------------------- characters
@@ -226,22 +238,29 @@ local TOWN = { "neutral", "happy", "shocked" }
 local CAST = {
 	Juno = {
 		skin = rgb(255, 208, 165), torso = rgb(214, 158, 14), shirtTint = rgb(255, 205, 255),
-		Shirt = 3122161273, Pants = 16095067598, HairAccessory = "88049607315374", hairMove = Vector3.new(0, 0.2, 0.03), hairScale = Vector3.new(1.03, 0.9, 1.03),
+		Shirt = 3122161273, Pants = 16095067598, HairAccessory = "111413244981070",
 		lash = true, eyeW = 74, eyeH = 116,
 		faces = { "flat", "worried", "angry", "shocked", "sad", "talking" },
 	},
 	Mayor = {
-		skin = rgb(255, 200, 160), Shirt = 92967243554255, Pants = 114039879096400, FaceAccessory = "78123628176588",
-		brow = 24, mouthDy = 50, faces = { "grin", "cold", "furious", "sly", "talking" },
+		skin = rgb(255, 200, 160), Shirt = 92967243554255, Pants = 114039879096400, FaceAccessory = "78123628176588", move = Vector3.new(0, 0.1, 0),
+		brow = 24, mouthDy = 62, faces = { "grin", "cold", "furious", "sly", "talking" },
 		extra = function(m) widen(m, 2.5, 1.5) sash(m) end,
 	},
 	Mom = {
-		skin = rgb(255, 210, 172), Shirt = 14788609561, Pants = 85720712185422, HairAccessory = "102516465885509",
+		skin = rgb(255, 210, 172), Shirt = 14788609561, Pants = 85720712185422, HairAccessory = "139448640121982", move = Vector3.new(0, 0.1, 0.02), hairTint = Vector3.new(0.72, 0.5, 0.45),
 		lash = true, browColor = rgb(92, 42, 26), faces = { "tired", "guarded", "sad", "talking" },
-		extra = function(m) apronSkirt(m, rgb(26, 128, 190), rgb(235, 240, 245), 190) end,
+		extra = function(m) 
+			apronSkirt(m, rgb(0, 136, 226), rgb(225, 238, 248), 190)
+			paint(m.Torso, false, function(rect) -- flour
+				for _, s in { { 120, 250, 60, 34, 20 }, { 168, 286, 26, 18, 0 }, { 262, 318, 70, 30, -24 }, { 300, 262, 20, 16, 0 }, { 226, 190, 18, 14, 0 } } do
+					rect(s[1], s[2], s[3], s[4], rgb(250, 248, 242), s[5], 0.5).BackgroundTransparency = 0.25
+				end
+			end)
+		end,
 	},
 	Dad = {
-		skin = rgb(244, 194, 150), Shirt = 117607472280681, Pants = 85720712185422, HairAccessory = "9244021842",
+		skin = rgb(244, 194, 150), Shirt = 117607472280681, Pants = 85720712185422, HairAccessory = "12827668239",
 		NeckAccessory = "119694632032293", brow = 19, faces = TOWN,
 	},
 	Barber = {
@@ -289,11 +308,9 @@ local function build(name, o)
 	m.Humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	m.Humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	if o.shirtTint then m.Shirt.Color3 = o.shirtTint end
-	if o.hairMove then
-		local handle = m:FindFirstChildWhichIsA("Accessory").Handle
-		handle.AccessoryWeld.C1 = CFrame.new(o.hairMove) * handle.AccessoryWeld.C1
-		handle:FindFirstChildWhichIsA("SpecialMesh").Scale *= o.hairScale
-	end
+	local handle = (m:FindFirstChildWhichIsA("Accessory") or error("no accessory loaded")).Handle
+	if o.move then handle.AccessoryWeld.C1 = CFrame.new(o.move) * handle.AccessoryWeld.C1 end
+	if o.hairTint then handle:FindFirstChildWhichIsA("SpecialMesh").VertexColor = o.hairTint end
 	drawFaces(m, o)
 	if o.extra then o.extra(m) end
 	m:PivotTo(CFrame.new(0, 3, 0))

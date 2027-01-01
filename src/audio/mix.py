@@ -121,7 +121,8 @@ def soundtrack(shots):
     gain, out = LUFS - loudness(OUT / "premaster.wav")[0], OUT / "soundtrack.wav"
     for _ in range(3):   # the limiter takes a little loudness back, so correct for it
         ffmpeg("-i", OUT / "premaster.wav", "-af", f"volume={gain}dB,aresample=192000,"
-               "alimiter=limit=-2.5dB:attack=3:release=60:level=disabled,aresample=48000", "-c:a", "pcm_s16le", out)
+               "alimiter=limit=-2.5dB:attack=3:release=60:level=disabled,aresample=48000,"
+               f"afade=out:st={shots[-1]['end'] - 0.5}:d=0.5", "-c:a", "pcm_s16le", out)
         gain += LUFS - loudness(out)[0]
     return out
 

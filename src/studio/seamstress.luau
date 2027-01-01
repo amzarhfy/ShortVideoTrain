@@ -11,7 +11,7 @@ local HAIR, SKIN, PORCELAIN = rgb(226, 226, 238), rgb(238, 200, 184), rgb(252, 2
 
 -- Base body -------------------------------------------------------------------------------------------------
 local desc = Instance.new("HumanoidDescription")
-desc.Shirt = 117758017840584 -- embroidered rococo coat
+desc.Shirt = 15244506963 -- crimson Victorian coat
 desc.Pants = 92277829010545 -- plain black trousers
 desc.HairAccessory = "99110745489855" -- white double buns with curls
 desc.WaistAccessory = "139403894606004" -- white tailcoat skirt, tinted below
@@ -104,6 +104,13 @@ local function quad(limb, a, b, c, d, thick, color, mat)
 	tri(limb, a, b, c, thick, color, mat)
 	tri(limb, a, c, d, thick, color, mat)
 end
+local function csg(op, a, others) -- Studio needs the first operand inside the DataModel
+	a.Parent = game.ServerStorage
+	local ok, u = pcall(a[op], a, others)
+	a:Destroy()
+	assert(ok, u)
+	return u
+end
 local SKULL = V(0, 1.62, 0) -- the visible head sits a little high so the collar doesn't swallow the chin
 
 -- Catalog pieces: tint, resize, move --------------------------------------------------------------------------
@@ -118,7 +125,7 @@ for _, a in model:GetChildren() do
 	end
 	if a.AccessoryType == Enum.AccessoryType.Hair then
 		a.Name = "Hair"
-		m.VertexColor = V(0.9, 0.9, 0.97)
+		m.VertexColor = V(0.96, 0.93, 0.95)
 		nudge(V(0, 0.36, 0.04), V(1.16, 1.06, 1.14))
 	elseif a.AccessoryType == Enum.AccessoryType.Waist then
 		a.Name = "CoatSkirt"
@@ -128,7 +135,7 @@ for _, a in model:GetChildren() do
 		nudge(V(0, 0.04, -0.06), V(0.8, 0.75, 1))
 	elseif a.AccessoryType == Enum.AccessoryType.Shoulder then
 		a.Name = "CushionL"
-		local cf = armL.CFrame:ToObjectSpace(handle.CFrame)
+		local cf = if w.Part0 == handle then w.C1 * w.C0:Inverse() else w.C0 * w.C1:Inverse()
 		group = model
 		local copy = handle:Clone()
 		copy:ClearAllChildren()
@@ -140,13 +147,6 @@ end
 
 -- Head: flat-fronted rounded block, so the printed face sits flush ------------------------------------------------
 section("HeadShape")
-local function csg(op, a, others) -- Studio needs the first operand inside the DataModel
-	a.Parent = game.ServerStorage
-	local ok, u = pcall(a[op], a, others)
-	a:Destroy()
-	assert(ok, u)
-	return u
-end
 local function roundBox(w, h, d, r) -- solid rounded box centred on the origin, parented nowhere
 	local bits = {}
 	local function bit(size, cf, shape)
@@ -182,23 +182,23 @@ for _, n in { "face", "Mesh" } do
 	local d = head:FindFirstChild(n)
 	if d then d:Destroy() end
 end
-placeUnion(roundBox(1.32, 1.24, 1.14, 0.2), SKIN).Name = "Skull"
+placeUnion(roundBox(1.32, 1.24, 1.14, 0.27), SKIN).Name = "Skull"
 
 -- Porcelain half-mask over her left eye, chipped, with gold-filled cracks
-local regionCF = CF(-0.38, 0.25, -0.5) * CFrame.Angles(0, 0, math.rad(-7))
-local region = solid(V(0.7, 0.9, 0.7), regionCF)
-local chip = solid(V(0.3, 0.3, 1), CF(-0.02, -0.24, -0.5) * CFrame.Angles(0, 0, math.rad(35)))
+local regionCF = CF(-0.43, 0.17, -0.4) * CFrame.Angles(0, 0, math.rad(-9))
+local region = solid(V(0.86, 1.14, 0.8), regionCF)
+local chip = solid(V(0.3, 0.3, 1), CF(-0.1, -0.44, -0.5) * CFrame.Angles(0, 0, math.rad(35)))
 local maskShape = csg("SubtractAsync", region, { chip })
-local mask = csg("IntersectAsync", roundBox(1.39, 1.3, 1.21, 0.22), { maskShape })
+local mask = csg("IntersectAsync", roundBox(1.39, 1.3, 1.21, 0.3), { maskShape })
 placeUnion(mask, PORCELAIN).Name = "Mask"
-local rimRegion = solid(V(0.77, 0.97, 0.74), regionCF)
+local rimRegion = solid(V(0.93, 1.21, 0.84), regionCF)
 local rimChip = solid(V(0.23, 0.23, 1), chip.CFrame)
-local rim = csg("IntersectAsync", roundBox(1.37, 1.28, 1.19, 0.215), { csg("SubtractAsync", rimRegion, { rimChip }) })
+local rim = csg("IntersectAsync", roundBox(1.37, 1.28, 1.19, 0.29), { csg("SubtractAsync", rimRegion, { rimChip }) })
 placeUnion(rim, GOLD, M.Metal).Name = "MaskRim"
 for _, crack in {
 	{ V(-0.1, 0.26, 0), V(-0.17, 0.12, 0), V(-0.12, 0.02, 0) },
-	{ V(-0.52, -0.16, 0), V(-0.42, -0.06, 0), V(-0.45, 0.02, 0) },
-	{ V(-0.42, -0.06, 0), V(-0.33, -0.1, 0), V(-0.28, -0.18, 0) },
+	{ V(-0.56, -0.2, 0), V(-0.44, -0.26, 0), V(-0.4, -0.38, 0) },
+	{ V(-0.44, -0.26, 0), V(-0.34, -0.22, 0), V(-0.27, -0.26, 0) },
 } do
 	for i, p in crack do crack[i] = p + V(0, SKULL.Y, -0.605) end
 	rods(head, crack, 0.018, GOLD, M.Metal)
@@ -219,10 +219,10 @@ end
 -- Braids over the shoulders, ending in red thread and a needle
 section("Braids")
 for _, s in { -1, 1 } do
-	local pts = curve(V(s * 0.75, 1.9, 0.75), V(s * 1.25, 0.9, 1.45), V(s * 0.62, -1.7, 0.85), 19)
+	local pts = curve(V(s * 0.72, 2.55, 0.7), V(s * 1.0, 1.9, 2.3), V(s * 0.6, -1.7, 1.2), 23)
 	for i, p in pts do
 		local w, k = 0.33 - 0.005 * i, if i % 2 == 0 then 1 else -1
-		egg(torso, V(w * 0.8, 0.42, w * 0.9), CF(p + V(k * 0.075, 0, 0)) * CFrame.Angles(0, 0, k * 0.7), HAIR)
+		egg(torso, V(w * 0.85, 0.46, w), CF(p + V(k * 0.08, 0, 0)) * CFrame.Angles(0, 0, k * 0.65), HAIR)
 	end
 	local e = pts[#pts]
 	disc(torso, e - V(0, 0.2, 0), 0.12, 0.2, RED, M.Fabric)
@@ -284,13 +284,29 @@ for _, x in { -0.81, -0.27, 0.27, 0.81 } do
 	for _, y in { -0.2, 0.2 } do disc(torso, c + V(0, y, 0), 0.07, 0.36, GOLD, M.Metal) end
 end
 
+for i, x in { -0.81, -0.27, 0.27 } do -- loose thread looping from spool to spool
+	rods(torso, curve(V(x, -1.02, -0.8), V(x + 0.27, -1.5 - i * 0.05, -0.86), V(x + 0.54, -1.02, -0.8), 7), 0.035, RED)
+end
+rods(torso, curve(V(0.81, -1.0, -0.8), V(1.1, -1.5, -0.9), V(0.86, -1.85, -0.84), 6), 0.035, RED)
+rod(torso, V(0.86, -1.82, -0.84), V(0.8, -2.5, -0.84), 0.05, STEEL, M.Metal)
+
+-- Corset lacing down the back
+section("BackLacing")
+for _, s in { -1, 1 } do
+	rod(torso, V(s * 0.34, 0.85, 0.53), V(s * 0.2, -0.7, 0.53), 0.06, GOLD, M.Metal)
+	rods(torso, curve(V(s * 0.95, 0.75, 0.52), V(s * 0.3, 0.1, 0.52), V(s * 0.95, -0.65, 0.52), 7), 0.045, GOLD, M.Metal)
+	for i = 0, 4 do
+		rod(torso, V(s * (0.33 - i * 0.027), 0.72 - i * 0.28, 0.55), V(-s * (0.305 - i * 0.027), 0.46 - i * 0.28, 0.55), 0.045, IVORY)
+	end
+end
+
 -- Swallow tails with a hand-stitched edge --------------------------------------------------------------------------
 section("Tails")
 for _, s in { -1, 1 } do
 	local function q(x, y, z) return V(s * x, y, z) end
 	local a, b, c, d, tip = q(0.06, -0.9, 0.6), q(1.05, -0.9, 0.55), q(1.4, -1.9, 0.85), q(0.28, -1.9, 0.92), q(1.35, -2.95, 1.25)
-	quad(torso, a, b, c, d, 0.07, CRIMSON)
-	tri(torso, d, c, tip, 0.07, CRIMSON)
+	quad(torso, a, b, c, d, 0.07, rgb(124, 10, 28))
+	tri(torso, d, c, tip, 0.07, rgb(124, 10, 28))
 	for _, e in { { b, c }, { c, tip }, { tip, d }, { d, a } } do
 		local n = math.floor((e[2] - e[1]).Magnitude / 0.26)
 		for i = 0, n - 1 do
@@ -304,11 +320,16 @@ for _, s in { -1, 1 } do
 	local arm = if s < 0 then armL else armR
 	section(if s < 0 then "ArmL" else "ArmR")
 	egg(arm, V(1.12, 0.62, 1.05), V(s * 1.5, 1.14, 0), RED, M.Fabric)
-	for i, p in { { 0.3, 0.55, -0.15 }, { 0.05, 0.72, -0.3 }, { -0.12, 0.66, 0.1 }, { 0.42, 0.45, 0.2 }, { 0.15, 0.62, 0.3 } } do
+	for i, p in { { 0.34, 0.5, -0.15 }, { 0.14, 0.72, -0.3 }, { 0.1, 0.8, 0.05 }, { 0.42, 0.42, 0.2 }, { 0.22, 0.62, 0.3 } } do
 		local base = V(s * (1.5 + p[1] * 0.5), 1.3, p[3] * 0.7)
 		local tip = V(s * (1.5 + p[1] * 1.5), 1.25 + p[2], p[3] * 1.4)
 		rod(arm, base, tip, 0.035, STEEL, M.Metal)
 		egg(arm, V(0.15, 0.15, 0.15), tip, if i % 2 == 0 then IVORY else GOLD, if i % 2 == 0 then nil else M.Metal)
+	end
+	for _, k in { -1, 1 } do -- gold scrollwork on the front, back and outside of the sleeve
+		rods(arm, curve(V(s * 1.5, 0.62, k * 0.52), V(s * 2.0, 0.3, k * 0.52), V(s * 1.5, -0.1, k * 0.52), 6), 0.04, GOLD, M.Metal)
+		rods(arm, curve(V(s * 1.5, 0.62, k * 0.52), V(s * 1.0, 0.3, k * 0.52), V(s * 1.5, -0.1, k * 0.52), 6), 0.04, GOLD, M.Metal)
+		rods(arm, curve(V(s * 2.02, 0.62, 0), V(s * 2.02, 0.3, k * 0.5), V(s * 2.02, -0.1, 0), 6), 0.04, GOLD, M.Metal)
 	end
 	part(arm, V(1.14, 0.28, 1.14), V(s * 1.5, -0.38, 0), IVORY)
 	for _, y in { -0.22, -0.54 } do part(arm, V(1.17, 0.05, 1.17), V(s * 1.5, y, 0), GOLD, M.Metal) end
@@ -343,7 +364,7 @@ do
 		tri(armL, b(-0.06, 0.5), b(0.2, 0.5), b(-0.04, 3.5), 0.08, STEEL, M.Metal)
 		rod(armL, b(0.02, 0.5, -0.05), b(-0.03, 3.2, -0.05), 0.03, rgb(130, 140, 160), M.Metal)
 		rods(armL, curve(b(0, -0.05), b(-0.06, -0.35), b(-0.24, -0.5), 3), 0.15, GOLD, M.Metal)
-		local ring = part(armL, V(0.72, 1.0, 0.2), hub * open * CF(-s * 0.42, -0.95, z) * CFrame.Angles(0, 0, math.rad(-s * 14)), rgb(196, 128, 30), M.Metal)
+		local ring = part(armL, V(0.72, 1.0, 0.2), hub * open * CF(-s * 0.42, -0.95, z) * CFrame.Angles(0, 0, math.rad(-s * 14)), rgb(222, 156, 40))
 		mesh(ring, Enum.MeshType.FileMesh, "rbxassetid://3270017").Scale = V(0.72, 1.0, 1.4)
 	end
 	rod(armL, at(0, 0, -0.16), at(0, 0, 0.16), 0.28, GOLD, M.Metal)
@@ -364,7 +385,7 @@ end
 
 -- Face: one SurfaceGui per expression in `Faces`, exactly one enabled --------------------------------------------------------
 group = model
-local plate = part(head, V(1.24, 1.24, 0.02), SKULL - V(0, 0, 0.625), SKIN)
+local plate = part(head, V(1.24, 1.24, 0.02), SKULL - V(0, 0.1, 0.625), SKIN)
 plate.Name, plate.Transparency, plate.CastShadow = "FacePlate", 1, false
 local faces = Instance.new("Folder")
 faces.Name = "Faces"
@@ -415,16 +436,16 @@ local function eye(g, s, lid, scale, tilt, look)
 	local iris = at(0, 0, w - 14, h - 14, Color3.new(1, 1, 1))
 	local grad = Instance.new("UIGradient")
 	grad.Rotation = 90
-	grad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(70, 0, 10)), ColorSequenceKeypoint.new(0.45, rgb(205, 8, 22)), ColorSequenceKeypoint.new(1, rgb(255, 120, 50)) })
+	grad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(70, 0, 10)), ColorSequenceKeypoint.new(0.45, rgb(205, 8, 22)), ColorSequenceKeypoint.new(1, rgb(255, 58, 44)) })
 	grad.Parent = iris
 	local ring = at(0, 0, w - 46, h - 46, INK)
 	ring.BackgroundTransparency = 1
 	local stroke = Instance.new("UIStroke")
-	stroke.Color, stroke.Thickness, stroke.Transparency = rgb(255, 150, 70), 3, 0.35
+	stroke.Color, stroke.Thickness, stroke.Transparency = rgb(255, 120, 110), 3, 0.35
 	stroke.Parent = ring
 	look = look or 0
 	at(look, 4, 15, h - 24, INK)
-	at(look, -h * 0.28, 5, 20, rgb(255, 110, 60)) -- the needle's eye
+	at(look, -h * 0.28, 5, 20, rgb(255, 90, 80)) -- the needle's eye
 	at(w * 0.24, -h * 0.2, 26, 32, Color3.new(1, 1, 1))
 	at(-w * 0.24, h * 0.24, 12, 14, rgb(255, 210, 190))
 	-- lash line, flicks and brow
@@ -508,6 +529,31 @@ for name, draw in EXPRESSIONS do
 	g.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	for _, s in { 0, -1, 1 } do draw(g, s) end
 	g.Parent = faces
+end
+
+-- Merge the plain parts of each section into one solid per limb, colour and material -------------------------------------------
+for _, folder in model:GetChildren() do
+	if not folder:IsA("Folder") or folder == faces then continue end
+	group = folder
+	local sets, limbs = {}, {}
+	for _, p in folder:GetChildren() do
+		if p:IsA("PartOperation") or p:FindFirstChildWhichIsA("SpecialMesh") then continue end
+		local limb = p.Weld.Part0
+		local key = limb.Name .. p.Color:ToHex() .. p.Material.Name
+		sets[key], limbs[key] = sets[key] or {}, limb
+		table.insert(sets[key], p)
+	end
+	for key, set in sets do
+		if #set < 2 then continue end
+		local first = set[1]
+		local color, mat, shine = first.Color, first.Material, first.Reflectance
+		for _, p in set do p.Weld:Destroy() end
+		local u = csg("UnionAsync", first, table.move(set, 2, #set, 1, {}))
+		for i = 2, #set do set[i]:Destroy() end
+		u.UsePartColor, u.Color, u.Material, u.Reflectance, u.SmoothingAngle = true, color, mat, shine, 40
+		attach(limbs[key], u, root.CFrame:ToObjectSpace(u.CFrame))
+	end
+	task.wait()
 end
 
 -- Finish ------------------------------------------------------------------------------------------------------------------------
