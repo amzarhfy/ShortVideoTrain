@@ -5,9 +5,9 @@
 import math, random
 from array import array
 
-from voices import OUT, SR, write_wav
+from voices import AUDIO, SR, write_wav
 
-DIR = OUT / "sounds"
+DIR = AUDIO / "sounds"
 TAU = 2 * math.pi
 
 

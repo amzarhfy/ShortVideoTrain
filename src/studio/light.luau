@@ -1,4 +1,4 @@
--- Installs ReplicatedStorage.Looks: require(it)("day" | "dusk" | "gloom" | "night" | "office"). Used in Edit and by the Director in Play.
+-- Installs ReplicatedStorage.Looks: require(it)("day" | "dusk" | "gloom" | "storm" | "night" | "office"). Used in Edit and by the Director in Play.
 local rs = game:GetService("ReplicatedStorage")
 local old = rs:FindFirstChild("Looks")
 if old then old:Destroy() end
@@ -25,6 +25,9 @@ local LOOKS = {
 	gloom = { sky = "SkySunset", clock = 8.5, lat = 34, bright = 2.8, exposure = 0.1, ambient = rgb(70, 50, 84), outdoor = rgb(86, 62, 104),
 		top = rgb(255, 104, 58), bottom = rgb(80, 64, 140), env = 0.2, density = 0.46, haze = 2.8, air = rgb(190, 84, 84), decay = rgb(120, 40, 60),
 		sat = 0.05, contrast = 0.2, tint = rgb(255, 222, 214), bloom = 0.6, rays = 0.03 },
+	storm = { sky = "SkySunset", clock = 8.5, lat = 34, bright = 1.1, exposure = -0.35, ambient = rgb(56, 34, 62), outdoor = rgb(64, 40, 76),
+		top = rgb(255, 70, 50), bottom = rgb(60, 40, 110), env = 0.1, density = 0.5, haze = 2.8, air = rgb(110, 34, 48), decay = rgb(70, 16, 36),
+		sat = 0.08, contrast = 0.22, tint = rgb(255, 224, 222), bloom = 0.35, rays = 0 }, -- gloom after the sun is gone, so red threads stay red
 	night = { sky = "SkyNight", clock = 22.5, lat = 30, bright = 3, exposure = 1.1, ambient = rgb(134, 104, 132), outdoor = rgb(142, 116, 152),
 		top = rgb(190, 205, 255), bottom = rgb(120, 120, 170), env = 0.4, density = 0.28, haze = 0.8, air = rgb(90, 104, 170), decay = rgb(50, 50, 100),
 		sat = 0, contrast = 0.16, tint = rgb(255, 232, 236), bloom = 0.9, rays = 0 },
