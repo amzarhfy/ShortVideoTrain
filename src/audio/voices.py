@@ -19,7 +19,8 @@ timeline.json
                           null = silent
     line                  the script's text
     clip                  WAV path relative to the repo, or null
-    clip_start, clip_end  when the clip plays, or null. Gap and hold_s come after clip_end
+    clip_start, clip_end  when the clip plays, or null. The script's lead_s (silence) comes before clip_start,
+                          gap and hold_s after clip_end
     words[]               {text, start, end}
     captions[]            {text, start, end}; one at a time, inside the shot
     mouth[]               [open_from, open_to] pairs; closed at all other times. Steps of 1/12 s.
@@ -35,7 +36,7 @@ TIMELINE = OUT / "timeline.json"
 FPS, SR = 30, 48000
 
 END_CARD = 0.8    # after the last line, room for the cut to black
-MAX_PAUSE = 0.26  # longer pauses inside a line are shortened to this
+MAX_PAUSE = 0.4   # longer pauses inside a line are shortened to this, or to the script's pause_s
 
 # Both engines come with VoiceStudio (github.com/debpalash/VoiceStudio); its app can stay closed. VoxCPM2's weights are
 # Apache-2.0, so videos may earn money; VoiceStudio's default model is non-commercial, so don't switch to it.
@@ -44,7 +45,7 @@ LISTENER = Path(os.path.expandvars(r"%APPDATA%/VoiceStudio/runtime/project/.venv
 NARRATOR = OUT / "narrator.mp3"  # the user's own recording of every narrator line in order, at normal speed
 THREADS = "4"  # of 14: this laptop has crashed under heavy load
 # speed (raises the pitch with it, like the viral narrator: a deep voice at 1.4x), level dB
-STYLE = {"narrator": (1.4, 0), "juno": (1.0, 0), "mayor": (1.0, 0), "mom": (1.0, -1.5), "dad": (1.0, -1), "seamstress": (1.0, 0)}
+STYLE = {"narrator": (1.4, 0), "juno": (1.0, 0), "mayor": (1.0, 0), "mom": (1.0, -1.5), "dad": (1.0, -1), "seamstress": (1.0, 0), "whisper": (1.0, 0)}
 # What each character says once, to make the sample that every later line copies the voice from.
 SAMPLE = {
     "juno": "I don't really talk about it. People get weird. But honestly? Nobody knows anything.",
@@ -53,7 +54,7 @@ SAMPLE = {
     "dad": "Come here, kiddo. Look at that sky. We'll go down to the water tomorrow, I promise.",
     "seamstress": "Hello, little one. Such a pretty thread you have. Hold still for me, won't you?",
 }
-SEED = {"juno": 7, "mayor": 7, "mom": 7, "dad": 7, "seamstress": 7}
+SEED = {"whisper": 51, "juno": 41, "mayor": 7, "mom": 7, "dad": 7, "seamstress": 7}
 # How each line is acted: direction, extra level dB.
 LINE = {
     10: ("booming, overjoyed, singing the words, huge welcoming smile", 0),
@@ -121,6 +122,8 @@ def sample(who, look):
 
 def speak(text, who, look, direction, redo=False):
     """The job for one acted line, cached by everything that changes the sound."""
+    if who not in SAMPLE:  # a voice with one line says it straight from its description
+        return {"text": text, "how": look, "ref": None, "seed": SEED[who], "out": str(cached(text, look, SEED[who]))}
     voice = sample(who, look)["out"]
     raw = cached(text, Path(voice).name, direction, "float32")
     if redo:
@@ -170,7 +173,7 @@ def narration(lines):
             raise SystemExit(f"{NARRATOR.name}: no pause after {line!r}")
         cuts.append(sum(best) // 2)
     jobs, i = {}, 0
-    for (n, line), a, b in zip(lines.items(), cuts, cuts[1:] + [len(loud)]):
+    for (n, line), a, b in zip(lines.items(), cuts, cuts[1:] + [round(words[-1][2] * 100) + 30]):
         raw, i, first = whole.with_name(f"{whole.stem}-{n:02d}.wav"), i + len(line.split()), i
         write_wav(raw, samples[a * step:b * step])
         raw.with_suffix(".json").write_text(json.dumps([[w, max(0, x - a / 100), y - a / 100] for w, x, y in words[first:i]]), "utf-8")
@@ -178,16 +181,16 @@ def narration(lines):
     return jobs
 
 
-def timed(raw, speed):
+def timed(raw, speed, tempo=1.0):
     """Cleaned samples at the final speed and [word, start, end] of each word heard in them."""
     wav = raw.with_name(raw.stem + "-clean.wav")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af",
-                    f"aresample={SR},asetrate={SR * speed:.0f},aresample={SR},highpass=f=70,acompressor=threshold=-22dB:ratio=3:attack=4:release=90",
+                    f"aresample={SR},asetrate={SR * speed:.0f},aresample={SR},atempo={tempo},highpass=f=70,acompressor=threshold=-22dB:ratio=3:attack=4:release=90",
                     "-ar", str(SR), "-ac", "1", wav], check=True)
-    return read_wav(wav), [[w, a / speed, b / speed] for w, a, b in json.loads(raw.with_suffix(".json").read_text("utf-8"))]
+    return read_wav(wav), [[w, a / speed / tempo, b / speed / tempo] for w, a, b in json.loads(raw.with_suffix(".json").read_text("utf-8"))]
 
 
-def tighten(samples, words):
+def tighten(samples, words, pause=MAX_PAUSE):
     """Trim both ends and shorten long inner pauses, moving the word times to match."""
     step = SR // 100
     loud = rms_bins(samples, step)
@@ -197,7 +200,7 @@ def tighten(samples, words):
     late = min(0.12, max(0, speech[0] / 100 - words[0][1]))
     cuts = [(0, first)]
     for a, b in zip(speech, speech[1:]):
-        extra = b - a - round(MAX_PAUSE * 100)
+        extra = b - a - round(pause * 100)
         if extra > 0:
             mid = (a + b - extra) // 2
             cuts.append((mid, mid + extra))
@@ -209,7 +212,14 @@ def tighten(samples, words):
 
     def move(t):
         return max(0.0, t - sum(min(max(t * 100 - a, 0), b - a) for a, b in cuts) / 100)
-    return out, [[w, move(a + late), move(b + late)] for w, a, b in words]
+
+    def onset(t):
+        """A word said to start inside a pause starts when the sound comes back."""
+        for a, b in zip(speech, speech[1:]):
+            if b - a > 12 and a / 100 - 0.05 < t < b / 100:
+                return b / 100
+        return t
+    return out, [[w, move(onset(a + late)), move(max(b + late, onset(a + late) + 0.05))] for w, a, b in words]
 
 
 def level(samples, db):
@@ -295,13 +305,14 @@ def mouth(samples):
 
 
 def gap(shot, after):
+    """Room to breathe after a line, in seconds."""
     if after is None:
         return END_CARD
     if shot["set"] != after["set"]:
-        return 0.28
-    if shot["line"].endswith(",") or not after["line"]:
-        return 0.1
-    return 0.16 if shot["speaker"] == after["speaker"] else 0.22
+        return 0.5
+    if shot["line"].endswith(","):  # the sentence carries on in the next shot
+        return 0.2
+    return 0.3 if shot["speaker"] == after["speaker"] else 0.4
 
 
 def build(shots_arg=None):
@@ -314,7 +325,7 @@ def build(shots_arg=None):
     (OUT / "clips").mkdir(parents=True, exist_ok=True)
     look = {who: c["voice"] for who, c in script["cast"].items()}
     told = narration({n: s["line"] for n, s in enumerate(src, 1) if s["speaker"] == "narrator"})
-    acted = {n: speak(s["line"], s["speaker"], look[s["speaker"]], LINE[n][0], n in redo)
+    acted = {n: speak(s.get("say", s["line"]), s["speaker"], look[s["speaker"]], LINE.get(n, ("",))[0], n in redo)
              for n, s in enumerate(src, 1) if s["line"] and n not in told}
     record([sample(who, look[who]) for who in SAMPLE] + list(acted.values()))
     hear(list(acted.values()))
@@ -325,24 +336,25 @@ def build(shots_arg=None):
         shot = {"n": n, "start": r3(t), "end": None, "set": s["set"], "speaker": s["speaker"], "mode": None,
                 "line": s["line"], "clip": None, "clip_start": None, "clip_end": None,
                 "words": [], "captions": [], "mouth": []}
-        length = s["hold_s"]
+        length, lead = s["hold_s"], s.get("lead_s", 0)
         if s["line"]:
-            shot["mode"] = "narration" if s["speaker"] == "narrator" else "dialogue"
-            clip, spoken = tighten(*timed(Path(lines[n]["out"]), STYLE[s["speaker"]][0]))
-            clip = level(clip, STYLE[s["speaker"]][1] + (LINE[n][1] if n in acted else 0))
+            shot["mode"] = "narration" if s["speaker"] in ("narrator", "whisper") else "dialogue"
+            clip, spoken = tighten(*timed(Path(lines[n]["out"]), STYLE[s["speaker"]][0], s.get("tempo", 1)), s.get("pause_s", MAX_PAUSE))
+            clip = level(clip, STYLE[s["speaker"]][1] + (LINE[n][1] if n in LINE else 0))
             path = OUT / "clips" / f"{n:02d}-{s['speaker']}.wav"
             write_wav(path, clip)
             talk = len(clip) / SR
-            length += talk + gap(s, src[n] if n < len(src) else None)
-            words = [[w, t + a, t + min(b, talk)] for w, a, b in script_words(s["line"], spoken)]
-            shot.update(clip=path.relative_to(ROOT).as_posix(), clip_start=r3(t), clip_end=r3(t + talk),
+            length += lead + talk + gap(s, src[n] if n < len(src) else None)
+            said = t + lead
+            words = [[w, said + a, said + min(b, talk)] for w, a, b in script_words(s["line"], spoken)]
+            shot.update(clip=path.relative_to(ROOT).as_posix(), clip_start=r3(said), clip_end=r3(said + talk),
                         words=[{"text": w, "start": r3(a), "end": r3(b)} for w, a, b in words],
-                        mouth=[[r3(t + a), r3(t + b)] for a, b in mouth(clip)])
+                        mouth=[[r3(said + a), r3(said + b)] for a, b in mouth(clip)])
         end = math.ceil((t + length) * FPS - 1e-6) / FPS
         if s["line"]:
             groups = chunks(words)
-            starts = [t] + [g[0][1] for g in groups[1:]]
-            stops = starts[1:] + [min(end, t + talk + 0.3)]
+            starts = [said] + [g[0][1] for g in groups[1:]]
+            stops = starts[1:] + [min(end, said + talk + 0.3)]
             shot["captions"] = [{"text": " ".join(w[0] for w in g), "start": r3(a), "end": r3(b)}
                                 for g, a, b in zip(groups, starts, stops)]
             print(f"{n:2} {shot['mode']:9} {s['speaker']:6} {talk:5.2f}s {len(words) / talk:4.1f} w/s  "
