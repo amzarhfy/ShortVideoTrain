@@ -691,12 +691,14 @@ CAST.Edmund = { -- the mayor at 25: his moustache, a thinner suit and all his ha
 }
 
 CAST.Boy = {
-	skin = rgb(255, 208, 168), torso = rgb(238, 226, 200), legs = rgb(58, 104, 176), HairAccessory = "117321415395986", move = V3(0, 0.46, 0.06), hairScale = 0.9, scale = 0.7,
+	skin = rgb(255, 208, 168), torso = rgb(238, 226, 200), legs = rgb(58, 104, 176), HairAccessory = "88463720645691", hairTint = V3(1.5, 1.25, 1.1), move = V3(0, 0.14, 0.03), hairScale = V3(0.82, 0.96, 0.92), scale = 0.7,
 	iris = rgb(122, 78, 42), eyeW = 112, eyeH = 138, eyeX = 112, eyeY = -62, browDy = 84, mouthDy = 14, browColor = rgb(112, 68, 30), faces = { "neutral", "happy", "sad", "shocked", "worried", "talking" },
-	under = function(g) -- rosy cheeks, and chocolate only round the mouth, or it reads as a rash
-		local choc = rgb(112, 64, 38)
-		for _, s in { -1, 1 } do oval(g, s * 212, 62, 104, 62, rgb(255, 150, 130)).BackgroundTransparency = 0.5 end
-		for _, c in { { 74, 168, 92, 58 }, { 112, 146, 46, 40 }, { -84, 184, 54, 36 } } do oval(g, c[1], c[2], c[3], c[4], choc) end
+	under = function(g)
+		local choc, cream = rgb(104, 58, 34), rgb(255, 236, 226)
+		for _, c in { { -225, 60, 150, 96, cream }, { -285, 104, 84, 64, choc }, { -190, 116, 90, 60, rgb(244, 150, 170) }, { 232, 84, 140, 84, choc }, { 190, 128, 84, 64, cream }, { 286, 44, 70, 54, rgb(244, 150, 170) },
+			{ 30, 20, 60, 44, cream }, { -120, 236, 110, 60, choc }, { 70, 262, 130, 62, cream }, { 150, 226, 56, 44, choc }, { -40, 282, 50, 36, rgb(244, 150, 170) }, { -262, 190, 30, 26, cream }, { 268, 186, 32, 26, choc } } do
+			oval(g, c[1], c[2], c[3], c[4], c[5])
+		end
 	end,
 	extra = function(m)
 		local blue, dark = rgb(58, 104, 176), rgb(36, 68, 124)
