@@ -19,8 +19,8 @@ local function prop(name)
 			s.MeshType, s.Parent = mesh, p
 		end
 		p.CFrame, p.Parent = grip.CFrame * cf, m
-		local w = Instance.new("WeldConstraint")
-		w.Part0, w.Part1, w.Parent = grip, p, p
+		local w = Instance.new("Weld") -- a WeldConstraint would leave the piece behind when the grip jumps to a hand
+		w.Part0, w.Part1, w.C0, w.Parent = grip, p, cf, p
 		return p
 	end
 end
