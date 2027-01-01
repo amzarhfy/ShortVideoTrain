@@ -145,4 +145,4 @@ NARRATOR: In this town, there was only ever one Seamstress.
 > Black.
 
 NARRATOR: Now there are two.
-> Snip.
+> Her red eyes open in the dark. Then a second pair, below them. Snip. Black. A whisper: hold still.
