@@ -514,7 +514,7 @@ local function openMouth(g, y, w, h, threads) -- flat-topped mouth with teeth, h
 	local function m(dy, ww, hh, color) return box(win, w / 2 + 10, dy, ww, hh, color) end
 	m(0, w, 2 * h, THREAD)
 	m(0, w - 18, 2 * h - 18, rgb(40, 0, 8))
-	m(h, w * 0.5, h * 0.7, rgb(190, 30, 44))
+	m(h * 0.68, w * 0.42, h * 0.38, rgb(200, 60, 70))
 	local inner = clip(win, 19, 0, w - 18, h * 0.34)
 	box(inner, (w - 18) / 2, 0, w - 18, 2 * h - 18, rgb(225, 215, 205))
 	line(g, 300 - w / 2, y, 300 + w / 2, y, 12, THREAD)

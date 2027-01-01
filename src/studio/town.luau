@@ -316,8 +316,8 @@ local function house(o)
 	begin(o.name)
 	local w, H, det = o.w, o.H or 10, o.detail
 	local h = o.floors * H + (o.extra or 0)
-	local F = facade(o.side, o.z, o.setback)
-	local toCam = -o.side * -1 -- local x direction that points at the camera (+z)
+	local F = o.frame or facade(o.side, o.z, o.setback)
+	local toCam = o.side -- local x direction that points at the camera (+z)
 	P(V(w, h, 14), F * C(0, h / 2, -7), o.color, M.Plaster)
 	P(V(w, 2, 0.4), F * C(0, 1, 0), STONE2, M.Limestone)
 	P(V(w, 0.2, 0.55), F * C(0, 2.1, 0), STONE, M.Limestone)
@@ -354,10 +354,10 @@ end
 
 ---------------------------------------------------------------- ground
 begin("Ground")
-local road = P(V(26, 2, 164), C(0, -1, -50), rgb(214, 196, 160), M.Limestone)
+local road = P(V(26, 2, 176), C(0, -1, -44), rgb(214, 196, 160), M.Limestone)
 road.Name, road.CanCollide = "Street", true
 local tex = Instance.new("Texture")
-tex.Face, tex.Texture, tex.StudsPerTileU, tex.StudsPerTileV, tex.Color3 = "Top", IMG.pave, 5, 5, Color3.new(1.42, 1.19, 0.86)
+tex.Face, tex.Texture, tex.StudsPerTileU, tex.StudsPerTileV, tex.Color3 = "Top", IMG.pave, 5, 5, Color3.new(1.2, 1.02, 0.76)
 tex.Parent = road
 P(V(600, 1, 500), C(0, -2.2, -120), rgb(196, 176, 130), M.Sandstone).CastShadow = false
 for _, s in { -1, 1 } do -- drain line and kerb stones at the foot of the houses
@@ -378,6 +378,10 @@ local function plan(F, H, d)
 	door(F, 2.9, 3.4, 7.6, true, WOOD)
 	window(F, -3.2, 3, 3, 4.6, { grille = true, detail = d })
 	balcony(F, 0, H + 0.6, 8, d, "red", GREENS)
+end
+
+for i, b in { { -17, 3, OCHRE }, { 0, 2, CORAL }, { 17, 3, CREAM } } do -- row that closes the street behind the camera
+	house { name = "Back" .. i, side = 1, frame = C(b[1], 0, 37) * A(0, PI, 0), w = 17, floors = b[2], extra = i, color = b[3], detail = 1, build = plan }
 end
 
 -- left side, near to far
@@ -569,7 +573,13 @@ end
 local function lamp(x, z) clone(TKit.Lamp3, C(x, 0, z), 0.72) end
 local function bench(x, z, side) clone(Kit.Bench, C(x, 0, z) * A(0, side * -PI / 2, 0), 0.78) end
 local function car(x, z, yaw, paint)
-	local m = clone(Kit.Car, C(x, 0, z) * A(0, yaw, 0), 0.95)
+	local s = 0.85
+	local m = clone(Kit.Car, C(x, 0.7, z) * A(0, yaw, 0), s)
+	local axle = C(x, 1.15, z) * A(0, yaw, 0)
+	for _, sx in { -1, 1 } do for _, az in { -4.75, 4.1 } do -- the store model has no wheels
+		P(V(0.8, 2.3, 2.3), axle * C(sx * 2.75 * s, 0, az * s), rgb(24, 24, 26), M.Rubber, "Cylinder")
+		P(V(0.86, 1.35, 1.35), axle * C(sx * 2.75 * s, 0, az * s), rgb(206, 208, 212), M.Metal, "Cylinder")
+	end end
 	for _, d in m:GetDescendants() do
 		if d.Name:find("badge") or d.Name:find("_Plane") or d.Name:find("dash") then d:Destroy()
 		elseif d:IsA("BasePart") and d.Name == "paint" then d.Color = paint end

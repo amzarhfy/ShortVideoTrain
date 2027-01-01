@@ -293,7 +293,7 @@ local CAST = {
 		extra = function(m) widen(m, 2.4, 1.3) apronSkirt(m, rgb(214, 212, 198), rgb(150, 150, 140), 210) end,
 	},
 	TownA = { -- grandmother in lilac
-		skin = rgb(255, 214, 184), Shirt = 6258389026, Pants = 17629707094, HairAccessory = "134988931540034", move = Vector3.new(0, 0.12, 0.02),
+		skin = rgb(255, 214, 184), Shirt = 6258389026, Pants = 6232418886, HairAccessory = "134988931540034", move = Vector3.new(0, 0.12, 0.02),
 		FaceAccessory = "13794874676", browColor = rgb(150, 146, 146), faces = TOWN,
 	},
 	TownB = { -- young man, curls, sailor stripes

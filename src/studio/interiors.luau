@@ -165,7 +165,7 @@ section(office, "Walls", function(m)
 			for y = 6.3, 11.4, 2.4 do P(m, V(0.2, 0.2, 0.05), x, y, -9.95, GOLD, M.Metal, 0, 0, 45) end
 		end
 	end
-	for s = -1, 1, 2 do for z = -8.5, 14, 2.5 do P(m, V(0.06, 7.6, 1.25), s * 11.99, 8.4, z, PAPER2, M.Fabric) end end
+	for z = -8.5, 14, 2.5 do P(m, V(0.06, 7.6, 1.25), -11.99, 8.4, z, PAPER2, M.Fabric) end
 end)
 section(office, "Panelling", function(m)
 	local function run(len, x, z, ry, n) -- a wainscot run centred at x, z
@@ -347,18 +347,17 @@ section(office, "StringDrawer", function(m) -- clue: offcuts of balloon string
 	for s = -1, 1, 2 do P(m, V(0.1, 0.5, 0.8), x + s * 0.92, y - 0.04, -1.2, DARK, M.Wood) end
 	P(m, V(1.9, 0.08, 0.8), x, y - 0.28, -1.2, DARK, M.Wood)
 	P(m, V(2, 0.66, 0.05), x, y, -1.38, rgb(20, 10, 8), M.Wood)
-	for i = 1, 12 do
-		local sx = x + rng:NextNumber(-0.75, 0.75)
-		local pts = { V(sx, y + 0.1, -1.25), V(sx + rng:NextNumber(-0.2, 0.2), y + rng:NextNumber(0.34, 0.5), -0.95) }
-		if i <= 8 then
-			local d = rng:NextNumber(0.5, 1.15)
-			table.insert(pts, V(sx + rng:NextNumber(-0.15, 0.15), y + 0.34, -0.66))
-			table.insert(pts, V(sx + rng:NextNumber(-0.2, 0.2), y - d * 0.5, -0.56))
-			table.insert(pts, V(sx + rng:NextNumber(-0.35, 0.35), y - d, -0.52))
-		else
-			table.insert(pts, V(sx + rng:NextNumber(-0.5, 0.5), y + 0.28, -0.9))
+	for i = 1, 11 do
+		local sx, hang = x + rng:NextNumber(-0.75, 0.75), i <= 7
+		local p0, p1, p2, p3 = V(sx, y + 0.1, -1.25), V(sx + rng:NextNumber(-0.3, 0.3), y + 0.75, -0.85), V(sx + rng:NextNumber(-0.5, 0.5), y + 0.5, -0.4),
+			V(sx + rng:NextNumber(-0.5, 0.5), y - rng:NextNumber(0.5, 1.1), -0.5)
+		if not hang then p2, p3 = V(sx + rng:NextNumber(-0.6, 0.6), y + 0.7, -0.9), V(sx + rng:NextNumber(-0.6, 0.6), y + 0.2, -1) end
+		local pts, n = {}, hang and 7 or 4
+		for k = 0, n do -- cubic curve over the drawer front
+			local u = k / n
+			pts[k + 1] = p0 * (1 - u) ^ 3 + p1 * (3 * u * (1 - u) ^ 2) + p2 * (3 * u * u * (1 - u)) + p3 * u ^ 3
 		end
-		rope(m, 0.05, i % 4 == 0 and rgb(214, 40, 40) or rgb(250, 244, 226), pts)
+		rope(m, 0.04, i % 4 == 0 and rgb(214, 40, 40) or rgb(250, 244, 226), pts)
 	end
 end)
 section(office, "DeskProps", function(m)
@@ -379,19 +378,16 @@ section(office, "DeskProps", function(m)
 end)
 section(office, "Glass", function(m) -- murky water; move with Glass:PivotTo
 	local x, z = 1.15, -2.3
-	local shell = can(m, 1, 1.45, x, TOP + 0.02, z, rgb(214, 236, 240))
-	shell.Transparency, shell.CastShadow, shell.Name = 0.9, false, "Shell"
-	can(m, 0.84, 0.86, x, TOP + 0.12, z, rgb(78, 46, 16)).Name = "Water"
-	can(m, 0.86, 0.22, x, TOP + 0.11, z, rgb(36, 22, 10)).Name = "Sludge"
-	can(m, 0.84, 0.03, x, TOP + 0.98, z, rgb(92, 62, 26)).Name = "Scum"
+	local shell = can(m, 1, 1.45, x, TOP + 0.02, z, rgb(214, 236, 240), M.Glass)
+	shell.Transparency, shell.CastShadow, shell.Name = 0.6, false, "Shell"
+	can(m, 0.84, 0.86, x, TOP + 0.12, z, rgb(96, 62, 26), M.Mud).Name = "Water"
+	can(m, 0.86, 0.22, x, TOP + 0.11, z, rgb(50, 32, 16), M.Mud).Name = "Sludge"
+	can(m, 0.84, 0.03, x, TOP + 0.98, z, rgb(112, 78, 36), M.Mud).Name = "Scum"
 	for i = 1, 6 do local a = i * 2.4 P(m, V(0.07, 0.05, 0.07), x + math.cos(a) * 0.2, TOP + 1.02, z + math.sin(a) * 0.2, rgb(40, 44, 14), nil, 0, i * 40, 0) end
-	shell.Reflectance = 0.08
 	for _, e in { { "Base", 0.02, 0.07 }, { "Rim", 1.43, 0.04 } } do
 		local p = can(m, 1.01, e[3], x, TOP + e[2], z, rgb(214, 236, 240))
 		p.Name, p.Transparency = e[1], 0.6
 	end
-	local glint = P(m, V(0.07, 1.1, 0.02), x - 0.26, TOP + 0.76, z + 0.45, rgb(255, 255, 255))
-	glint.Name, glint.Transparency = "Glint", 0.45
 	m.PrimaryPart = shell
 end)
 section(office, "ScissorStand", function(m)
@@ -437,12 +433,12 @@ section(office, "Corner", function(m) -- town banner beside the window
 	disk(m, 1, 0.22, 9.6, 8, -8.3, CREAM, M.Fabric)
 end)
 section(office, "Lights", function(m)
-	light(m, "SpotLight", 4.5, 10.5, 7, { Color = rgb(255, 214, 160), Brightness = 0.9, Range = 36, Angle = 85, Shadows = true }, V(-1, 3.5, -5))
-	light(m, "PointLight", -7, 7, 6, { Color = rgb(255, 200, 160), Brightness = 0.7, Range = 24 })
-	light(m, "PointLight", 1.5, 5, 0, { Color = rgb(255, 214, 176), Brightness = 0.28, Range = 12 }) -- Juno's face in reverse angles
+	light(m, "SpotLight", 4.5, 10.5, 7, { Color = rgb(255, 214, 160), Brightness = 0.8, Range = 36, Angle = 85, Shadows = true }, V(-1, 3.5, -5))
+	light(m, "PointLight", -7, 7, 6, { Color = rgb(255, 200, 160), Brightness = 0.5, Range = 24 })
+	light(m, "PointLight", 1.5, 5, 0, { Color = rgb(255, 214, 176), Brightness = 0.18, Range = 12 }) -- Juno's face in reverse angles
 	light(m, "PointLight", -0.6, 9.6, -2.5, { Color = rgb(255, 196, 110), Brightness = 0.5, Range = 18 })
 	light(m, "SpotLight", WX + 0.5, 9.5, -12, { Color = rgb(190, 220, 255), Brightness = 1.6, Range = 24, Angle = 70, Shadows = true }, V(-1, 2.5, -3))
-	light(m, "PointLight", 4.3, 6, -3.2, { Color = rgb(255, 170, 80), Brightness = 0.5, Range = 9 })
+	light(m, "PointLight", 4.3, 6, -3.2, { Color = rgb(255, 170, 80), Brightness = 0.25, Range = 9 })
 end)
 
 ---------------------------------------------------------------- BAKERY
