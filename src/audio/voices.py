@@ -181,13 +181,13 @@ def narration(lines):
     return jobs
 
 
-def timed(raw, speed):
+def timed(raw, speed, tempo=1.0):
     """Cleaned samples at the final speed and [word, start, end] of each word heard in them."""
     wav = raw.with_name(raw.stem + "-clean.wav")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af",
-                    f"aresample={SR},asetrate={SR * speed:.0f},aresample={SR},highpass=f=70,acompressor=threshold=-22dB:ratio=3:attack=4:release=90",
+                    f"aresample={SR},asetrate={SR * speed:.0f},aresample={SR},atempo={tempo},highpass=f=70,acompressor=threshold=-22dB:ratio=3:attack=4:release=90",
                     "-ar", str(SR), "-ac", "1", wav], check=True)
-    return read_wav(wav), [[w, a / speed, b / speed] for w, a, b in json.loads(raw.with_suffix(".json").read_text("utf-8"))]
+    return read_wav(wav), [[w, a / speed / tempo, b / speed / tempo] for w, a, b in json.loads(raw.with_suffix(".json").read_text("utf-8"))]
 
 
 def tighten(samples, words, pause=MAX_PAUSE):
@@ -339,7 +339,7 @@ def build(shots_arg=None):
         length, lead = s["hold_s"], s.get("lead_s", 0)
         if s["line"]:
             shot["mode"] = "narration" if s["speaker"] in ("narrator", "whisper") else "dialogue"
-            clip, spoken = tighten(*timed(Path(lines[n]["out"]), STYLE[s["speaker"]][0]), s.get("pause_s", MAX_PAUSE))
+            clip, spoken = tighten(*timed(Path(lines[n]["out"]), STYLE[s["speaker"]][0], s.get("tempo", 1)), s.get("pause_s", MAX_PAUSE))
             clip = level(clip, STYLE[s["speaker"]][1] + (LINE[n][1] if n in LINE else 0))
             path = OUT / "clips" / f"{n:02d}-{s['speaker']}.wav"
             write_wav(path, clip)

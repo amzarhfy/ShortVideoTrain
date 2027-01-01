@@ -28,7 +28,7 @@ MUSIC = [
     (17, 22, "Heartbreaking", 0, -7),
     (23, 29, "Stay the Course", 0, -6),
     # shot 30, the reveal, has no music
-    (31, 35, "Reign Supreme", 43.8, -3),  # its swell peaks at 59.5-60.5 s: time that to the Seamstress's last word
+    (31, 35, "Reign Supreme", 42.5, -3),  # its swell peaks at 59.5-60.5 s: time that to the Seamstress's last word
 ]
 # shot, seconds from its start, effect, dB
 CUES = [
@@ -41,13 +41,13 @@ CUES = [
     (13, 0.3, "balloon", -13),
     (14, 0.45, "snip", -5),
     (14, 0.95, "whoosh", -19),
-    (16, 3.6, "snip", -7),
+    (16, 3.85, "snip", -7),
     (17, -0.22, "whoosh", -15),
     (19, -0.22, "whoosh", -17),
     (20, -0.22, "whoosh", -17),
     (23, -0.22, "whoosh", -13),
     (23, 0.0, "murmur", -19),
-    (25, 0.85, "whoosh", -14),
+    (25, 1.1, "whoosh", -14),
     (26, 0.05, "gasp", -9),
     (26, 0.35, "murmur", -15),
     (30, 0.3, "balloon", -8),
@@ -59,7 +59,8 @@ CUES = [
     (32, 1.5, "heartbeat", -11),
     (33, 1.9, "heartbeat", -10),
     (34, 0.1, "heartbeat", -9),
-    (34, 3.6, "heartbeat", -8),
+    (34, 1.95, "heartbeat", -8),
+    (34, 4.25, "heartbeat", -7),
     (35, 0.1, "snip", -7),
     (35, 3.15, "snip", -4),
     (35, 3.25, "boom", -3),
