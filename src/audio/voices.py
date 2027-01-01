@@ -25,7 +25,7 @@ timeline.json
     mouth[]               [open_from, open_to] pairs; closed at all other times. Steps of 1/12 s.
                           Given for narration too, so check `mode` before using it
 """
-import argparse, array, difflib, hashlib, json, math, random, re, subprocess, wave
+import argparse, array, difflib, hashlib, json, math, os, random, re, subprocess, wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,9 +40,9 @@ MAX_PAUSE = 0.26  # longer pauses inside a line are shortened to this
 # VoiceStudio (github.com/debpalash/VoiceStudio) must be running. VoxCPM2's weights are Apache-2.0, so videos may earn money;
 # VoiceStudio's default model is non-commercial, so don't switch to it.
 API = "http://127.0.0.1:3900"
-ENGINE = "voxcpm2"
-# speed, level dB
-STYLE = {"narrator": (1.0, 0), "juno": (1.0, 0), "mayor": (1.0, 0), "mom": (1.0, -1.5), "dad": (1.0, -1), "seamstress": (1.0, 0)}
+ENGINE = Path(os.path.expandvars(r"%APPDATA%/OmniVoice/engines/voxcpm2/voxcpm2/.venv/Scripts/python.exe"))  # runs speak.py
+# speed (raises the pitch with it, like the viral narrator: a deep voice at 1.4x), level dB
+STYLE = {"narrator": (1.4, 0), "juno": (1.0, 0), "mayor": (1.0, 0), "mom": (1.0, -1.5), "dad": (1.0, -1), "seamstress": (1.0, 0)}
 # What each character says once, to make the sample that every later line copies the voice from.
 SAMPLE = {
     "narrator": "There's a town by the sea where nobody can keep a secret. Stay with me, because it gets stranger.",
@@ -55,36 +55,36 @@ SAMPLE = {
 SEED = {"narrator": 7, "juno": 7, "mayor": 7, "mom": 7, "dad": 7, "seamstress": 7}
 # How each line is acted: direction, extra level dB.
 LINE = {
-    1: ("hushed, drawing the listener in", 0),
-    2: ("quick, matter-of-fact storytelling", 0),
-    3: ("quick, ominous at the end", 0),
-    4: ("amused", 0),
-    5: ("deadpan, dry humour", 0),
-    6: ("amused, a little amazed", 0),
-    7: ("deadpan, dry humour", 0),
-    8: ("slower, sincere, intrigued", 0),
-    9: ("suspicious, lowering his voice", 0),
-    10: ("booming, overjoyed, welcoming", 0),
-    11: ("smooth, sly, persuasive", 0),
-    12: ("flat, unimpressed, deadpan", 0),
-    13: ("savouring the word, smug", 0),
-    15: ("shocked, quiet", 0),
-    16: ("cold, quiet threat", 0),
-    17: ("tired, gentle, avoiding the question", 0),
-    18: ("sad, quiet", -1),
-    19: ("tender, smiling", 0),
-    20: ("fragile, hopeful, asking", -1),
-    21: ("guarded, soft, voice catching", 0),
-    23: ("grave", 0),
-    24: ("teasing, smug, close to her ear", 0),
-    25: ("angry, loud, accusing", 1),
-    27: ("furious, snarling", 1),
-    28: ("whispering, cruel", -2),
-    29: ("certain, defiant", 0),
-    31: ("tearful, voice breaking, almost whispering", -1.5),
-    33: ("soft, smiling, menacing", 0),
-    34: ("hushed, ominous, slow", 0),
-    35: ("delighted, purring, sinister", 0),
+    1: ("hushed and mysterious, leaning in to share a secret, drawn out", 0),
+    2: ("building suspense, voice rising", 0),
+    3: ("dramatic, ominous, heavy stress on forever, pitch falling at the end", 0),
+    4: ("delighted, gossiping, amused emphasis on nine", 0),
+    5: ("mocking, playfully imitating him", 0),
+    6: ("astonished, laughing in disbelief, strong emphasis on forty", 0),
+    7: ("very sarcastic, mocking, rolling his eyes", 0),
+    8: ("intrigued, slowing down, strong emphasis on never", 0),
+    9: ("suspicious, conspiratorial, voice dropping", 0),
+    10: ("booming, overjoyed, singing the words, huge welcoming smile", 0),
+    11: ("smooth, sly, honeyed, persuasive", 0),
+    12: ("flat, unimpressed, sharp teenage attitude", 0),
+    13: ("savouring every syllable, smug, chuckling", 0),
+    15: ("gasping, shocked, horrified whisper", 0),
+    16: ("ice cold, slow menacing threat", 0),
+    17: ("nervous, tired sigh, too cheerful, hiding something", 0),
+    18: ("heartbroken, quiet, sighing", -1),
+    19: ("warm, tender, smiling, full of love", 0),
+    20: ("fragile, hopeful, pleading, close to tears", -1),
+    21: ("guarded, voice cracking with guilt", 0),
+    23: ("grave, slow, dramatic", 0),
+    24: ("teasing, gleeful, smug, taunting", 0),
+    25: ("shouting, furious, accusing", 1),
+    27: ("exploding with rage, snarling", 1),
+    28: ("cruel whisper, slow, enjoying it", -2),
+    29: ("defiant, strong, voice rising with courage", 0),
+    31: ("crying, voice breaking, sobbing whisper", -1.5),
+    33: ("soft, sweet, smiling, deeply menacing", 0),
+    34: ("ominous, slow, chilling, building dread", 0),
+    35: ("delighted, giggling, purring, sinister and playful", 0),
 }
 
 
@@ -139,28 +139,34 @@ def cached(*key):
     return OUT / "raw" / (hashlib.sha1("|".join(map(str, key)).encode()).hexdigest()[:12] + ".wav")
 
 
-def sample(who, look, seed=None):
-    """One clip in a voice made up from a description; it fixes that character's voice for every line."""
-    seed = SEED[who] if seed is None else seed
-    path = cached("sample", who, look, SAMPLE[who], seed)
-    if not path.exists():
-        post("/generate", path, text=SAMPLE[who], instruct=look, engine=ENGINE, language="en", seed=seed)
-    return path
+def sample(who, look):
+    """The job for one clip in a voice made up from a description; it fixes that character's voice for every line."""
+    return {"text": SAMPLE[who], "how": look, "ref": None, "seed": SEED[who],
+            "out": str(cached("sample", who, look, SAMPLE[who], SEED[who], "int8"))}
 
 
-def speak(text, who, look, direction, speed, redo=False):
-    """One acted line as VoiceStudio made it, cached by everything that changes the sound."""
-    voice = sample(who, look)
-    raw = cached(text, voice.name, direction, speed)
-    if redo or not raw.exists():
-        post("/generate", raw, text=text, ref_audio=voice, instruct=direction, engine=ENGINE, language="en",
-             speed=speed, seed=11 if not redo else random.randrange(10**6))
-        raw.with_suffix(".json").unlink(missing_ok=True)
-    return raw
+def speak(text, who, look, direction, redo=False):
+    """The job for one acted line, cached by everything that changes the sound."""
+    voice = sample(who, look)["out"]
+    raw = cached(text, Path(voice).name, direction, "int8")
+    if redo:
+        for old in (raw, raw.with_suffix(".json")):
+            old.unlink(missing_ok=True)
+    return {"text": text, "how": direction, "ref": voice, "seed": random.randrange(10**6) if redo else 11, "out": str(raw)}
 
 
-def timed(raw, text):
-    """Cleaned samples and [word, start, end] of each word heard in them."""
+def record(jobs):
+    """Make the clips that don't exist yet."""
+    if all(Path(j["out"]).exists() for j in jobs):
+        return
+    todo = OUT / "raw/jobs.json"
+    todo.write_text(json.dumps(jobs), "utf-8")
+    subprocess.run([ENGINE, "-u", ROOT / "src/audio/speak.py", todo], check=True,
+                   env={**os.environ, "HF_HUB_OFFLINE": "1", "PYTHONUTF8": "1"})
+
+
+def timed(raw, text, speed=1.0):
+    """Cleaned samples at the final speed and [word, start, end] of each word heard in them."""
     meta = raw.with_suffix(".json")
     if not meta.exists():
         heard = json.loads(post("/v1/audio/transcriptions", file=raw, language="en", prompt=text,
@@ -168,9 +174,9 @@ def timed(raw, text):
         meta.write_text(json.dumps([[w["word"].strip(), w["start"], w["end"]] for w in heard["words"]]), "utf-8")
     wav = raw.with_name(raw.stem + "-clean.wav")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af",
-                    "highpass=f=70,acompressor=threshold=-22dB:ratio=3:attack=4:release=90",
+                    f"aresample={SR},asetrate={SR * speed:.0f},aresample={SR},highpass=f=70,acompressor=threshold=-22dB:ratio=3:attack=4:release=90",
                     "-ar", str(SR), "-ac", "1", wav], check=True)
-    return read_wav(wav), json.loads(meta.read_text("utf-8"))
+    return read_wav(wav), [[w, a / speed, b / speed] for w, a, b in json.loads(meta.read_text("utf-8"))]
 
 
 def tighten(samples, words):
@@ -298,9 +304,9 @@ def build(shots_arg=None):
         a, b = parse_shots(shots_arg, len(src))
         redo = range(a, b + 1)
     (OUT / "clips").mkdir(parents=True, exist_ok=True)
-    # record everything first: switching between the voice and the listening model is slow
-    takes = {n: speak(s["line"], s["speaker"], script["cast"][s["speaker"]]["voice"], LINE[n][0], STYLE[s["speaker"]][0], n in redo)
-             for n, s in enumerate(src, 1) if s["line"]}
+    look = {who: c["voice"] for who, c in script["cast"].items()}
+    lines = {n: speak(s["line"], s["speaker"], look[s["speaker"]], LINE[n][0], n in redo) for n, s in enumerate(src, 1) if s["line"]}
+    record([sample(who, look[who]) for who in dict.fromkeys(s["speaker"] for s in src if s["line"])] + list(lines.values()))
     shots, t = [], 0.0
     r3 = lambda x: round(x, 3)
     for n, s in enumerate(src, 1):
@@ -310,7 +316,7 @@ def build(shots_arg=None):
         length = s["hold_s"]
         if s["line"]:
             shot["mode"] = "narration" if s["speaker"] == "narrator" else "dialogue"
-            clip, spoken = tighten(*timed(takes[n], s["line"]))
+            clip, spoken = tighten(*timed(Path(lines[n]["out"]), s["line"], STYLE[s["speaker"]][0]))
             clip = level(clip, STYLE[s["speaker"]][1] + LINE[n][1])
             path = OUT / "clips" / f"{n:02d}-{s['speaker']}.wav"
             write_wav(path, clip)
