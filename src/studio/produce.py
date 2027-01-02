@@ -82,7 +82,7 @@ def join(files, need):
     return out
 
 
-def produce(chosen, out):
+def produce(chosen, out, only_film=False):
     shots = load(chosen)[0]
     scene = scenes()
     code = DIRECTOR + str(SLOW) + scene[0] + "".join(f.read_text("utf-8") for f in sorted(HERE.glob("*.luau")) if not f.name.startswith("scene"))
@@ -102,6 +102,8 @@ def produce(chosen, out):
                     raise SystemExit(f"shots {file.name[:5]}: the recording is incomplete; run this again, or lower LONGEST")
                 half.replace(file)
     video = join(files, frames(shots))
+    if only_film:
+        return
     subprocess.run([sys.executable, ROOT / "src/audio/mix.py", video, "--shots", f"{shots[0]['n']}-{shots[-1]['n']}", "-o", out], check=True)
 
 
@@ -132,5 +134,6 @@ if __name__ == "__main__":
     ap.add_argument("--shots", help="A-B; default all")
     ap.add_argument("-o", "--out", default=ROOT / ("renders/final.mp4" if EPISODE == "004" else f"renders/final-{EPISODE}.mp4"))
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--film", action="store_true", help="only film and join; src/audio/parts.py does the rest for episode 005")
     a = ap.parse_args()
-    check() if a.check else produce(a.shots, a.out)
+    check() if a.check else produce(a.shots, a.out, a.film)
