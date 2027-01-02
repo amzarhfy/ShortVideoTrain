@@ -30,7 +30,7 @@ local ONLY = nil -- "set" or "fx" rebuilds only that half
 --     light = where its light stands: put it about 9 studs from the people, not up in the sky. power (1; 0.55 on faces in "starry"), range (50),
 --     mirror = { { y, z0, z1, x0, x1, count, power, wide, thick, bend } }: its light lying broken on water or wet ground from z0 (near) to z1,
 --     eye = the camera (needed for the mirror),
---     again = seconds: start again and again; `at` and the colours may then be functions of the round number }
+--     again = seconds (at least rise + life): start again and again; `at` and the colours may then be functions of the round number }
 -- finale { } made for this set: nine fireworks that fill the sky for ever, at any t. Options: eye = the camera, seam = x where the roof ends
 --     (3700 joined, 3698 apart), front = true puts them behind the two people (camera at -Z), power = of the light on them (1) }
 -- stars { from, to = two corners of a box, count (90), size (1), power (1) } twinkling, on top of the look's own stars.
@@ -456,6 +456,7 @@ function FX.firework(folder, o)
 	local at, color, pale, from -- set at the start of every step, as `again` can change them
 	local willow = o.style == "willow"
 	local n, rise, life = o.stars or 80, o.rise or 1.1, o.life or (willow and 4.2 or 2.8)
+	assert(not o.again or rise + life <= o.again + 1e-6, "again must be at least rise + life")
 	local k, drop, long = willow and 1.5 or 2.4, size * (willow and 0.085 or 0.05), willow and 1.3 or 0.75
 	local fine = size / 14
 	local stars, glitter, mirrors = {}, {}, {}
@@ -539,9 +540,10 @@ function FX.firework(folder, o)
 			local wave = noise(t * 1.1, d.seed, d.u * 5)
 			local w = far * 0.06 * (m.wide or 1) * (0.45 + 0.9 * math.abs(noise(t * 1.7, d.seed + 7)) + 0.3 * sin(d.u * pi))
 			x += wave * far * 0.05
-			local x0, x1 = math.max(x - w, m.x0 or -1e9), math.min(x + w, m.x1 or 1e9)
+			x = clamp(x, (m.x0 or -1e9) + w, (m.x1 or 1e9) - w)
+			local x0, x1 = x - w, x + w
 			local v = math.min(1, level * (m.power or 1.5) * clamp(0.65 + 0.9 * noise(t * 2.3, d.seed + 3), 0.1, 1))
-			d.b.Enabled = x1 - x0 > 0.05 and v > 0.01
+			d.b.Enabled = v > 0.01
 			if d.b.Enabled then
 				d.a0.CFrame, d.a1.CFrame = CFrame.fromMatrix(V3(x0, m.y, z), V3(1, 0, 0), V3(0, 0, -1)), CFrame.fromMatrix(V3(x1, m.y, z), V3(1, 0, 0), V3(0, 0, -1))
 				local wide = far * far * 0.0006 * (m.thick or 1) * d.fat -- a flat line far away needs more depth to be seen
@@ -600,7 +602,7 @@ function FX.finale(folder, o)
 	o = o or {}
 	local mid, seam, side = o.at or V3(3700, 0, 0), o.seam or 3700, o.front and 1 or -1
 	local eye = o.eye or V3(3699.6, 7.6, 25)
-	local sea, wet = { y = -2.9, z0 = -16, z1 = -150 }, { y = 0.07, z0 = 14, z1 = -6, x0 = 3680, x1 = seam, count = 9, power = 0.9, bend = 1, thick = 1.5, wide = 1.3 }
+	local sea, wet = { y = -2.9, z0 = -16, z1 = -150, count = 14, thick = 1.3 }, { y = 0.07, z0 = 14, z1 = -6, x0 = 3680, x1 = seam, count = 9, power = 0.9, bend = 1, thick = 1.5, wide = 1.3 }
 	local GOLD, ROSE, BLUE, VIOLET, MINT, CORAL = rgb(255, 128, 24), rgb(255, 44, 110), rgb(56, 110, 255), rgb(150, 60, 255), rgb(30, 210, 170), rgb(255, 74, 44)
 	local turn = { GOLD, ROSE, BLUE, GOLD, VIOLET, MINT, GOLD, CORAL }
 	local slots = { -- x, y, how far away, size, style, seconds into the round
@@ -612,7 +614,7 @@ function FX.finale(folder, o)
 			at = function(n) return mid + V3(k[1] + 7 * (rnd(i, n) - 0.5), k[2] + 7 * (rnd(i, n, 2) - 0.5), side * k[3]) end,
 			color = function(n) return k[5] and GOLD or turn[(i * 3 + n * 5) % 8 + 1] end,
 			color2 = function(n) return turn[(i + n * 3) % 8 + 1] end,
-			when = k[6], again = 4, size = k[4], style = k[5], life = k[5] and 3.6 or 2.7, stars = k[4] > 14 and 72 or 52, glitter = 14, seed = i, eye = eye, bright = o.bright,
+			when = k[6], again = 4, size = k[4], style = k[5], life = k[5] and 2.9 or 2.7, stars = k[4] > 14 and 72 or 52, glitter = 14, seed = i, eye = eye, bright = o.bright,
 			light = mid + V3(k[1] * 0.35, 12, i % 3 == 0 and 9 or side * 9), power = (o.power or 1) * k[4] / 26,
 			mirror = not o.front and { sea, k[4] > 11 and wet or nil } or nil })
 	end

@@ -417,10 +417,11 @@ local function person(P, who, x, y, S, box, names, night)
 	local holder, Q = P.group(0, 0, box.X, box.Y)
 	local function layer(front)
 		z += 1
+		model.Faces.Archivable = false -- thousands of pieces that this copy does not need
 		local v, m, c = Instance.new("ViewportFrame"), model:Clone(), Instance.new("Camera")
 		v.Size, v.BackgroundTransparency, v.ZIndex, v.Parent = off(box.X, box.Y), 1, z, holder
 		v.Ambient, v.LightColor, v.LightDirection = if night then rgb(206, 190, 196) else rgb(222, 218, 220), if night then rgb(190, 160, 140) else rgb(190, 184, 172), V3(-0.5, -0.9, 0.9)
-		m.Faces:Destroy()
+		model.Faces.Archivable = true
 		for _, d in m:GetDescendants() do
 			if front and d:IsA("BasePart") then
 				local keep = false

@@ -405,18 +405,18 @@ local function nellRoom(set)
 		quilt(m, -12, -7.5, -6.8, -2.68, 1.72, 1.2)
 		P(m, V(0.6, 0.2, 4.2), -7.4, 1.86, -4.72, CREAM, M.Fabric) -- the turned-back edge
 	end)
-	named(set, "BlanketOver", -7.6, 1.7, -4.4, function(m)
-		blob(m, V(4.5, 6.6, 3.6), -7.6, 1.7, -4.4, LILAC, M.Fabric)
-		for i = 0, 9 do -- folds falling to the mattress
-			local a = rad(i * 36)
-			blob(m, V(1.7, 3.6, 1.5), -7.6 + math.cos(a) * 1.75, 2.2, -4.4 + math.sin(a) * 1.3, if i % 2 == 0 then LILAC else rgb(178, 156, 222), M.Fabric, math.sin(a) * 14, 0, -math.cos(a) * 16)
+	named(set, "BlanketOver", -7.6, 1.7, -4.6, function(m)
+		blob(m, V(5.8, 8, 4.2), -7.6, 1.7, -4.6, LILAC, M.Fabric)
+		for i = 0, 15 do -- the hem lies in folds on the mattress
+			local a = rad(i * 22.5)
+			blob(m, V(1.5, 0.8 + 0.3 * (i % 2), 1.3), -7.6 + math.cos(a) * 2.7, 1.9, -4.6 + math.sin(a) * 1.85, if i % 2 == 0 then LILAC else rgb(178, 156, 222), M.Fabric, 0, -i * 22.5, 0)
 		end
 		for i, c in { YELLOW, CREAM, CORAL, rgb(150, 196, 200), CREAM, YELLOW, CORAL } do -- patches
 			local yaw, up = rad(-70 + i * 21), rad(12 + (i * 37 % 60))
 			local d = V(math.sin(yaw) * math.cos(up), math.sin(up), math.cos(yaw) * math.cos(up))
-			local pos = V(-7.6, 1.7, -4.4) + V(d.X * 2.25, d.Y * 3.3, d.Z * 1.8)
-			local nrm = V(d.X / 2.25, d.Y / 3.3, d.Z / 1.8).Unit
-			local p = P(m, V(0.75, 0.75, 0.12), 0, 0, 0, c, M.Fabric)
+			local pos = V(-7.6, 1.7, -4.6) + V(d.X * 2.88, d.Y * 3.98, d.Z * 2.08)
+			local nrm = V(d.X / 2.88, d.Y / 3.98, d.Z / 2.08).Unit
+			local p = P(m, V(0.8, 0.8, 0.12), 0, 0, 0, c, M.Fabric)
 			p.CFrame = O * CFrame.lookAt(pos, pos + nrm) * A(0, 0, rad(i * 20))
 		end
 	end, true)
@@ -575,8 +575,9 @@ local function nellRoom(set)
 		for i, c in { { 6.4, LILAC }, { 5.7, CREAM }, { 4.3, rgb(255, 214, 130) }, { 3, CREAM }, { 1.8, LILAC } } do can(m, c[1], 0.05 + i * 0.012, -6.9, 0, 0.9, c[2], M.Fabric).CastShadow = false end
 	end)
 	named(set, "LowTable", -2.7, 0, 1.5, function(m)
-		for _, k in { -0.55, 0, 0.55 } do can(m, 1.7, 0.18, -2.7 + k, 1.05, 1.5, WOOD2) end
-		for _, a in { -0.85, 0.85 } do for _, b in { -0.45, 0.45 } do can(m, 0.22, 1.05, -2.7 + a, 0, 1.5 + b, WOOD) end end
+		for _, k in { -0.55, 0.55 } do can(m, 1.7, 0.18, -2.7 + k, 1.6, 1.5, WOOD2) end
+		P(m, V(1.1, 0.17, 1.7), -2.7, 1.69, 1.5, WOOD2)
+		for _, a in { -1.1, 1.1 } do for _, b in { -0.4, 0.4 } do can(m, 0.22, 1.6, -2.7 + a, 0, 1.5 + b, WOOD) end end
 	end, true)
 end
 

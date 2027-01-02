@@ -304,6 +304,10 @@ local function fit(m, name, move, scale)
 	h.CFrame = m.Head.CFrame * w.C1 * att.CFrame:Inverse()
 end
 local function tint(m, name, color) worn(m, name):FindFirstChildWhichIsA("SurfaceAppearance").Color = color end -- works on white things
+local function plain(m, name, color) -- keeps the folds, drops the picture: this skirt has its maker's mark printed on the hem
+	local h = worn(m, name)
+	h.Color, h.SurfaceAppearance.ColorMap = color, ""
+end
 -- Turns something worn on the head into a plain piece of another limb, such as a hat that hangs on the back.
 local function hang(m, name, limb, cf, scale)
 	local h, a = worn(m, name), worn(m, name).Parent
@@ -370,9 +374,7 @@ CAST.Mother101 = {
 	faces = ELDER,
 	extra = function(m)
 		tint(m, "Flower Cardigan", rgb(214, 232, 206))
-		tint(m, "Long Flowy", rgb(150, 190, 214))
-		local look = worn(m, "Long Flowy"):FindFirstChildWhichIsA("SurfaceAppearance")
-		look.MetalnessMap, look.RoughnessMap, look.NormalMap = "", "", ""
+		plain(m, "Long Flowy", rgb(104, 158, 196))
 		hang(m, "Accessory (ChapeuPalha", m.UpperTorso, CF(0, 0.1, 0.66) * CFrame.Angles(math.rad(98), 0, 0), 1)
 	end,
 }
@@ -382,7 +384,10 @@ CAST.Teacher101 = {
 	layers = { { 12788744268, A.DressSkirt }, { 9130866293, A.Jacket } },
 	girl = true, iris = rgb(98, 82, 132), browColor = rgb(104, 72, 50), browThick = 15, browY = 16, eyeSize = 0.84, mouthY = 14, age = 1, blush = 0.7, bare = true,
 	faces = { "neutral", "smile", "happy", "shocked", "sweating", "stern", "proud" },
-	extra = function(m) fit(m, "Accessory (Meshes/glasses", V3(-0.1, 0.05, 0), V3(0.9, 0.9, 0.9)) end, -- turned a quarter
+	extra = function(m)
+		fit(m, "Accessory (Meshes/glasses", V3(-0.1, 0.05, 0), V3(0.9, 0.9, 0.9)) -- turned a quarter
+		plain(m, "Long Flowy", rgb(112, 76, 58))
+	end,
 }
 -- Students, people at the bus stop, people who clap.
 local function extra(n, o)
@@ -468,7 +473,7 @@ local function build(name, o)
 	m.Humanoid.EvaluateStateMachine = false
 	motors(m)
 	if o.bare then -- the plain head has two eyes pressed into its forehead; where no fringe hides them, a thin patch does
-		add(m.Head, V3(0.44, 0.32, 0.02), CF(0, 0.3, -0.577), o.skin, "Forehead").Material = m.Head.Material
+		add(m.Head, V3(0.44, 0.32, 0.02), CF(0, 0.3, -0.577), o.skin, "Forehead")
 	end
 	if o.shoes then
 		waistband(m, o.legs)
