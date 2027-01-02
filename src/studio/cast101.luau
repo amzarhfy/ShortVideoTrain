@@ -105,7 +105,7 @@ local function eye(g, s, kind, c, dull, girl)
 	clip.Parent = g
 	oval(clip, 0, 0, half * 1.94, EH * (if kind == "wide" then 1.24 else 1.1), rgb(250, 246, 250), 0, UDim2.fromOffset(half, y - o.Y))
 	gem(clip, o, x + (if kind == "aside" then 30 else 0), y + (if kind == "down" then 20 else 0), k, c, dull)
-	oval(clip, 0, 0, half * 2, 44, rgb(70, 50, 80), 0.68, UDim2.fromOffset(half, 6)) -- the lid's shadow
+	oval(clip, 0, 0, half * 1.5, 60, rgb(70, 50, 80), 0.62, UDim2.fromOffset(half, if kind == "half" then 4 else 20)) -- the lid's shadow
 	-- upper lash: a thick arch, a wing at the outer corner and a few points
 	local arch = if kind == "half" then 12 else 40
 	local low = top + (if kind == "half" then 10 else 34)
@@ -195,7 +195,7 @@ local function drawFaces(m, o)
 		g.Name, g.Face, g.Adornee, g.Enabled = name, Enum.NormalId.Front, plate, name == o.faces[1]
 		g.SizingMode, g.CanvasSize, g.LightInfluence, g.ZIndexBehavior = Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(PLATE * PX, PLATE * PX), 1, Enum.ZIndexBehavior.Global
 		for _, s in { -1, 1 } do
-			if f[5] > 0 then soft(g, s * 268, 120, 190, 104, rgb(255, 104, 112), f[5] * 0.55) end
+			if f[5] > 0 then soft(g, s * 268, 120, 190, 104, rgb(255, 104, 112), f[5] * 0.8) end
 			if not dull then soft(g, s * 282, 96, 74, 34, WHITE, 0.55) end -- shine on the cheek
 			if f[5] >= 0.85 then for i = -1, 1 do stroke(g, s * 268 + i * 26 - 7, 134, s * 268 + i * 26, 124, s * 268 + i * 26 + 7, 112, 5, rgb(232, 92, 104)) end end
 			eye(g, s, kind, iris, dull, o.girl)
@@ -268,19 +268,19 @@ local CAST = {
 		faces = { "neutral", "smile", "happy", "shy", "shocked", "sad", "worried", "tear", "sleepy" },
 		extra = function(m)
 			m.LowerTorso.Color = rgb(66, 72, 104)
-			fit(m, "Anime Bangs", V3(0, 0.12, -0.02), V3(1.12, 0.92, 1.04))
+			fit(m, "Anime Bangs", V3(0, 0.15, -0.02), V3(1.27, 0.92, 1.04))
 		end,
 	},
 	Tavi = {
 		skin = rgb(236, 190, 150), torso = rgb(250, 250, 250), arms = rgb(236, 190, 150), legs = rgb(236, 190, 150),
 		wear = { { 15597960489, A.Face }, { 13521825246, A.Face } },
-		layers = { { 85063193912913, A.Shirt }, { 134885033103637, A.Shorts } },
+		layers = { { 85063193912913, A.Shirt }, { 12633248161, A.Shorts } },
 		iris = rgb(206, 128, 44), browColor = rgb(34, 28, 32),
 		faces = { "bored_grey", "neutral_grey", "sad_grey", "shocked_grey", "neutral", "smile", "happy", "shy", "shocked", "sad", "worried", "tear", "sleepy", "proud" },
 		extra = function(m) 
 			worn(m, "Accessory (1)"):FindFirstChildWhichIsA("SurfaceAppearance").Color = rgb(255, 128, 104) -- the shirt is white
-			fit(m, "Accessory (Meshes/Messy Hair", V3(0, 0.2, 0))
-			fit(m, "MeshPartAccessory", V3(0, 0.13, 0), V3(1.1, 1.1, 1))
+			fit(m, "Accessory (Meshes/Messy Hair", V3(0, 0.33, 0.03), V3(0.95, 0.95, 0.95))
+			fit(m, "MeshPartAccessory", V3(0, 0.12, -0.02), V3(1.12, 1.08, 1))
 		 end,
 	},
 }
