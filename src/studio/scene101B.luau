@@ -231,15 +231,15 @@ scene[27] = { look = "cosy", len = 3.3, lamp = 0.6, sets = BOTHB,
 scene[28] = { look = "seadusk", len = 3.2, sets = { "101_Porch", "101_Wall" },
 	cam = { { 0, V(2908.9, 5.3, -1.5), V(2908.3, 3.2, 1), 46, -4 }, { 0.84, V(2908.5, 4.5, -0.7), V(2908.3, 3.2, 1), 42, 0 },
 		{ 0.841, V(2906.4, 4.7, 9), V(2908.3, 3.9, -0.5), 42, cut = true }, { 1.15, V(2906.5, 4.7, 8.6), V(2908.4, 3.9, -0.5), 42 }, { 1.38, V(2907, 4.8, 8.6), V(2913, 4.3, 0.8), 42 }, { 2.18, V(2907.2, 4.8, 8.2), V(2912.8, 4.4, 0.8), 40 },
-		{ 2.181, V(2913.2, 3.9, -2.2), V(2908.3, 2.9, -0.6), 56, cut = true }, { 3.2, V(2912.6, 3.8, -2), V(2908.3, 3, -0.7), 54 } },
+		{ 2.181, V(2913.3, 4.3, -0.5), V(2908.3, 2.9, -0.5), 58, cut = true }, { 3.2, V(2912.6, 4.2, -0.5), V(2908.3, 3, -0.7), 56 } },
 	actors = {
 		{ who = "Tavi", at = { 2908.3, 0, -1.2, 0 }, seat = 1.5, pose = "sit_desk", face = "happy", hide = { 0, 0.84 },
 			keys = { { 1.0, face = "shocked", look = { 62, 0 } }, { 1.9, pose = { RS = { 66, 6 }, RE = 20, LS = { 66, 6 }, LE = 20, W = { 22 }, N = { -6 } }, dur = 0.25 }, { 2.2, look = { 0, 20 } }, { 2.56, look = { 30, 4 } },
 				{ 2.64, pose = { base = "sit", RH = { 88, 4 }, LH = { 88, 4 }, RK = 88, LK = 88, RS = { 26, 2 }, LS = { 26, 2 }, RE = 50, LE = 50, N = { -4 }, W = { -3 } }, seat = 1.74, dur = 0.24, face = "shocked", look = { 48, 2 } }, { 2.95, face = "smile" } },
 			moves = { { 1.9, 2.1, { 2908.3, 0, -0.95, 0 } }, { 2.6, 2.84, { 2908.3, 0, -1.2, 38 } } },
 			reach = { { "R", 2.22, 2.54, V(2907.7, 3.5, 0.9), over = 0.12 }, { "L", 2.22, 2.5, V(2908.9, 3.5, 0.9), over = 0.12 } } },
-		{ who = "Mother101", at = { 2916.4, 0, 0.4, -90 }, pose = { RS = { 50, 0 }, RE = 44, LS = { 50, 0 }, LE = 44 }, face = "smile", hold = { R = "NoodleBowl101" }, look = V(2908.5, 4.6, -1),
-			moves = { { 0.95, 2.0, { 2912.9, 0, 0.9, -64 }, gait = "walk" } }, keys = { { 2.0, part = { N = { 0, 0, 10 } }, face = "happy" } } },
+		{ who = "Mother101", at = { 2916.4, 0, 0.4, -90 }, pose = { RS = { 50, 0 }, RE = 44, LS = { 50, 0 }, LE = 44 }, face = "smile", hold = { R = "NoodleBowl101" }, look = V(2907.5, 4.4, 4.5),
+			moves = { { 0.95, 1.95, { 2912.9, 0, 0.9, -46 }, gait = "walk" } }, keys = { { 1.5, part = { N = { 0, 0, 10 } }, face = "happy" }, { 1.95, look = V(2908.5, 4.6, 1) } } },
 	},
 	fx = function(f, _, api)
 		local p, m = porchB(api)
@@ -267,18 +267,19 @@ scene[28] = { look = "seadusk", len = 3.2, sets = { "101_Porch", "101_Wall" },
 	end }
 
 scene[29] = { look = "seadusk", len = 2, sets = { "101_Porch", "101_Wall" },
-	cam = { { 0, V(2904.8, 5, 11.5), V(2910.6, 3.9, 0), 40 }, { 2, V(2905.6, 5, 10.8), V(2911, 3.9, 0), 40, ease = "linear" } },
+	cam = { { 0, V(2905.4, 4.9, 12), V(2910.1, 3.9, 0), 47 }, { 1.1, V(2906, 4.8, 11), V(2910.2, 4, 0), 45 }, { 2, V(2906, 4.8, 10.8), V(2910.9, 3.9, 0), 46 } },
 	actors = {
-		{ who = "Tavi", at = { 2908.3, 0, -1.2, 0 }, seat = 1.5, pose = withB({ base = "sit", RH = { 88, 4 }, LH = { 88, 4 }, RK = 88, LK = 88 }, { RS = { 60, -10 }, LS = { 60, -10 }, RE = 62, LE = 62, W = { 20 }, N = { 8 } }), face = "smile", look = { 0, 18 },
+		{ who = "Tavi", at = { 2908.3, 0, -1.2, 0 }, seat = 1.5, pose = withB({ base = "sit", RH = { 88, 4 }, LH = { 88, 4 }, RK = 88, LK = 88 }, { RS = { 60, -10 }, LS = { 60, -10 }, RE = 62, LE = 62, W = { 12 }, N = { 4 } }), face = "smile", look = { 0, 14 },
 			keys = { { 0.7, face = "happy", part = { N = { 10, 0, 8 } }, soft = true } } },
-		{ who = "Father101", at = { 2913.6, 0, 1.4, -72 }, pose = { RS = { 6, 6 }, RE = 20, LS = { 34, 4 }, LE = 92, W = { 12, 0, 6 }, N = { -8 } }, face = "neutral", look = V(2908.4, 3.8, 0.4), hold = { L = "Spoon101" },
+		{ who = "Father101", at = { 2913, 0, 0.6, -58 }, pose = { RS = { 6, 6 }, RE = 20, LS = { 34, 4 }, LE = 92, W = { 12, 0, 6 }, N = { -8 } }, face = "neutral", look = V(2908.4, 3.8, 0.4), hold = { L = "Spoon101" },
 			keys = { { 0.3, face = "shocked" }, { 0.5, pose = { RS = { 46, -36 }, RE = 112, LS = { 34, 4 }, LE = 92, W = { -6 }, N = { -6, 0, 8 } }, dur = 0.3, face = "proud" }, { 1.15, look = { 20, 0 } } },
-			moves = { { 0, 0.3, { 2912.9, 0, 1.4, -72 }, gait = "tiptoe" }, { 1.1, 2.1, { 2915.4, 0, 0.5, 96 }, gait = "tiptoe" } } },
+			moves = { { 0, 0.3, { 2912.1, 0, 0.7, -58 }, gait = "tiptoe" }, { 1.1, 2.1, { 2914.6, 0, 0.5, 96 }, gait = "tiptoe" } },
+			reach = { { "R", 0.62, 1.15, eyeB(2, -0.2, -1.3, -0.75), over = 0.25 } } },
 	},
 	fx = function(f, _, api)
 		local p, m = porchB(api)
 		local g = api.fx("glow", { at = V(2908.3, 3.5, 0.5), face = V(2908.3, 4.4, -0.8), power = 1.6, size = 2.4 })
-		lightB(f, V(2907, 6, 5), rgbB(255, 214, 190), 0.9, 12)
+		lightB(f, V(2907.5, 6, 6), rgbB(255, 214, 190), 1.3, 14)
 		return function(t) p(t, 19.5) m.door(1) g(t) end
 	end }
 
@@ -408,10 +409,4 @@ scene[37] = { look = "cosy", len = 3.7, lamp = 0.9, tone = function(t) local u =
 		local g = api.fx("glow", { at = V(2903.2, 2.9, 3.2), face = function() return api.head(1).Position end, power = 1 })
 		return function(t)
 			p(t, 23.7) m.show("Cushion", false) g(t)
-			local up = api.ease(t, 0.12, 0.38) * (1 - api.ease(t, 1.62, 1.92))
-			local off = api.ease(t, 1.62, 1.92)
-			glasses(0.52 * up - 0.05 * off, 0.1 * up, 22 * up, 9 * off)
-		end
-	end }
-
-return scene
+			local up = api.ease(t, 0.12, 0.38) * (1 - api.
