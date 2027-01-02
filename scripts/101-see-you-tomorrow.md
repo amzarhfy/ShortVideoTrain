@@ -10,11 +10,11 @@ One video, about 145 seconds (an estimate until the voices exist). A funny, gent
 
 **People (new, original)**
 
-- NELL, 22: chestnut hair in two buns, big lilac jumper, yellow rain boots. She writes first.
+- NELL, 22: messy chestnut wolf cut, big lilac jumper, yellow rain boots. She writes first.
 - TAVI, 23: messy black hair, round black glasses, open coral shirt, sandals. A university student, top of his class every year, and not happy. His world is grey until she writes to him, and then it slowly gets its colour back. Shy, bad with words, and unsure, because marrying a foreigner is rare where he lives and people find it strange.
 - His father (grey moustache, soup spoon) and mother (sun hat).
 
-**The look:** anime faces and hair on blocky Roblox bodies. Hair, glasses and clothes come from free Roblox assets; the eyes and mouths are our own drawings, so the faces can act. Original characters only, never a copy of one from a show or game.
+**The look:** anime faces and hair on blocky Roblox bodies. Hair, glasses and clothes come from the Roblox catalogue; the eyes and mouths are our own drawings, so the faces can act. Original characters only, never a copy of one from a show or game.
 
 Every face has:
 
