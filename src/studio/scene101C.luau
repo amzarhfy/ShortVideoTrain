@@ -320,18 +320,18 @@ scene[44] = { look = "cosy", len = 2.7, sets = { "101_Wall", "101_Porch" },
 	end }
 -- against the stream
 scene[45] = { look = "starry", len = 2.4, sets = { "101_Street" }, lamp = 1.3, shake = 1.6,
-	cam = { { 0, VC(2100.7, 4.5, -12.4), VC(2100.4, 4.7, -22), 48 }, { 2.4, VC(2100.1, 4.3, 7.4), VC(2100.4, 4.7, -2), 48, ease = "linear" } },
+	cam = { { 0, VC(2100.5, 4.7, -10.2), VC(2100.1, 5.1, -22), 46 }, { 2.4, VC(2099.8, 4.4, 9.4), VC(2100, 5.1, -2), 46, ease = "linear" } },
 	actors = {
-		{ who = "NellWinter", at = { 2100.6, 0, -21.5, 0 }, pose = { RS = { 146, 16 }, RE = 20, RW = -72 }, face = "happy", hold = { R = { "PhoneN101", grip = CFC(0, -0.16, 0) * AC(0, 0, piC) } },
+		{ who = "NellWinter", at = { 2100.6, 0, -21.5, 0 }, pose = { RS = { 152, 2 }, RE = 22, RW = -80 }, face = "happy", hold = { R = { "PhoneN101", grip = CFC(0, -0.16, 0) * AC(0, 0, piC) } },
 			moves = { { -0.6, 0.9, { 2100, 0, -13.6, 0 }, gait = "run" }, { 0.9, 2.6, { 2100.6, 0, 0, 0 }, gait = "run" } },
 			keys = { { 0.5, face = "smile", look = { -16, -14 } }, { 1.1, look = false, face = "happy" }, { 1.8, look = { -14, -12 } } } },
-		{ who = "Extra1", at = { 2097.8, 0, -13, 180 }, pose = "up", moves = { { -1, 2.6, { 2098, 0, -28, 180 }, gait = "walk" } }, armsFree = true },
-		{ who = "Extra2", at = { 2103.4, 0, -10, 180 }, pose = { RS = { 130, 20 }, RE = 20, LS = { 10, 6 } }, hold = { R = "Sparkler101" }, moves = { { -1, 2.6, { 2103, 0, -24, 180 }, gait = "run" } } },
-		{ who = "Extra5", at = { 2097.7, 0, 0, 180 }, moves = { { -1, 2.6, { 2098.3, 0, -18, 180 }, gait = "run" } } },
-		{ who = "Extra4", at = { 2103.3, 0, 4, 180 }, pose = "up", armsFree = true, moves = { { -1, 2.6, { 2103, 0, -13, 180 }, gait = "run" } } },
-		{ who = "Extra8", at = { 2096.6, 0, -23, 40 }, pose = { RS = { 120, 30 }, RE = 30, LS = { 60, -14 }, LE = 90 }, face = "happy", hold = { R = "Sparkler101" }, look = "cam", act = { { "sway", -1, 9, 1.4, 1.6 } } },
+		{ who = "Extra1", at = { 2097.2, 0, -13, 180 }, pose = "up", moves = { { -1, 2.6, { 2097.5, 0, -28, 180 }, gait = "walk" } }, armsFree = true },
+		{ who = "Extra2", at = { 2104, 0, -10, 180 }, pose = { RS = { 130, 20 }, RE = 20, LS = { 10, 6 } }, hold = { R = "Sparkler101" }, moves = { { -1, 2.6, { 2103.7, 0, -24, 180 }, gait = "run" } } },
+		{ who = "Extra5", at = { 2096.9, 0, 0, 180 }, moves = { { -1, 2.6, { 2097.4, 0, -18, 180 }, gait = "run" } } },
+		{ who = "Extra4", at = { 2104, 0, 4, 180 }, pose = "up", armsFree = true, moves = { { -1, 2.6, { 2103.6, 0, -13, 180 }, gait = "run" } } },
+		{ who = "Extra8", at = { 2095.9, 0, -23, 40 }, pose = { RS = { 120, 30 }, RE = 30, LS = { 60, -14 }, LE = 90 }, face = "happy", hold = { R = "Sparkler101" }, look = "cam", act = { { "sway", -1, 9, 1.4, 1.6 } } },
 		{ who = "Extra3", at = { 2104.9, 0, -18, -40 }, pose = "clap", face = "smile", look = "cam", act = { { "clap", -1, 9 } } },
-		{ who = "Extra6", at = { 2096.7, 0, -7.5, 50 }, pose = "clap", face = "happy", look = "cam", act = { { "clap", -1, 9 } } },
+		{ who = "Extra6", at = { 2095.7, 0, -7.5, 50 }, pose = "clap", face = "happy", look = "cam", act = { { "clap", -1, 9 } } },
 		{ who = "Extra7", at = { 2104.8, 0, -5, -45 }, pose = "up", face = "happy", look = "cam", act = { { "sway", -1, 9, 1.5, 2 } } },
 	},
 	fx = function(folder, models, api)
@@ -347,10 +347,10 @@ scene[45] = { look = "starry", len = 2.4, sets = { "101_Street" }, lamp = 1.3, s
 	end }
 -- out of the door, and the whole town for him
 scene[46] = { look = "starry", len = 1.7, sets = { "101_NellRoof" }, shake = 1.2,
-	cam = { { 0, VC(2303.4, 4.7, -6), VC(2304.5, 4.3, 4), 46 }, { 0.62, VC(2302.9, 4.7, -6.4), VC(2303.4, 4.5, 0), 46 }, { 0.84, VC(2298.6, 4.8, -4.6), VC(2302, 4.6, -0.6), 48, ease = "in" }, { 1.06, VC(2297, 5, 1), VC(2301.6, 5, -3), 50, ease = "linear" }, { 1.3, VC(2299.3, 5.3, 5.4), VC(2301, 5.4, -14), 52, ease = "out" }, { 1.7, VC(2299.7, 5.5, 6.2), VC(2300.8, 5.9, -14), 54 } },
-	actors = { { who = "NellWinter", at = { 2304.7, 0, 7, 180 }, pose = { RS = { 50, -4 }, RE = 50, RW = -10, LS = { 90, 10 }, LE = 10, W = { 10 } }, face = "happy", hold = { R = "PhoneN101" },
-		keys = { { 0.2, part = { LS = { 20, 40 }, LE = 50, W = { 2 } }, dur = 0.4 }, { 0.45, face = "smile" }, { 0.66, part = { RS = { 104, 8 }, RE = 12, RW = -26, LS = { 60, 70 }, LE = 20, W = { -4, 8 } }, dur = 0.34, look = VC(2299, 6, -40), face = "happy" } },
-		moves = { { -0.1, 0.62, { 2302.6, 0, -0.6, 196 }, gait = "run" } } } },
+	cam = { { 0, VC(2303.2, 4.7, -6), VC(2304.5, 4.3, 4), 46 }, { 0.3, VC(2302.4, 4.7, -6.3), VC(2303.9, 4.4, 2), 46, ease = "linear" }, { 0.68, VC(2299.6, 4.7, -6.7), VC(2300.6, 4.6, -0.6), 48 }, { 0.84, VC(2297, 4.8, -4), VC(2300.2, 4.8, -0.8), 48, ease = "in" }, { 1, VC(2296.9, 5, 0.6), VC(2300.4, 5, -2.6), 50, ease = "linear" }, { 1.24, VC(2299.3, 5.2, 7), VC(2300.5, 5.4, -14), 52, ease = "out" }, { 1.7, VC(2299.8, 5.3, 8), VC(2300.6, 5.9, -14), 53 } },
+	actors = { { who = "NellWinter", at = { 2304.7, 0, 6.4, 180 }, pose = { RS = { 50, -4 }, RE = 50, RW = -10, LS = { 90, 10 }, LE = 10, W = { 10 } }, face = "happy", hold = { R = "PhoneN101" },
+		keys = { { 0.2, part = { LS = { 20, 40 }, LE = 50, W = { 2 } }, dur = 0.4 }, { 0.45, face = "smile" }, { 0.66, part = { RS = { 112, -2 }, RE = 14, RW = -36, LS = { 40, 60 }, LE = 30, W = { -4 } }, dur = 0.34, look = VC(2303, 7, -30), face = "happy" } },
+		moves = { { -0.1, 0.3, { 2304.5, 0, 2.4, 186 }, gait = "run" }, { 0.3, 0.74, { 2300, 0, -0.8, 184 }, gait = "run" } } } },
 	fx = function(folder, models, api)
 		local set = api.set("101_NellRoof")
 		local phone = api.held(1, "R")
@@ -360,12 +360,12 @@ scene[46] = { look = "starry", len = 1.7, sets = { "101_NellRoof" }, shake = 1.2
 		return function(t)
 			screen(t) stars(t)
 			weld.C0 = CFC(0, -0.16, 0) * AC(0, 0, piC * api.ease(t, 0.68, 0.98))
-			api.move(set.RoofDoor, set.RoofDoor:GetAttribute("Here") * AC(0, math.rad(112 * api.spring(t, 0.04, 0.5)), 0))
+			api.move(set.RoofDoor, set.RoofDoor:GetAttribute("Here") * AC(0, math.rad(82 * api.spring(t, 0.04, 0.5)), 0))
 		end
 	end }
 -- down the steps, over the sand, on to the bench: the sea
-scene[47] = { look = "starry", len = 2.2, sets = { "101_Wall", "101_Porch" }, shake = 1.3,
-	cam = { { 0, VC(2914.9, 0.6, -19.5), VC(2916, 2.4, -7), 42 }, { 0.72, VC(2914.6, -0.6, -22.5), VC(2916, 0.2, -13), 44, ease = "linear" }, { 0.74, VC(2916, 1.4, -11.5), VC(2915, -0.4, -22), 48, cut = true }, { 1.4, VC(2914.2, 1, -14.5), VC(2913.4, 0.8, -27), 50, ease = "linear" }, { 2.2, VC(2913.4, 1.2, -12), VC(2913.2, 2, -28), 58, ease = "out" } },
+scene[47] = { look = "starry", len = 2.2, sets = { "101_Wall", "101_Porch" }, shake = 1.3, lamp = 0.3,
+	cam = { { 0, VC(2914.6, 0.8, -21), VC(2915.9, 2.6, -7), 44 }, { 0.72, VC(2914.4, -0.4, -24), VC(2915.9, 0.4, -13), 46, ease = "linear" }, { 0.74, VC(2916, 1.4, -11.5), VC(2915, -0.4, -22), 48, cut = true }, { 1.4, VC(2914.2, 1, -14.5), VC(2913.4, 0.8, -27), 50, ease = "linear" }, { 2.2, VC(2913.4, 1.2, -12), VC(2913.2, 2, -28), 58, ease = "out" } },
 	actors = { { who = "Tavi", at = { 2916, 0, -5.4, 180 }, pose = { RS = { 50, 0 }, RE = 60, RW = -20, LS = { 10, 10 } }, face = "happy", hold = { R = "PhoneT101" },
 		keys = { { 0.1, look = VC(2912, -2, -40) }, { 0.95, look = false }, { 1.34, pose = { RS = { 156, 8 }, RE = 10, RW = -76, LS = { 30, 40 }, LE = 20, N = { -12 }, W = { -4 } }, dur = 0.5 } },
 		moves = { { -0.15, 0.74, { 2916, -3, -13.8 }, gait = "run" }, { 0.74, 1.24, { 2915.6, -3, -21.4 }, gait = "run" }, { 1.24, 1.54, { 2913.3, -1.5, -24.1, 180 }, hop = 1.1, ease = "linear" } } } },
@@ -411,7 +411,7 @@ scene[48] = { look = "starry", len = 3.3, sets = { "101_Skies" }, shake = 0.15,
 		end
 	end }
 -- the same second, in both places
-scene[49] = { look = "starry", len = 2.2, sets = { "101_Skies" },
+scene[49] = { look = "starry", len = 2.2, sets = { "101_Skies" }, lamp = 0.5,
 	cam = { { 0, VC(3699.6, 3.6, -27), VC(3699.6, 7.6, 0), 50 }, { 1.02, VC(3699.6, 4.8, -28.5), VC(3699.6, 9.4, 0), 50 }, { 1.04, VC(3704.5, 4, -7.6), VC(3704.3, 4.5, 0), 42, cut = true }, { 1.6, VC(3704.5, 4, -7.1), VC(3704.3, 4.6, 0), 42 }, { 1.62, VC(3694.7, 4, -7.6), VC(3694.9, 4.5, 0), 42, cut = true }, { 2.2, VC(3694.7, 4, -7.1), VC(3694.9, 4.6, 0), 42 } },
 	actors = {
 		{ who = "NellWinter", at = { 3694.9, 0, 0.25, 180 }, seat = 1.5, pose = withC(BENCHC, { N = { -8 } }), face = "shocked", hold = { R = "PhoneN101" }, look = VC(3698, 14, -40),
@@ -425,7 +425,7 @@ scene[49] = { look = "starry", len = 2.2, sets = { "101_Skies" },
 		potato:PivotTo(CFC(3697.45, 1.5, 0.25))
 		local clocks = { set.Left.ClockLeft, set.Right.ClockRight }
 		local all = {}
-		for i, q in { { VC(3688, 37, 90), GOLDC, BLUEC, 0, 15, VC(3694, 9, -9) }, { VC(3711.5, 38, 90), GOLDC, ROSEC, 0, 15, VC(3705, 9, -9) }, { VC(3700, 55, 96), ROSEC, GOLDC, 1.1, 17, VC(3700, 9, -10) } } do
+		for i, q in { { VC(3688, 37, 90), GOLDC, BLUEC, 0, 19, VC(3694, 9, -9) }, { VC(3711.5, 38, 90), GOLDC, ROSEC, 0, 19, VC(3705, 9, -9) }, { VC(3700, 55, 96), ROSEC, GOLDC, 1.1, 17, VC(3700, 9, -10) } } do
 			table.insert(all, api.fx("firework", { at = q[1], color = q[2], color2 = q[3], when = q[4], size = q[5], light = q[6], power = 0.55, seed = i, rise = 0.8, stars = 76 }, Instance.new("Folder", folder)))
 		end
 		for i, side in { "R", "L" } do
