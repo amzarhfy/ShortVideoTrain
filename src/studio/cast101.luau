@@ -269,7 +269,7 @@ local CAST = {
 		extra = function(m)
 			m.LowerTorso.Color = rgb(66, 72, 104)
 			fit(m, "16", V3(0, 0, 0), V3(1.03, 1.02, 1))
-			fit(m, "Accessory (a)", V3(0.25, 0.12, 0.17), V3(1.14, 1.06, 1))
+			fit(m, "Accessory (a)", V3(0.2, 0.12, 0), V3(1.06, 1.06, 1.12)) -- this mesh is turned a quarter: X is front to back, Z is side to side
 			fit(m, "Accessory (bg)", V3(0, 0.07, -0.02), V3(1.04, 1, 1.04))
 		end,
 	},
