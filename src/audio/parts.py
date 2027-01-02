@@ -46,6 +46,8 @@ assert len(new) == len(order) and 61 < at <= LIMIT, f"{at:.1f}s"
 if part == "2":
     music = [(*m[:3], 59.5 - (shots[new[83] - 1]["start"] - shots[new[81] - 1]["start"]), m[4]) for m in music]
 span = lambda plan: [(new[a], new[b], *rest) for a, b, *rest in plan if a in new and b in new and new[a] <= new[b]]
+if part == "3":  # only a reminder here: the part's own ending must stay the loudest
+    mix.CUES = [(n, at_s, name, db - 5 * (n == 83)) for n, at_s, name, db in mix.CUES]
 mix.CUES = [(new[n], *rest) for n, *rest in mix.CUES if n in new]
 mix.MUSIC, mix.BEDS = span(mix.MUSIC + music), span(mix.BEDS + beds)
 print(f"part {part}: {len(shots)} shots, {at:.2f}s")
@@ -63,6 +65,10 @@ if "--check" not in sys.argv:
         old.unlink()
         print(out, *mix.loudness(out))
     else:
+        joined = ROOT / "renders/sections" / voices.EPISODE / "joined.mp4"
+        length = float(mix.subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", joined], capture_output=True, text=True, check=True).stdout)
+        if abs(length - max(s["end"] for s in full.values())) > 0.1:
+            raise SystemExit(f"{joined.name} is {length:.1f}s, not the whole film: run produce.py --film without --shots first")
         runs = []  # [first, last + 1) frames of the joined film
         for n in order:
             a, b = (round(full[n][k] * FPS) for k in ("start", "end"))
@@ -70,7 +76,6 @@ if "--check" not in sys.argv:
                 runs[-1][1] = b
             else:
                 runs.append([a, b])
-        joined = ROOT / "renders/sections" / voices.EPISODE / "joined.mp4"
         inputs = [x for a, b in runs for x in ("-ss", f"{max(0, a - 0.5) / FPS:.4f}", "-i", joined)]
         cut = "".join(f"[{i}:v]trim=end_frame={b - a},setpts=N/{FPS}/TB[v{i}];" for i, (a, b) in enumerate(runs))
         mix.ffmpeg(*inputs, "-filter_complex", cut + "".join(f"[v{i}]" for i in range(len(runs))) + f"concat=n={len(runs)}:v=1[v]", "-map", "[v]",
