@@ -409,4 +409,10 @@ scene[37] = { look = "cosy", len = 3.7, lamp = 0.9, tone = function(t) local u =
 		local g = api.fx("glow", { at = V(2903.2, 2.9, 3.2), face = function() return api.head(1).Position end, power = 1 })
 		return function(t)
 			p(t, 23.7) m.show("Cushion", false) g(t)
-			local up = api.ease(t, 0.12, 0.38) * (1 - api.
+			local up = api.ease(t, 0.12, 0.38) * (1 - api.ease(t, 1.62, 1.92))
+			local off = api.ease(t, 1.62, 1.92)
+			glasses(0.52 * up - 0.05 * off, 0.1 * up, 22 * up, 9 * off)
+		end
+	end }
+
+return scene
