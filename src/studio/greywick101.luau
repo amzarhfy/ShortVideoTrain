@@ -704,7 +704,7 @@ local function lantern(m, x, y, z, s) -- a glass lantern, y = its bottom
 	P(m, V(1.1, 0.16, 1.1) * s, x, y + 0.06 * s, z, IRON)
 	P(m, V(1.3, 0.18, 1.3) * s, x, y + 1.36 * s, z, IRON)
 	P(m, V(0.8, 0.26, 0.8) * s, x, y + 1.56 * s, z, IRON)
-	for _, a in { -1, 1 } do for _, b in { -1, 1 } do P(m, V(0.1, 1.3, 0.1) * s, x + a * 0.46 * s, y + 0.7 * s, z + b * 0.46 * s, IRON) end end
+	for _, a in { -1, 1 } do P(m, V(0.1, 1.3, 1.02) * s, x + a * 0.46 * s, y + 0.7 * s, z, IRON) end
 end
 local function streetLamp(m, x, z, h)
 	can(m, 1, 0.5, x, 0, z, IRON)
@@ -797,8 +797,9 @@ local function street(set)
 	end)
 	named(set, "NellWindow", -10, 12.6, -14.6, function(m) -- the room behind it, like 101_NellRoom
 		P(m, V(10, 0.2, 9.2), -10, 12.5, -17, WOOD)
-		P(m, V(10, 9, 0.2), -10, 17, -21.3, WALLPAPER)
-		for _, s in { -1, 1 } do P(m, V(0.2, 9, 9.2), -10 + s * 4.8, 17, -17, WALLPAPER) end
+		local paper = rgb(206, 156, 132) -- the lamp's warm light on her wallpaper
+		P(m, V(10, 9, 0.2), -10, 17, -21.3, paper)
+		for _, s in { -1, 1 } do P(m, V(0.2, 9, 9.2), -10 + s * 4.8, 17, -17, paper) end
 		P(m, V(10, 0.2, 9.2), -10, 21.4, -17, CREAM)
 		P(m, V(2.6, 0.16, 0.9), -11.6, 17, -20.8, WOOD2)
 		books(m, -12.8, -10.6, 17.08, -20.8, 0.8, 1)
@@ -811,10 +812,11 @@ local function street(set)
 		swag(m, V(-10, 20.9, -20.9), V(-5.5, 20.6, -20.9), 0.4, 5, 0.26, LIT)
 		for _, s in { -1, 1 } do for i = 0, 2 do P(m, V(5.2, 0.34, 0.34), -10 + s * (2.5 - i * 0.28), 17, -12.75 + 0.06 * (i % 2), if i % 2 == 0 then rgb(255, 212, 124) else rgb(248, 196, 104), nil, 0, 0, 90, "Cylinder") end end
 		blob(m, V(1.5, 1.4, 1.5), -7.6, 19.9, -16.5, rgb(255, 176, 100), M.Neon)
-		light(m, -9.4, 19.4, -14.6, rgb(255, 196, 130), 12, 1)
-		local g = P(m, V(5, 5.2, 0.05), -10, 16.8, -12.1, rgb(190, 214, 240), nil, 0, 180, 0)
-		g.Name, g.Transparency, g.CastShadow = "Glass", 0.88, false
-		P(m, V(0.14, 5.2, 0.14), -10, 16.8, -12.3, CREAM).Name = "Bar"
+		light(m, -9.2, 18.6, -13.4, rgb(255, 176, 104), 13, 3)
+		local g = P(m, V(5, 5.2, 0.05), -10, 16.8, -12.1, rgb(226, 236, 250), nil, 0, 180, 0)
+		g.Name, g.Transparency, g.CastShadow = "Glass", 0.94, false
+		P(m, V(5, 0.14, 0.14), -10, 18.5, -12.3, CREAM)
+		P(m, V(0.14, 0.9, 0.14), -10, 19, -12.3, CREAM)
 	end)
 	named(set, "PotatoReflection", -8.7, 17, -12.02, function(m) -- what her phone shows, mirrored faintly in the glass
 		local p = P(m, V(1.5, 1.9, 0.02), -8.7, 17, -12.02, WHITE, nil, 0, 180, 0)
@@ -859,7 +861,7 @@ local function street(set)
 	task.wait()
 	group(set, "Puddles", function(m)
 		for i, p in { { 1.2, 1.4, 4.6, 3.2 }, { -6.2, 2.4, 3.6, 2.6 }, { 6.6, 2, 3.4, 2.4 }, { -1.2, -9, 4, 2.8 }, { 2.2, -19, 4.4, 2.6 }, { -6.4, -24, 3, 2.2 }, { 0.2, -33, 4, 2.4 }, { -0.6, 9, 4, 3 } } do
-			for k, o in { { 0, 0, 1 }, { 0.3, 0.24, 0.66 }, { -0.34, -0.2, 0.6 } } do
+for k, o in { { 0, 0, 1 }, { 0.62, 0.3, 0.26 }, { -0.56, 0.42, 0.16 } } do
 				local q = P(m, V(0.03, p[4] * o[3], p[3] * o[3]), p[1] + o[1] * p[3], 0.02 + k * 0.004, p[2] + o[2] * p[4], rgb(186, 206, 236), nil, 0, 0, 90)
 				local mesh = Instance.new("SpecialMesh")
 				mesh.MeshType, mesh.Parent = Enum.MeshType.Cylinder, q
@@ -896,14 +898,20 @@ local function street(set)
 		-- the sign
 		can(m, 0.3, 10.6, 4.1, 0, -3.1, IRON)
 		can(m, 0.9, 0.4, 4.1, 0, -3.1, IRON)
-		disk(m, 3.1, 0.2, 4.1, 9.9, -2.95, WHITE)
-		disk(m, 2.8, 0.24, 4.1, 9.9, -2.93, CORAL)
-		disk(m, 2, 0.28, 4.1, 9.9, -2.91, CREAM)
-		for _, f in { 1, -1 } do
-			local b = P(m, V(3.7, 0.9, 0.36), 4.1, 9.9, -2.95 + f * 0.04, rgb(60, 72, 130), nil, 0, if f == 1 then 180 else 0, 0)
-			text(gui(b, "Front", 60), "GREYWICK", 111, 27, 200, 44, WHITE)
+		disk(m, 3.5, 0.3, 4.1, 9.8, -3.1, TEAL)
+		disk(m, 3.1, 0.34, 4.1, 9.8, -3.1, rgb(255, 214, 104))
+		for _, f in { 1, -1 } do -- a little umbrella over the name, on both sides
+			local b = P(m, V(3, 3, 0.02), 4.1, 9.8, -3.1 + f * 0.19, WHITE, nil, 0, if f == 1 then 180 else 0, 0)
+			b.Transparency, b.CastShadow = 1, false
+			local g, blue = gui(b, "Front", 60), rgb(60, 72, 130)
+			local top = box(g, 90, 46, 76, 36, blue)
+			top.BackgroundTransparency, top.ClipsDescendants = 1, true
+			box(top, 38, 36, 76, 72, blue, true)
+			for i = 0, 3 do box(top, 9.5 + i * 19, 37, 19, 12, rgb(255, 214, 104), true) end
+			box(g, 90, 72, 5, 34, blue)
+			box(g, 84, 88, 16, 5, blue, true)
+			text(g, "GREYWICK", 90, 116, 168, 42, blue)
 		end
-		disk(m, 3.1, 0.2, 4.1, 9.9, -3.1, WHITE)
 		P(m, V(1.2, 0.7, 0.14), 4.1, 7.6, -2.95, CREAM)
 		text(gui(P(m, V(1.1, 0.6, 0.1), 4.1, 7.6, -2.9, CREAM, nil, 0, 180, 0), "Front", 80), "LATE", 44, 24, 76, 38, IRON)
 		P(m, V(4, 0.14, 0.3), 8.1, 7.7, -5.4, rgb(255, 196, 130), M.Neon)
@@ -916,7 +924,7 @@ local function street(set)
 		for _, s in { -1, 1 } do
 			bar(m, V(-4, 7.4, -2), V(-4 + s * 1.3, 7.4, -2), 0.12, IRON)
 			blob(m, V(1.1, 0.7, 1.1), -4 + s * 1.3, 6.5, -2, LEAF[2])
-			for i = 0, 8 do blob(m, V(0.34, 0.3, 0.34), -4 + s * 1.3 + math.cos(i * 0.7) * 0.42, 6.74 - (i % 3) * 0.14, -2 + math.sin(i * 0.7) * 0.42, if i % 3 == 0 then YELLOW else CORAL) end
+			for i = 0, 12 do blob(m, V(0.3, 0.26, 0.3), -4 + s * 1.3 + math.cos(i * 2.4) * (0.2 + i * 0.026), 6.8 - i * 0.022, -2 + math.sin(i * 2.4) * (0.2 + i * 0.026), if i % 3 == 0 then YELLOW else CORAL) end
 		end
 	end)
 	group(set, "Lamps", function(m)
@@ -1153,7 +1161,7 @@ local function nellRoof(set)
 				P(m, V(1, 2.6, 1), w * 0.26, h + rh * 0.75, -d * 0.6, rgb(112, 84, 116))
 				local n = math.max(2, math.floor(w / 2.8))
 				for f = 1, rows do for i = 1, n do
-					if rnd(0, 1) < 0.62 then P(m, V(1.1, 1.7, 0.1), (i - 0.5) * w / n - w / 2, h + 0.6 - f * 3.4, 0.03, pick(LIT), M.Neon) end
+					if rnd(0, 1) < 0.78 then P(m, V(0.95, 1.4, 0.1), (i - 0.5) * w / n - w / 2, h + 0.9 - f * 2.5, 0.03, pick(LIT), M.Neon) end
 				end end
 				if point and rnd(0, 1) < 0.6 then P(m, V(0.9, 1.1, 0.1), 0, h + rh * 0.3, 0.44, pick(LIT), M.Neon) end
 			end)
@@ -1162,13 +1170,13 @@ local function nellRoof(set)
 			local x = -r[3] + rnd(0, 4)
 			while x < r[3] do
 				local w = rnd(6.5, 10)
-				home(x + w / 2, -16 + (r[2] + 16) - 8, r[1] + rnd(-1.5, 1.5), w, 8 + rnd(-2, 2.5), 0, if i < 3 then 3 else 2)
+				home(x + w / 2, -16 + (r[2] + 16) - 8, r[1] + rnd(-1.5, 1.5), w, 8 + rnd(-2, 2.5), 0, 3)
 				x += w + rnd(0.3, 2.4)
 			end
 			for k = -2, 2 do P(m, V(0.6, 0.6, 0.6), k * r[3] * 0.4 + rnd(-3, 3), r[2] - 7.5, r[1] + 2.6, rgb(255, 178, 96), M.Neon, 0, 0, 0, "Ball") end -- street lamps
 			task.wait()
 		end
-		for i, r in { { 22, -9, 22 }, { 36, -5, 28 }, { 52, -1, 32 }, { 70, 4, 38 } } do
+		for i, r in { { 22, -6.5, 22 }, { 36, -2, 28 }, { 52, 3, 32 }, { 70, 9, 38 } } do
 			local x = -r[3] + rnd(0, 4)
 			while x < r[3] do
 				local w = rnd(7, 10.5)
@@ -1200,14 +1208,4 @@ sets.Name, sets.Parent = "Sets", SS
 local log = {}
 for i, s in { { "101_Street", 2100, street }, { "101_NellRoom", 2900, nellRoom }, { "101_Wall", 2900, sharedWall }, { "101_NellRoof", 2300, nellRoof } } do
 	if ONLY and not ONLY[s[1]] then continue end
-	local t, m = os.clock(), Instance.new("Model")
-	m.Name, R, O = s[1], Random.new(100 + i), C(s[2], 0, 0)
-	s[3](m)
-	while sets:FindFirstChild(s[1]) do sets[s[1]]:Destroy() end
-	m.Parent = sets
-	local parts = 0
-	for _, d in m:GetDescendants() do if d:IsA("BasePart") then parts += 1 end end
-	table.insert(log, `{s[1]}: {parts} parts, {math.round((os.clock() - t) * 10) / 10} s`)
-	task.wait()
-end
-return table.concat(log, "\n")
+	local t,

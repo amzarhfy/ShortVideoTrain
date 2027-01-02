@@ -4,7 +4,7 @@
 --
 -- HAND PHONES  0.6 x 1.1 x 0.08, with a part `Screen` (0.54 x 0.96). Weld it into a hand with an empty turn, the phone is already turned in it:
 --     weld.Part0, weld.Part1, weld.C0 = model.RightHand, phone.Grip, CFrame.new(0, -0.16, 0)
---     Forearm level and pointing forward: the phone stands upright, its screen faces the holder. The hand covers the lowest quarter.
+--     Forearm level and pointing forward: the phone stands upright, its screen faces the holder. The hand covers only its foot.
 --
 -- GIANT PHONE  `101_Phone`, middle of the screen at (2650, 9, 0), 9 x 16 studs, looking towards +Z.
 --     Screen fills an upright picture: camera (2650, 9, 22) looking at (2650, 9, 0), fov 40. With the case round it: z = 25.
@@ -17,7 +17,8 @@
 --   (in Edit, require a fresh Clone of the module: Edit keeps the old version of a module it has required before)
 --   Call it after the phone stands in the workspace. Screens that show a person live in PlayerGui (StarterGui in Edit), because pictures of
 --   3D people are not drawn inside the workspace; they go away with the phone.
---   Options of every screen: clock = "21:41" (top left), wake = seconds (black until then, then lights up), dim = 0 to 1 (darker, for night looks)
+--   Options of every screen: clock = "21:41" (top left), wake = seconds (black until then, then lights up), bright = 1 (the screen fits itself to the Look
+--   that is on when it is drawn, so set the Look first)
 --
 --   off        black glass. No step.
 --   home       the gull flies in (0 to 0.9 s), lands, "Gullmail" appears (0.8 to 1.3 s), then it blinks and bobs.
@@ -354,20 +355,24 @@ function PICTURES.cloudpotato(P, w, h)
 end
 
 ---------------------------------------------------------------- the gull: a round white bird with a coral letter
--- Returns flap(up, blink): up = -1 wings low to 1 wings high.
+-- Returns flap(up, blink): up = 1 wings high to -1 wings low; nil = folded.
+local WINGS = {
+	up = { { 26, -12 }, { 20, -60 }, { -16, -112 }, { -72, -138 }, { -58, -96 }, { -44, -48 }, { -22, -6 }, { 6, 4 } },
+	down = { { 26, -12 }, { 22, 40 }, { -8, 86 }, { -52, 112 }, { -46, 72 }, { -38, 32 }, { -24, 0 }, { 0, -12 } },
+	folded = { { 26, -14 }, { -8, -24 }, { -52, -4 }, { -104, 22 }, { -60, 30 }, { -8, 26 }, { 22, 8 } },
+}
 local function gull(P, letter)
 	local line = rgb(54, 86, 116)
-	local wings = {}
-	local function wing(s, tone)
-		local f = P.oval(0, 0, 1, 1, tone)
-		local u = Instance.new("UIStroke") u.Thickness, u.Color, u.Parent = 5, line, f
-		table.insert(wings, { f, s })
+	local sets = { up = {}, down = {}, folded = {} }
+	local function wing(name, dx, tone)
+		local f, Q = P.group(0, 0)
+		Q.sub(dx, 0).blob(WINGS[name], { top = tone, bottom = tone:Lerp(SEA, 0.16), line = line, thick = 5 })
+		table.insert(sets[name], f)
 	end
-	wing(-1, rgb(206, 228, 240))
+	wing("up", 24, rgb(190, 214, 230)) wing("down", 24, rgb(190, 214, 230))
 	P.blob({ { -92, 20 }, { -58, 2 }, { -52, 22 } }, { top = rgb(150, 190, 214), line = line, thick = 5 })
 	P.blob({ { -72, 14 }, { -40, -14 }, { 0, -40 }, { 24, -74 }, { 62, -76 }, { 82, -44 }, { 66, 0 }, { 30, 42 }, { -20, 48 }, { -58, 34 } }, { top = WHITE, bottom = rgb(238, 246, 250), line = line, thick = 5 })
-	wing(1, rgb(190, 218, 234))
-	P.oval(70, -26, 16, 9, CORAL, 0.5)
+	P.oval(68, -27, 16, 12, CORAL, 0.5)
 	local eye, shut = P.oval(58, -48, 12, 15, NAVY), P.rect(58, -47, 15, 4, NAVY, 2)
 	P.blob({ { 80, -46 }, { 100, -42 }, { 114, -34 }, { 100, -28 }, { 79, -30 } }, { top = rgb(255, 176, 84), bottom = CORAL, line = line, thick = 4 })
 	for _, x in { -10, 12 } do P.line(x, 48, x + 2, 62, 5, CORAL) P.line(x - 2, 63, x + 11, 63, 5, CORAL) end
@@ -376,22 +381,14 @@ local function gull(P, letter)
 		L.rect(0, 0, 62, 44, line, 8) L.rect(0, 0, 54, 36, CREAM, 5)
 		L.line(-24, -15, 0, 5, 4, CORAL) L.line(24, -15, 0, 5, 4, CORAL)
 	end
-	return function(up, blink)
+	for _, n in { "up", "down", "folded" } do wing(n, 0, rgb(206, 226, 238)) end
+	local function flap(up, blink)
 		eye.Visible, shut.Visible = not blink, blink == true
-		for i, w in wings do
-			local a = rad(-up * 52) * (if i == 1 then 1.1 else 1)
-			local len = 84
-			local cx, cy = -14 - cos(a) * len * 0.42, -4 + sin(a) * len * 0.62
-			w[1].Position, w[1].Size, w[1].Rotation = P.point(cx, cy), P.size(len, 38), math.deg(-a)
-		end
+		local now = if not up then "folded" elseif up > 0 then "up" else "down"
+		for n, list in sets do for _, f in list do f.Visible = n == now end end
 	end
-end
--- Pens that can place moving pieces afterwards.
-local function mover(parent, ox, oy, k)
-	local P = pen(parent, ox, oy, k)
-	function P.point(x, y) return off(ox + x * k, oy + y * k) end
-	function P.size(w, h) return off(w * k, h * k) end
-	return P
+	flap()
+	return flap
 end
 
 ---------------------------------------------------------------- people
@@ -440,7 +437,6 @@ local function person(P, who, x, y, S, box, names, night)
 		local eye = head + V3((x - box.X / 2) / S, (y - box.Y / 2) / S, -far)
 		c.CFrame = CFrame.lookAt(eye, eye + V3(0, 0, 1))
 		c.Parent, v.CurrentCamera = v, c
-		if _G.SKYTEST then local sky = RS.Skies.SkyAnime:Clone() sky.Parent = v end
 	end
 	layer(false)
 	local plate, k, faces = model.FacePlate.Size.X * S, 0, {}
@@ -555,7 +551,7 @@ local function avatar(P, who, x, y, r, back) -- a round picture: the potato for 
 end
 local function wordmark(P, y, size)
 	local w = size * 4.1
-	gull(mover(P.raw, W / 2 - w / 2 - size * 0.35, y + 2, size / 130))(-0.25)
+	gull(P.sub(W / 2 - w / 2 - size * 0.35, y + 2, size / 130))
 	P.text("Gullmail", W / 2 + size * 0.45, y, w * 1.3, size * 1.4, size, SEA, TITLE)
 end
 local function header(P, who, under)
@@ -622,7 +618,7 @@ function SCREENS.home(P)
 		waves[i] = f
 	end
 	local bird, B = P.group(0, 0)
-	local flap = gull(mover(bird, 0, 0, 3.1), true)
+	local flap = gull(B.sub(0, 0, 3.1), true)
 	local letters, word = {}, "Gullmail"
 	local x = W / 2 - 338
 	for i = 1, #word do
@@ -636,7 +632,7 @@ function SCREENS.home(P)
 		local u = out(t / 0.9)
 		local hop = if t > 0.9 then math.abs(sin((t - 0.9) * 9)) * math.exp(-(t - 0.9) * 5) * 46 else 0
 		bird.Position = off(mix(-420, W / 2 - 20, u), 800 - sin(u * math.pi) * 330 - mix(300, 0, u) - hop + sin(t * 2.2) * 6)
-		flap(if t < 0.95 then sin(t * 24) else mix(-0.35, -0.25, sin(t * 2.2)), t % 2.3 > 1.7 and t % 2.3 < 1.83)
+		flap(if t < 0.95 then sin(t * 30 + 1) else nil, t % 2.3 > 1.7 and t % 2.3 < 1.83)
 		for i, l in letters do
 			local v = (t - 0.8 - i * 0.04) / 0.3
 			l[1].Position = off(l[2] + shift, 1180 + (1 - pop(v)) * 90)
@@ -876,7 +872,7 @@ function SCREENS.photo(P, o)
 	local at, load = o.at or 0.3, o.load or 1.4
 	P.rect(W / 2, H / 2, W, H, CREAM)
 	P.fade(W / 2, 950, 1000, 1290, FOAM, rgb(236, 226, 224))
-	gull(mover(P.raw, W / 2 - 20, 950, 1.6))(-0.25)
+	gull(P.sub(W / 2 - 20, 950, 1.6))
 	local clip, Q = P.group(40, 305, 1000, 10, true)
 	placeOf(who, o.place)(Q, 1000, 1290, not o.night)
 	person(Q, who, 500, 640, 470, V2(1000, 1290), { [face] = true }, o.night)(face)
@@ -998,7 +994,7 @@ local function draw(part, name, o)
 	z = 0
 	local g = Instance.new("SurfaceGui")
 	g.Name, g.Face, g.SizingMode, g.CanvasSize, g.LightInfluence, g.ZIndexBehavior = NAME, Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.FixedSize, V2(W, H), 0, Enum.ZIndexBehavior.Sibling
-	g.Brightness = o.bright or 1
+	g.Brightness = 1.35 * 2 ^ (-0.79 * game:GetService("Lighting").ExposureCompensation) * (o.bright or 1) -- the same white by day and by night
 	if people then
 		g.Archivable, g.ResetOnSpawn, g.Adornee, g.Parent = false, false, part, home()
 		part.Destroying:Connect(function() g:Destroy() end)
@@ -1006,14 +1002,12 @@ local function draw(part, name, o)
 		g.Parent = part
 	end
 	local P = pen(g, 0, 0, 1)
-	P.raw = g
 	local move = make(P, o)
 	local cover
 	if name ~= "off" then
 		local tone = if name == "call" or name == "ringing" then WHITE else NAVY
 		P.text(o.clock or "21:41", 130, 50, 200, 50, 42, tone, TITLE)
 		P.ring(W - 104, 50, 64, 28, 9, 5, tone) P.rect(W - 112, 50, 40, 20, tone, 5) P.rect(W - 62, 50, 7, 14, tone, 3)
-		if o.dim then P.rect(W / 2, H / 2, W, H, rgb(10, 10, 30), nil, 1 - o.dim) end
 		if o.wake then cover = P.rect(W / 2, H / 2, W, H, rgb(10, 10, 16)) end
 	end
 	P.ring(W / 2, H / 2, W - 4, H - 4, 84, 80, rgb(16, 15, 22)) -- the rounded corners of the glass
@@ -1065,8 +1059,8 @@ for name, color in { PhoneN101 = LILAC, PhoneT101 = CORAL } do
 	m.Name = name
 	local grip = part(m, "Grip", V3(0.2, 0.2, 0.2), CF(), rgb(255, 255, 255))
 	grip.Transparency, m.PrimaryPart = 1, grip
-	-- upright when the forearm points forward: its top towards the grip's -Z, its screen towards the grip's +Y; the lowest quarter in the hand
-	phone(m, CF(0, 0.02, -0.72) * ang(rad(-90), 0, 0), 0.011, color)
+	-- upright when the forearm points forward: its top towards the grip's -Z, its screen towards the grip's +Y; its foot in the hand
+	phone(m, CF(0, 0.02, -0.9) * ang(rad(-90), 0, 0), 0.011, color)
 	for _, p in m:GetDescendants() do
 		if p:IsA("BasePart") then
 			p.Anchored, p.Massless = false, true

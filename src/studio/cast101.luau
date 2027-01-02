@@ -287,6 +287,12 @@ local function add(limb, size, cf, color, name)
 	return p
 end
 
+-- Studio paints each limb, and the whole torso, in one colour, so trousers reach the jumper with a part round the hips.
+local function waistband(m, color)
+	local s = m.LowerTorso.Size
+	add(m.LowerTorso, V3(s.X + 0.02, s.Y + 0.12, s.Z + 0.02), CF(0, 0.05, 0), color, "Waistband")
+end
+
 local function worn(m, name) -- an accessory by the start of its shop name
 	for _, a in m:GetChildren() do if a:IsA("Accessory") and a.Name:sub(1, #name) == name then return a.Handle end end
 	error(m.Name .. " has no " .. name)
@@ -324,8 +330,8 @@ local CAST = {
 		girl = true, iris = rgb(46, 186, 158), browColor = rgb(92, 58, 46),
 		faces = { "neutral", "smile", "happy", "shy", "shocked", "sad", "worried", "tear", "sleepy" },
 		extra = function(m)
-			m["Body Colors"]:Destroy() -- it painted the hips white again in the world, a white strip under the jumper
 			m.LowerTorso.Color = rgb(66, 72, 104)
+			waistband(m, rgb(66, 72, 104))
 			fit(m, "16", V3(0, 0, 0), V3(1.03, 1.02, 1))
 			fit(m, "Accessory (a)", V3(0.2, 0.12, 0), V3(1.06, 1.06, 1.12)) -- this mesh is turned a quarter: X is front to back, Z is side to side
 			fit(m, "Accessory (bg)", V3(0, 0.07, -0.02), V3(1.04, 1, 1.04))
@@ -362,13 +368,14 @@ CAST.Mother101 = {
 	build = { 1.1, 0.86, 0.9 },
 	skin = rgb(238, 190, 154), torso = WHITEISH, arms = rgb(238, 190, 154), legs = rgb(238, 190, 154), shoes = rgb(150, 104, 72),
 	wear = { { 103925609081132, A.Hair }, { 93134151271890, A.Hat } },
-	layers = { { 9240776381, A.DressSkirt }, { 9097194640, A.Jacket } },
+	layers = { { 12788750272, A.DressSkirt }, { 9097194640, A.Jacket } },
 	girl = true, iris = rgb(112, 132, 76), browColor = rgb(122, 112, 112), browThick = 15, browY = 22,
 	eyeSize = 0.8, eyeX = -4, mouthY = 24, age = 1, blush = 0.7, bare = true,
 	faces = ELDER,
 	extra = function(m)
 		tint(m, "Flower Cardigan", rgb(214, 232, 206))
-		hang(m, "Accessory (ChapeuPalha", m.UpperTorso, CF(0, 0.1, 0.85) * CFrame.Angles(math.rad(98), 0, 0), 1)
+		tint(m, "Long Flowy", rgb(150, 190, 214))
+		hang(m, "Accessory (ChapeuPalha", m.UpperTorso, CF(0, 0.1, 0.66) * CFrame.Angles(math.rad(98), 0, 0), 1)
 	end,
 }
 CAST.Teacher101 = {
@@ -378,6 +385,65 @@ CAST.Teacher101 = {
 	girl = true, iris = rgb(98, 82, 132), browColor = rgb(104, 72, 50), browThick = 15, browY = 16, eyeSize = 0.84, mouthY = 14, age = 1, blush = 0.7, bare = true,
 	faces = { "neutral", "smile", "happy", "shocked", "sweating", "stern", "proud" },
 }
+-- Students, people at the bus stop, people who clap.
+local function extra(n, o)
+	o.arms, o.torso, o.faces = o.skin, o.torso or WHITEISH, EXTRA
+	o.eyeSize, o.browY, o.mouthY, o.blush, o.bare = o.eyeSize or 0.86, o.browY or 20, o.mouthY or 14, o.blush or 0.6, true
+	CAST["Extra" .. n] = o
+end
+extra(1, { -- young man, big curls, yellow hoodie
+	skin = rgb(122, 78, 54), legs = rgb(58, 70, 104), shoes = WHITEISH, iris = rgb(140, 86, 44), browColor = rgb(30, 24, 26), browThick = 20, plain = true,
+	wear = { { 15740881438, A.Hair } }, layers = { { 13000314377, A.Sweater } },
+})
+extra(2, { -- woman, 30s, blonde bob, red turtleneck
+	skin = rgb(250, 216, 194), legs = rgb(214, 200, 176), shoes = rgb(96, 58, 48), iris = rgb(72, 128, 196), browColor = rgb(176, 136, 88), girl = true,
+	wear = { { 16825388278, A.Hair } }, layers = { { 16202701868, A.Sweater } },
+})
+extra(3, { -- old man, white ring of hair, brown cardigan
+	skin = rgb(238, 196, 166), legs = rgb(96, 92, 100), shoes = rgb(70, 52, 46), iris = rgb(98, 124, 150), browColor = rgb(206, 202, 204), browThick = 36, browY = 34,
+	eyeSize = 0.66, eyeX = -8, mouthY = 40, plain = true, tired = true, age = 2, build = { 0.95, 1, 1 },
+	wear = { { 7611004838, A.Hair } }, layers = { { 9127704513, A.Jacket } },
+})
+extra(4, { -- young woman, long black braids, denim jacket
+	skin = rgb(166, 112, 78), legs = rgb(222, 166, 62), shoes = rgb(70, 48, 44), iris = rgb(120, 74, 44), browColor = rgb(30, 24, 26), girl = true,
+	wear = { { 109032379729912, A.Hair } }, layers = { { 8516609675, A.Jacket } },
+})
+extra(5, { -- man, 30s, short brown waves, green jumper
+	skin = rgb(244, 204, 172), legs = rgb(112, 92, 76), shoes = rgb(62, 50, 48), iris = rgb(84, 140, 104), browColor = rgb(78, 48, 36), browThick = 22, plain = true,
+	build = { 1.05, 1, 1 },
+	wear = { { 116251891347481, A.Hair } }, layers = { { 139777699969341, A.Sweater } },
+})
+extra(6, { -- woman, 60s, ash grey bob, blue cardigan, red skirt
+	skin = rgb(240, 200, 176), legs = rgb(240, 200, 176), shoes = rgb(120, 40, 48), iris = rgb(110, 96, 150), browColor = rgb(132, 116, 112), girl = true,
+	eyeSize = 0.76, mouthY = 24, age = 1, build = { 0.94, 1.05, 1.05 },
+	wear = { { 83844137395450, A.Hair } }, layers = { { 12788731521, A.DressSkirt }, { 9097228887, A.Jacket } },
+})
+extra(7, { -- man, 40s, very short hair, glasses, argyle vest
+	skin = rgb(202, 148, 108), legs = rgb(72, 70, 84), shoes = rgb(48, 40, 44), iris = rgb(96, 70, 56), browColor = rgb(44, 32, 32), browThick = 26, plain = true, age = 1,
+	eyeSize = 0.76, browY = 28,
+	wear = { { 4472153409, A.Hair } }, layers = { { 16202732049, A.Sweater }, { 9512168823, A.Sweater } },
+})
+extra(8, { -- young woman, ginger, pink argyle vest
+	skin = rgb(252, 220, 200), legs = rgb(84, 96, 138), shoes = rgb(232, 224, 216), iris = rgb(84, 160, 110), browColor = rgb(170, 88, 52), girl = true,
+	wear = { { 140287728323279, A.Hair } }, layers = { { 16214794124, A.Shirt }, { 9342628435, A.Sweater } },
+})
+
+-- Nell again with one thing changed.
+local function nell(name, wear, extraFn)
+	local o = table.clone(CAST.Nell)
+	o.wear, o.extra = wear, extraFn
+	CAST[name] = o
+end
+local NECK, TOP, FRINGE = CAST.Nell.wear[1], CAST.Nell.wear[2], CAST.Nell.wear[3]
+nell("NellTowel", { { 113601411226442, A.Hat } }, function(m)
+	waistband(m, CAST.Nell.legs)
+end)
+nell("NellFringe", { NECK, TOP, { 81663202728233, A.Hat } }, function(m)
+	waistband(m, CAST.Nell.legs)
+end)
+nell("NellWinter", { NECK, TOP, FRINGE, { 8091936595, A.Neck }, { 98989254340993, A.Hat } }, function(m)
+	CAST.Nell.extra(m)
+end)
 
 local function build(name, o)
 	local d = Instance.new("HumanoidDescription")
@@ -402,10 +468,9 @@ local function build(name, o)
 	m.Humanoid.EvaluateStateMachine = false
 	motors(m)
 	if o.shoes then
-		m["Body Colors"]:Destroy() -- it would paint the feet and hips over again in the world
-		m.LowerTorso.Color, m.LeftFoot.Color, m.RightFoot.Color = o.legs, o.shoes, o.shoes
+		waistband(m, o.legs)
+		for _, f in { m.LeftFoot, m.RightFoot } do add(f, f.Size + V3(0.05, 0.1, 0.16), CF(0, 0.05, -0.08), o.shoes, "Shoe") end
 	end
-	for _, side in { "Left", "Right" } do if o.sleeves then m[side .. "UpperArm"].Color, m[side .. "LowerArm"].Color = o.sleeves, o.sleeves end end
 	drawFaces(m, o)
 	if o.extra then o.extra(m) end
 	return m

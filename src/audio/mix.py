@@ -166,21 +166,21 @@ if EPISODE == "101":
     DUCK, FX_DUCK = -5, -3
     # Nearly all of it is in C, like the notes in sounds101.py. Simple Duet belongs to the two of them, Investigations to his father.
     MUSIC = [
-        (1, 5, "Monkeys Spinning Monkeys", 0, -5),
-        (6, 8, "Memory Lane", 0.95, -7),                # his grey world: one tired piano
-        (9, 18, "Crinoline Dreams", 0, -4),             # she writes, and there is a band
-        (19, 22, "Simple Duet", 0, -4),
-        (23, 25, "Rainbows", 0, -4),
-        (26, 27, "Simple Duet", 72.45, -4),
-        (28, 29, "Investigations", 0, -5),
-        (30, 31, "Avec Soin", 0.5, -7),
+        (1, 5, "Monkeys Spinning Monkeys", 0, -3),
+        (6, 8, "Memory Lane", 0.95, -5),                # his grey world: one tired piano
+        (9, 18, "Crinoline Dreams", 0, -2),             # she writes, and there is a band
+        (19, 22, "Simple Duet", 0, -2),
+        (23, 25, "Rainbows", 0, -2),
+        (26, 27, "Simple Duet", 72.45, -2),
+        (28, 29, "Investigations", 0, -3),
+        (30, 31, "Avec Soin", 0.5, -6),
         # shot 32, his father's no, has no music
-        (33, 37, "Promises to Keep", 0.45, -6),
-        (38, 41, "Autumn Day", 0, -4),
-        (42, 43, "Investigations", 15.4, -7),
-        (44, 47, "Autumn Day", 159.97, -3),             # the same tune, now with everybody playing
+        (33, 37, "Promises to Keep", 0.45, -5),
+        (38, 41, "Autumn Day", 0, 0),
+        (42, 43, "Investigations", 15.4, -5),
+        (44, 47, "Autumn Day", 159.97, -1),             # the same tune, now with everybody playing
         # shot 48, just before midnight, has no music
-        (49, 52, "Reunited", 40.47, -1),                # a downbeat of its big part, on the first firework; about 10.5 s later it is home in C
+        (49, 52, "Reunited", 40.47, 1),                # a downbeat of its big part, on the first firework; about 10.5 s later it is home in C
     ]
     BEDS = [
         (1, 2, "amb_rain_street", 0, -12), (3, 5, "amb_rain_window", 0, -15), (3, 5, "amb_cosy", 0, -19),
@@ -211,7 +211,7 @@ if EPISODE == "101":
         *((7, 0.1 + i * 0.42, "medal", -8 - i) for i in range(4)), (7, 0.2, "applause", -10), last(7, 1.0, "steps_soft", -13),
         word(8, 0, "book_slam", -6), word(8, 0, "page", -11), word(8, 1, "flop", -6), word(8, 2, "book_slam", -6), word(8, 3, "page", -12), last(8, 0.5, "pen", -14),
         (9, 0.1, "knuckles", -8), last(9, 1.15, "type_slow", -6),
-        (10, 0.1, "send", -7), (10, 0.8, "whoosh", -14), (10, 1.15, "flop", -7), last(10, 1.3, "rustle", -9), last(10, 0.9, "flop", -8),
+        (10, 0.1, "send", -7), (10, 0.8, "whoosh", -14), (10, 1.15, "flop", -7), last(10, 1.3, "rustle", -9), last(10, 0.9, "flop", -8), last(10, 0.5, "rustle", -12),
         (11, 0.0, "gullmail", -4), (11, 0.25, "shimmer", -8), last(11, 0.9, "typing", -13),
         (12, 0.1, "gulls", -19), last(12, 1.0, "gliss_up", -13),
         (13, 0.0, "clock_spin", -11), *((13, 0.1 + i * 0.6, "whoosh", -12) for i in range(3)),
@@ -231,7 +231,7 @@ if EPISODE == "101":
         (25, 0.0, "gullmail", -8), (25, 0.7, "chair_fall", -4), (25, 1.15, "lamp_fall", -6), last(25, 2.0, "dominoes", -3),
         (26, 0.0, "ring", -13), (26, 0.45, "connect", -6), (26, 1.0, "rustle", -14), last(26, 0.7, "rustle", -15),
         (27, 0.4, "clock_spin", -8), last(27, 0.9, "flop", -14), last(27, 0.8, "rustle", -15),
-        (28, 0.0, "buzz", -5), (28, 0.1, "ring", -6), (28, 1.1, "steps_soft", -10), last(28, 0.7, "book_slam", -2), last(28, 0.4, "flop", -6),
+        (28, 0.0, "buzz", -8), (28, 0.1, "ring", -10), (28, 1.1, "steps_soft", -10), last(28, 0.7, "book_slam", -2), last(28, 0.4, "flop", -6),
         (29, 0.1, "door_soft", -15), (29, 0.6, "rustle", -14), last(29, 1.75, "tiptoe", -8),
         # 3 the hard part
         (30, 0.0, "gulls", -20), *((30, 0.2 + i * 0.45, "tick_right", -18) for i in range(4)), last(30, 0.65, "pen_down", -10),
@@ -243,7 +243,7 @@ if EPISODE == "101":
         (36, 0.1, "rustle", -17), last(36, 0.7, "gliss_up", -17),
         (37, 0.1, "glasses", -9), (37, 0.45, "sniff", -10), (37, 0.8, "rustle", -14), last(37, 1.1, "shimmer", -11),
         # 4 every tomorrow
-        (38, 0.0, "pages", -5), (38, 0.0, "coins_jar", -8),
+        (38, 0.0, "pages", -9), (38, 0.0, "coins_jar", -12),
         (39, 0.0, "slurp", -3), (39, 0.05, "spoon_stop", -18), (39, 0.45, "steam", -9), (39, 0.8, "flop", -7),
         (40, 0.05, "snip_small", -4), (40, 0.45, "gliss_down", -8), (40, 0.8, "page", -7),
         (41, 0.0, "rustle", -13), (41, 0.05, "door_soft", -7), (41, 0.45, "light_switch", -4), (41, 1.4, "light_switch", -4),

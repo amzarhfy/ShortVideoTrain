@@ -894,9 +894,9 @@ local function exam()
 	end)
 	section("RoomLight", function(m) -- soft daylight from the windows and from the front, without shadows
 		for i = 0, 3 do for s = -1, 1, 2 do
-			light(m, "PointLight", s * 9, 8.5, 9 - i * 10, { Color = rgb(255, 244, 220), Brightness = 0.9, Range = 26 })
+			light(m, "PointLight", s * 9, 8.5, 9 - i * 10, { Color = rgb(255, 244, 220), Brightness = 0.25, Range = 26 })
 		end end
-		light(m, "PointLight", 0, 7.5, 11, { Color = rgb(255, 238, 214), Brightness = 0.8, Range = 24 })
+		light(m, "PointLight", 0, 7.5, 11, { Color = rgb(255, 238, 214), Brightness = 0.45, Range = 24 })
 	end)
 	hide(section("Prize", function(m) -- the medals of shot 7
 		P(m, V(3.6, 0.9, 2.2), 0, 0.45, 4.9, rgb(214, 74, 78), M.Fabric)
@@ -1060,7 +1060,7 @@ local function kitchen()
 				P(f, V(1.34, 1.59, 0.02), x, y, BACK + 0.15, CREAM, nil, 0, 0, tilt)
 				local p = P(f, V(1.25, 1.5, 0.02), x, y, BACK + 0.17, WHITE, nil, 0, 0, tilt)
 				local g = gui(p, nil, 200)
-				g.LightInfluence = 0.6
+				g.LightInfluence = 0.8
 				photo(g, i)
 				P(f, V(0.6, 0.14, 0.04), x, y - 1, BACK + 0.03, rgb(236, 190, 96))
 			end, m)
@@ -1068,7 +1068,7 @@ local function kitchen()
 	end)
 	section("EmptyPlace", function(m) -- where the next photo should hang, and the two hats that wait for it
 		local x, y = -0.65, 5.5
-		P(m, V(1.62, 1.87, 0.02), x, y, BACK + 0.01, rgb(226, 172, 130))
+		P(m, V(1.62, 1.87, 0.02), x, y, BACK + 0.01, rgb(204, 142, 100))
 		P(m, V(1.5, 1.75, 0.02), x, y, BACK + 0.02, rgb(255, 234, 208))
 		P(m, V(0.6, 0.14, 0.04), x, y - 1.1, BACK + 0.03, rgb(236, 190, 96))
 		P(m, V(2.1, 0.12, 0.8), x, 3.2, BACK + 0.42, WOOD, M.Wood)
@@ -1184,8 +1184,8 @@ local function kitchen()
 		light(m, "PointLight", 5.6, 7.4, 1, { Color = rgb(255, 214, 160), Brightness = 0.5, Range = 12 })
 	end)
 	section("RoomLight", function(m)
-		for i = 0, 3 do light(m, "PointLight", -12.6 + i * 4, 6.4, -0.6, { Color = rgb(255, 236, 206), Brightness = 0.95, Range = 13 }) end
-		light(m, "PointLight", 5.6, 6.5, 6, { Color = rgb(255, 232, 200), Brightness = 1, Range = 17 })
+		for i = 0, 3 do light(m, "PointLight", -12.6 + i * 4, 6.4, -0.6, { Color = rgb(255, 236, 206), Brightness = 0.26, Range = 13 }) end
+		light(m, "PointLight", 5.6, 6.5, 6, { Color = rgb(255, 232, 200), Brightness = 0.46, Range = 17 })
 	end)
 	return finish("101_Kitchen", { "RoomLight", "Photos", "Photo14", "Nail", "EmptyPlace", "Soup1", "Soup3", "SoupPot", "Stool1", "Stool3", "Lamp" })
 end

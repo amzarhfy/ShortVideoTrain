@@ -716,7 +716,7 @@ function FX.steam(folder, o)
 			local k, u = floor(x), x % 1
 			local w = o.width or 0.5
 			local p = at + V3((rnd(i, k) - 0.5) * w + noise(t * 0.5, i) * w * 1.4 * u, u * (o.height or 2), (rnd(i, k, 2) - 0.5) * w * 0.6)
-			set(p, w * (0.7 + 1.5 * u), on * (o.strength or 0.3) * smooth(u / 0.2) * (1 - u) ^ 1.2, o.color or WHITE)
+			set(p, w * (0.7 + 1.5 * u), on * (o.strength or 0.5) * smooth(u / 0.2) * (1 - u) ^ 1.2, o.color or WHITE)
 		end
 	end
 end
