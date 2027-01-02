@@ -262,12 +262,14 @@ local A = Enum.AccessoryType -- the shop files all this hair under Face, and ask
 local CAST = {
 	Nell = {
 		skin = rgb(250, 212, 190), torso = rgb(246, 240, 236), arms = rgb(250, 212, 190), legs = rgb(66, 72, 104),
-		wear = { { 14328514042, A.Face }, { 17181169052, A.Face } },
+		wear = { { 14328514042, A.Face }, { 16725683374, A.Face }, { 17181169052, A.Face } }, -- a messy wolf cut: long neck, short shaggy top, fringe
 		layers = { { 9513953041, A.Sweater }, { 72785022159294, A.Pants } },
 		girl = true, iris = rgb(46, 186, 158), browColor = rgb(92, 58, 46),
 		faces = { "neutral", "smile", "happy", "shy", "shocked", "sad", "worried", "tear", "sleepy" },
 		extra = function(m)
 			m.LowerTorso.Color = rgb(66, 72, 104)
+			fit(m, "16", V3(0, 0, 0), V3(1.03, 1.02, 1))
+			fit(m, "Accessory (a)", V3(0.25, 0.12, 0.17), V3(1.14, 1.06, 1))
 			fit(m, "Accessory (bg)", V3(0, 0.07, -0.02), V3(1.04, 1, 1.04))
 		end,
 	},
