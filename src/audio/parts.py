@@ -63,6 +63,10 @@ if "--check" not in sys.argv:
         old.unlink()
         print(out, *mix.loudness(out))
     else:
+        joined = ROOT / "renders/sections" / voices.EPISODE / "joined.mp4"
+        length = float(mix.subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", joined], capture_output=True, text=True, check=True).stdout)
+        if abs(length - max(s["end"] for s in full.values())) > 0.1:
+            raise SystemExit(f"{joined.name} is {length:.1f}s, not the whole film: run produce.py --film without --shots first")
         runs = []  # [first, last + 1) frames of the joined film
         for n in order:
             a, b = (round(full[n][k] * FPS) for k in ("start", "end"))
@@ -70,7 +74,6 @@ if "--check" not in sys.argv:
                 runs[-1][1] = b
             else:
                 runs.append([a, b])
-        joined = ROOT / "renders/sections" / voices.EPISODE / "joined.mp4"
         inputs = [x for a, b in runs for x in ("-ss", f"{max(0, a - 0.5) / FPS:.4f}", "-i", joined)]
         cut = "".join(f"[{i}:v]trim=end_frame={b - a},setpts=N/{FPS}/TB[v{i}];" for i, (a, b) in enumerate(runs))
         mix.ffmpeg(*inputs, "-filter_complex", cut + "".join(f"[v{i}]" for i in range(len(runs))) + f"concat=n={len(runs)}:v=1[v]", "-map", "[v]",

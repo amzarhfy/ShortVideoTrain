@@ -1,4 +1,4 @@
-# 005: The Seamstress (Part 2)
+# 005: The Seamstress (Parts 2 and 3)
 
 About 3 minutes. Fast and charming, then slow. Sad and twisted. Blood is allowed (the user's choice): used at her first stitch, the wedding and the river, so each time means something. Juno gets the crack, not blood.
 
@@ -146,3 +146,19 @@ NARRATOR: In this town, there was only ever one Seamstress.
 
 NARRATOR: Now there are two.
 > Her red eyes open in the dark. Then a second pair, below them. Snip. Black. A whisper: hold still.
+
+## Added when it was split in two (2027-01-02)
+
+Part 2 is shots 1-44, 80, 81, 45, 82, 83, 46, 84-87. Part 3 is shots 88, 34, 35, 83, 46, 47-79.
+
+| Shot | Who | Line | Picture |
+|---|---|---|---|
+| 80 | | | The cracks race over her face; she cries red |
+| 81 | Clara, whispering to herself | Hold still. | A needle sews her mouth shut |
+| 82 | | | Her eye opens, red |
+| 83 | | | She rises over the kneeling guests |
+| 84 | Edmund | Clara. Please. | On his knees |
+| 85 | Seamstress | Clara isn't here. | |
+| 86 | Seamstress | Hold still. | The shears close on us |
+| 87 | Juno, in the dark | ...Then where is he? | Black |
+| 88 | Seamstress | You asked me where your father is. | Opens Part 3 |

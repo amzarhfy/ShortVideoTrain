@@ -13,7 +13,7 @@ The user owns the accounts and does every upload; Claude writes, records, films 
 | 2 | Clara, who sewed other people's lies into herself, until her wedding. Ends as she stops being Clara. | `scripts/005`, shots 1-46 and 80-87 | `renders/post-005/part2.mp4` |
 | 3 | The Seamstress: the mayor, Juno's dad and the river, and Juno taking the needle. Ends on two pairs of red eyes. | `scripts/005`, shot 88, four reminder shots, then 47-79 | `renders/post-006/part3.mp4` |
 
-Parts 2 and 3 share one script and one scene file. The order of shots in each part is in `src/audio/parts.py`.
+Parts 2 and 3 share one script and one scene file. The JSON is the script that counts; `005-the-seamstress.md` is the version the user approved, with the later lines added at the end. The order of shots in each part is in `src/audio/parts.py`.
 Each finished part is under three minutes, so the same file is a YouTube Short too.
 
 ## Where it stands (2027-01-02)
@@ -35,7 +35,7 @@ Each finished part is under three minutes, so the same file is a YouTube Short t
 
 1. Voices: `PY src/audio/voices.py`. Only new or changed lines are recorded. Then `PY src/audio/check.py`.
 2. Part 2 and 3's effects: `VPY src/audio/sounds005.py`. Only needed again if the effects change.
-3. Pictures: open `renders/studio/part1.rbxl` in Studio, then `PY src/studio/produce.py --film`. Only changed shots are filmed.
+3. Pictures: open `renders/studio/part1.rbxl` in Studio, then `PY src/studio/produce.py --film`. Only changed shots are filmed. Always finish with this full run: with `--shots A-B` the joined film holds only those shots, and `parts.py` refuses it.
 4. Each part: `PY src/audio/parts.py 2` and `PY src/audio/parts.py 3`. Add `--sound` when only the sound changed.
 5. Check: `VPY src/audio/listen.py VIDEO renders/audio/005/part2/timeline.json`, and look at frames from the video.
 

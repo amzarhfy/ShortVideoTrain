@@ -311,6 +311,10 @@ scene[45].fx = function(f, m)
 	local glow = Instance.new("PointLight")
 	glow.Color, glow.Range, glow.Parent = rgb(255, 40, 60), 20, heart
 	local storm = FX.storm(f, { center = V(0, 0.66, -13.6), build = 2.4 })
+	local marks = {} -- the stitches and red tears of shots 80 and 81
+	for i = 1, 7 do marks[block(f, V(0.03, 0.17, 0.025), rgb(226, 10, 30), Enum.Material.Neon)] = C(0.195 - (i - 1) * 0.065, -0.244, -0.63) * CFrame.Angles(0, 0, rad(i % 2 == 0 and 16 or -16)) end
+	marks[block(f, V(0.39, 0.03, 0.022), rgb(226, 10, 30), Enum.Material.Neon)] = C(0, -0.244, -0.63)
+	for _, x in { -0.2, -0.13, 0.13, 0.2 } do marks[block(f, V(0.035, 0.36, 0.02), rgb(168, 0, 16))] = C(x, -0.23, -0.625) end
 	local order = {}
 	for _, d in dress do -- red runs down from her face
 		table.insert(order, { d[1], d[2], clamp(0.6 + (d[1].Name:match("Skirt(%d)") and tonumber(d[1].Name:match("Skirt(%d)")) or 0) * 0.45, 0, 2.2) })
@@ -318,7 +322,8 @@ scene[45].fx = function(f, m)
 	return function(t)
 		if workspace.Sets.Wedding:FindFirstChild("Garlands") then workspace.Sets.Wedding.Garlands.Parent = nil end
 		storm(t + 0.4)
-		crack(b, t < 0.9 and 2 or 3)
+		crack(b, 3)
+		for p, at in marks do p.CFrame = b.Head.CFrame * at end
 		glow.Brightness = 0.7 * ease(t, 0, 2.2)
 		for _, d in order do d[1].Color = d[2]:Lerp(d[2].R > 0.94 and rgb(150, 8, 26) or rgb(112, 6, 20), ease(t, d[3], d[3] + 0.8)) end
 		if hair then hair.VertexColor = brown:Lerp(white, ease(t, 1.5, 2.8)) end
