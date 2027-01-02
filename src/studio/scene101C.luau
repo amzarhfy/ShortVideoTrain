@@ -83,6 +83,11 @@ local function hatC(api, i) -- a party hat on somebody's head
 	local hat = api.prop("PartyHat101")
 	return function() hat:PivotTo(api.head(i) * CFC(0.12, 0.84, 0) * AC(0, 0, -0.2)) end
 end
+-- her scissors in shot 40: along the fringe, then they sink
+local function cutC(head, t, api)
+	local down = api.ease(t, 0.3, 0.56)
+	return standC(head * VC(0.98 + 0.25 * down, 0.3 - 1 * down, -0.9 - 0.2 * down), head:VectorToWorldSpace(VC(0, 0, 1)), head:VectorToWorldSpace(VC(-1, 0.1 + 0.9 * down, 0)))
+end
 local function allC(list) return function(t) for _, f in list do f(t) end end end
 
 local scene = {}
@@ -145,7 +150,7 @@ scene[39] = { look = "cosy", len = 1.1, sets = { "101_NellRoom", "101_Wall", "10
 		for i = 1, 4 do
 			local a, b, q = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Beam")
 			a.Parent, b.Parent, q.Attachment0, q.Attachment1 = hub, hub, a, b
-			q.Width0, q.Width1, q.FaceCamera, q.Segments, q.LightInfluence, q.Color, q.Transparency = 0.07, 0.07, true, 8, 0.6, ColorSequence.new(rgbC(255, 222, 130)), NumberSequence.new(0)
+			q.Width0, q.Width1, q.FaceCamera, q.Segments, q.LightInfluence, q.Color, q.Transparency = 0.1, 0.1, true, 8, 0.5, ColorSequence.new(rgbC(255, 206, 96)), NumberSequence.new(0)
 			q.Parent = folder
 			strands[i] = { a, b, q }
 		end
@@ -175,35 +180,33 @@ scene[39] = { look = "cosy", len = 1.1, sets = { "101_NellRoom", "101_Wall", "10
 scene[40] = { look = "cosy", len = 1.1, sets = { "101_NellRoom", "101_Wall", "101_Porch" },
 	cam = { { 0, VC(2898.3, 3.1, 7.6), VC(2897.75, 2.95, 0), 32 }, { 0.6, VC(2898.2, 3.1, 6.6), VC(2897.75, 2.95, 0), 32 }, { 0.62, VC(2900, 4, 13), VC(2900, 2.9, 0), 40, cut = true }, { 1.1, VC(2900, 3.9, 12.2), VC(2900, 2.9, 0), 40 } },
 	actors = {
-		{ who = "Nell", at = { 2897.75, 0, -0.4, 8 }, seat = 0, pose = withC(FLOORC, { RS = { 60, 10 }, RE = 110 }), face = "neutral", hold = { R = { "Scissors101", to = 0.22 } }, hide = { 0.22 }, look = { 0, 2 },
-			reach = { { "R", -1, 9, function(t, api) return api.head(1) * VC(0.5, 0.18, -1.15) end } } },
-		{ who = "NellFringe", at = { 2897.75, 0, -0.4, 8 }, seat = 0, pose = withC(FLOORC, { RS = { 60, 10 }, RE = 110 }), face = "neutral", hold = { R = { "Scissors101", from = 0.22 } }, hide = { -9, 0.22 }, look = { 0, 2 },
+		{ who = "Nell", at = { 2897.75, 0, -0.4, 8 }, seat = 0, pose = withC(FLOORC, { RS = { 60, 10 }, RE = 110 }), face = "neutral", hide = { 0.22 }, look = { 0, 2 },
+			reach = { { "R", -1, 9, function(t, api) return cutC(api.head(1), t, api).Position end } } },
+		{ who = "NellFringe", at = { 2897.75, 0, -0.4, 8 }, seat = 0, pose = withC(FLOORC, { RS = { 60, 10 }, RE = 110 }), face = "neutral", hide = { -9, 0.22 }, look = { 0, 2 },
 			keys = { { 0.42, face = "shocked", part = { RS = { 40, 20 }, RE = 70, N = { -4 } }, dur = 0.24, look = { 0, -4 } }, { 0.72, part = { LS = { 72, -16 }, LE = 124 }, dur = 0.26, look = { 18, 0 } }, { 0.95, face = "worried" } },
-			reach = { { "R", -1, 0.34, function(t, api) return api.head(2) * VC(0.5 + 0.5 * api.ease(t, 0.16, 0.34), 0.18, -1.15) end, over = 0.16 } } },
+			reach = { { "R", -1, 9, function(t, api) return cutC(api.head(2), t, api).Position end } } },
 		{ who = "Tavi", at = { 2902.1, 0, -0.4, -8 }, seat = 0, pose = withC(FLOORC, { RS = { 30, 10 }, RE = 70, LS = { 62, -8 }, LE = 34, N = { 2 } }), face = "worried", hold = { R = "Card99", L = "PhoneT101" }, look = { -14, 2 },
 			keys = { { 0.64, part = { RS = { 104, 16 }, RE = 34, RW = -46 }, dur = 0.26, face = "smile" }, { 0.86, face = "happy" } } },
 	},
 	fx = function(folder, models, api)
 		local home = homesC(api)
 		local bits, r = {}, Random.new(40)
-		for i = 1, 12 do bits[i] = { p = pieceC(folder, VC(0.05, r:NextNumber(0.16, 0.34), 0.03), rgbC(110, 58, 42)), x = r:NextNumber(-0.42, 0.42), d = r:NextNumber(0, 0.1), s = r:NextNumber(-5, 5) } end
+		for i = 1, 11 do bits[i] = { p = pieceC(folder, VC(0.03, r:NextNumber(0.08, 0.16), 0.02), rgbC(110, 58, 42)), x = r:NextNumber(-0.42, 0.42), d = r:NextNumber(0, 0.1), s = r:NextNumber(-5, 5) } end
 		local phone = api.prop("PhoneN101")
 		phone:PivotTo(screenAtC(VC(2898.9, 0.62, 2.3), VC(-0.35, 0.5, -1)))
-		local snips = {}
-		for i = 1, 2 do local s = api.held(i, "R") snips[i] = { s.HalfA, s.HalfB } end
+		local snip = api.prop("Scissors101")
 		return function(t)
 			home(t)
 			require(api.set("101_Porch").Moves).show("Cushion", false)
 			local a = if t < 0.05 then 0.35 elseif t < 0.13 then 0.35 * (1 - (t - 0.05) / 0.08) else 0.2 * api.ease(t, 0.3, 0.45)
-			for _, s in snips do
-				s[1].Weld.C0 = s[1]:GetAttribute("Shut") * AC(0, 0, a)
-				s[2].Weld.C0 = s[2]:GetAttribute("Shut") * AC(0, 0, -a)
-			end
+			snip.HalfA.Weld.C0 = snip.HalfA:GetAttribute("Shut") * AC(0, 0, a)
+			snip.HalfB.Weld.C0 = snip.HalfB:GetAttribute("Shut") * AC(0, 0, -a)
 			local head = api.head(if t < 0.22 then 1 else 2)
+			snip:PivotTo(cutC(head, t, api))
 			for _, b in bits do
 				local k = t - 0.1 - b.d
 				b.p.Transparency = if k > 0 and k < 0.6 then 0 else 1
-				b.p.CFrame = CFC(head * VC(b.x, 0.2, -0.78)) * CFC(b.s * 0.05 * k, -7 * math.max(0, k) ^ 2 - 0.6 * k, 0.5 * k) * AC(0, 0, b.s * k * 1.6)
+				b.p.CFrame = CFC(head * VC(b.x, 0.2, -0.78)) * CFC(b.s * 0.05 * k, -9 * math.max(0, k) ^ 2 - 1.5 * k, 0.5 * k) * AC(0, 0, b.s * k * 1.6)
 			end
 		end
 	end }
@@ -402,8 +405,8 @@ scene[48] = { look = "starry", len = 3.3, sets = { "101_Skies" }, shake = 0.15,
 				local left = 4 -- steps before twelve
 				for _, at in c[3] do left -= api.spring(t, at, 0.16) end
 				local a = math.rad(left * 6)
-				api.turn(c[2], api.home(c[2]), AC(0, 0, a))
-				api.turn(c[1], api.home(c[1]), AC(0, 0, a / 12))
+				c[2]:PivotTo(api.home(c[2]) * AC(0, 0, a)) -- not api.turn: these are parts whose pivot is not their middle
+				c[1]:PivotTo(api.home(c[1]) * AC(0, 0, a / 12))
 			end
 		end
 	end }
@@ -436,8 +439,8 @@ scene[49] = { look = "starry", len = 2.2, sets = { "101_Skies" },
 		end
 	end }
 -- he looks at her, not at the sky
-scene[50] = { look = "starry", len = 2.6, sets = { "101_Wall", "101_Porch" }, shake = 0.7, lamp = 1.2,
-	cam = { { 0, VC(2912.1, 1.2, -30.4), VC(2913, 1.35, -24.2), 30 }, { 2.6, VC(2912.25, 1.2, -29.6), VC(2913, 1.4, -24.2), 28, ease = "linear" } },
+scene[50] = { look = "starry", len = 2.6, sets = { "101_Wall", "101_Porch" }, shake = 0.7, lamp = 0.5,
+	cam = { { 0, VC(2912.1, 1.1, -30.8), VC(2913, 1.3, -24.2), 32 }, { 2.6, VC(2912.25, 1.1, -30), VC(2913, 1.35, -24.2), 30, ease = "linear" } },
 	actors = { { who = "Tavi", at = { 2913, -3, -24.2, 180 }, seat = 1.5, talk = true, pose = BENCHC, face = "smile", hold = { R = "PhoneT101" }, look = VC(2912.5, 0.7, -28),
 		keys = { { 1.25, face = "shy", part = { N = { 2, 0, 5 } }, soft = true, dur = 0.6 }, { 1.75, face = "smile" } },
 		reach = { { "R", -1, 9, VC(2912.6, -0.9, -26.2) } } } },
@@ -445,16 +448,16 @@ scene[50] = { look = "starry", len = 2.6, sets = { "101_Wall", "101_Porch" }, sh
 		local night = porchC(api)
 		local s = api.held(1, "R").Screen
 		local all = { night, api.screen(s, "call", { who = "NellWinter", place = "roof", self = false }), api.fx("glow", { at = function() return s.Position end, face = function() return api.head(1).Position end, power = 0.35 }),
-			flashC(folder, VC(2910, 7, -33), { { -0.5, ROSEC, 0.8 }, { 0.3, GOLDC, 1.2 }, { 1.05, BLUEC, 0.8 }, { 1.6, ROSEC, 1.1 } }, 0.7) }
-		for k, q in { { 0.3, GOLDC, ROSEC, 0.02, 0.05 }, { 1.05, MINTC, BLUEC, -0.07, -0.04 }, { 1.6, ROSEC, GOLDC, 0.06, 0.03 }, { -0.6, BLUEC, VIOLETC, -0.05, 0.05 } } do
+			flashC(folder, VC(2910, 7, -33), { { -0.5, ROSEC, 0.8 }, { 0.3, GOLDC, 1.2 }, { 1.05, BLUEC, 0.8 }, { 1.6, ROSEC, 1.1 } }, 0.3) }
+		for k, q in { { 0.3, GOLDC, ROSEC, 0.1, 0.1 }, { 1.05, MINTC, BLUEC, -0.1, 0.08 }, { 1.6, ROSEC, GOLDC, 0.08, 0.11 }, { -0.6, BLUEC, VIOLETC, -0.08, 0.1 } } do
 			for _, x in { -0.23, 0.23 } do
-				table.insert(all, api.fx("firework", { at = function() return (api.head(1) * CFC(x + q[4], q[5], -0.76)).Position end, color = q[2], color2 = q[3], when = q[1], size = 0.17, rise = 0.01, stars = 22, glitter = 0, seed = k, bright = 2 }, Instance.new("Folder", folder)))
+				table.insert(all, api.fx("firework", { at = function() return (api.head(1) * CFC(x + q[4], q[5], -0.76)).Position end, color = q[2], color2 = q[3], when = q[1], size = 0.13, rise = 0.01, stars = 22, glitter = 0, seed = k, bright = 0.9 }, Instance.new("Folder", folder)))
 			end
 		end
 		return allC(all)
 	end }
 -- and she sees him
-scene[51] = { look = "starry", len = 2.7, sets = { "101_NellRoof" }, shake = 0.7, lamp = 1.2,
+scene[51] = { look = "starry", len = 2.7, sets = { "101_NellRoof" }, shake = 0.7, lamp = 0.5,
 	cam = { { 0, VC(2300.5, 4.1, -9.2), VC(2299.6, 4.4, -2.9), 31 }, { 2.7, VC(2300.3, 4.1, -8.4), VC(2299.6, 4.45, -2.9), 29, ease = "linear" } },
 	actors = { { who = "NellWinter", at = { 2299.6, 0, -2.9, 180 }, seat = 1.5, talk = true, pose = BENCHLC, face = "smile", hold = { L = "PhoneN101" }, look = VC(2300.1, 3.7, -6.7),
 		keys = { { 1.2, face = "shy", part = { N = { 2, 0, -6 }, RS = { 46, -20 }, RE = 118 }, soft = true, dur = 0.6 }, { 1.7, face = "smile" } },
@@ -462,7 +465,7 @@ scene[51] = { look = "starry", len = 2.7, sets = { "101_NellRoof" }, shake = 0.7
 	fx = function(folder, models, api)
 		local s = api.held(1, "L").Screen
 		return allC({ api.screen(s, "call", { who = "Tavi", place = "beach", self = false }), api.fx("glow", { at = function() return s.Position end, face = function() return api.head(1).Position end, power = 0.35 }),
-			flashC(folder, VC(2302.5, 10, -11), { { -0.4, GOLDC, 0.8 }, { 0.3, MINTC, 1 }, { 1, GOLDC, 1.1 }, { 1.6, VIOLETC, 1.2 }, { 2.2, ROSEC, 1 } }, 0.7),
+			flashC(folder, VC(2302.5, 10, -11), { { -0.4, GOLDC, 0.8 }, { 0.3, MINTC, 1 }, { 1, GOLDC, 1.1 }, { 1.6, VIOLETC, 1.2 }, { 2.2, ROSEC, 1 } }, 0.3),
 			api.fx("firework", { at = VC(2291, 30, 74), color = GOLDC, color2 = ROSEC, when = 0.3, size = 10, rise = 0.6 }, Instance.new("Folder", folder)),
 			api.fx("firework", { at = VC(2285, 25, 70), color = VIOLETC, color2 = BLUEC, when = 1.6, size = 9, rise = 0.6, seed = 3 }, Instance.new("Folder", folder)) })
 	end }

@@ -130,9 +130,10 @@ scene[21] = { look = "cosy", len = 1.6, sets = { "101_Phone", "101_NellRoom" }, 
 	end }
 
 scene[22] = { look = "cosy", len = 3, lamp = 1.1, sets = { "101_NellRoom" },
-	cam = { { 0, V(2894.5, 4.1, 4.4), V(2893.1, 2.8, -1.1), 40, -2 }, { 3, V(2894.1, 3.9, 3.4), V(2893.1, 2.95, -1.1), 38, 1, ease = "linear" } },
+	cam = { { 0, V(2894.6, 4, 5), V(2893, 2.6, -1.1), 40, -2 }, { 3, V(2894.1, 3.9, 4.1), V(2892.85, 2.7, -1.1), 38, 1, ease = "linear" } },
 	actors = { { who = "Nell", at = { 2892.9, 0, -1.3, 16 }, seat = 0, face = "shocked", hold = { R = "PhoneN101" },
 		pose = { base = "sit", RH = { 124, 6 }, LH = { 120, 8 }, RK = 104, LK = 96, RS = { 24, -22 }, RE = 98, LS = { 24, -24 }, LE = 98, N = { 8, 0, -4 }, W = { 2 } },
+		reach = { { "R", -1, 99, eyeB(1, 0.32, -1.3, -1.15) }, { "L", -1, 99, eyeB(1, -0.45, -1.4, -1.1) } },
 		keys = { { 0.45, face = "shy", look = { 26, 10 } }, { 1.25, part = { N = { 8, 4, -14 }, W = { 6, 0, -3 } }, look = { -14, 8 }, soft = true, dur = 0.6 }, { 1.7, face = "smile" }, { 2.35, face = "happy", look = { 4, 4 }, part = { N = { 8, 0, -14 }, W = { 6, 0, -5 }, RS = { 34, -28 }, RE = 116, LS = { 34, -28 }, LE = 116 }, soft = true, dur = 0.5 } }, } },
 	fx = function(_, _, api)
 		local n, g = nellB(api), glowB(api, 1, "R", 1, 0.9)
@@ -168,12 +169,12 @@ scene[24] = { look = "cosy", len = 3.1, lamp = 0, sets = { "101_Phone" },
 
 scene[25] = { look = "day", len = 3.5, sets = { "101_Phone", "101_Porch", "101_Wall" }, -- her photo, he gets up, everything falls
 	cam = { { 0, V(2650.5, 9.2, 23), V(2650, 9.2, 0), 40, -2 }, { 0.48, V(2650.2, 9.6, 20), V(2650, 9.7, 0), 40, -1 },
-		{ 0.481, V(2902.4, 5, 7.6), V(2908.4, 3.5, -0.8), 50, cut = true }, { 1.45, V(2902.9, 5.1, 7), V(2908.6, 3.6, -0.8), 50 },
-		{ 1.451, V(2909.6, 3.2, -2.9), V(2904.9, 1.9, -6.2), 50, cut = true }, { 2.72, V(2912, 3, -3.1), V(2909.6, 1.9, -6.2), 50, ease = "linear" },
-		{ 2.721, V(2907.4, 4.7, 5), V(2908.3, 4.7, -1), 42, cut = true }, { 3.5, V(2907.5, 4.7, 3.9), V(2908.3, 4.75, -1), 42 } },
-	actors = { { who = "Tavi", at = { 2908.3, 0, -1.2, 0 }, seat = 1.5, pose = "sit_phone", face = "shocked", hold = { R = "PhoneT101" },
-		keys = { { 0.5, pose = { RS = { 40, -6 }, RE = 92, LS = { 20, 30 }, LE = 40, N = { 12 }, W = { 6 } }, dur = 0.3 }, { 0.98, part = { LS = { 30, 74 }, LE = 20 }, dur = 0.3 }, { 1.2, part = { LS = { 10, 14 }, LE = 24 } }, { 2.7, face = "shy", look = { 0, 14 } }, { 3.0, part = { N = { 10, 0, 10 } }, soft = true, face = "smile" } },
-		moves = { { 0.5, 0.75, { 2908.3, 0, -0.85, -16 } } } } },
+		{ 0.481, V(2901.2, 4.5, 2.7), V(2908.5, 3.2, -1.9), 62, cut = true }, { 1.45, V(2901.5, 4.5, 2.5), V(2908.5, 3.1, -1.8), 60 },
+		{ 1.451, V(2911.4, 3.4, -3.3), V(2906, 1.9, -6.2), 50, cut = true }, { 2.8, V(2912.6, 3.1, -3.6), V(2908.3, 1.8, -6.2), 50, ease = "linear" },
+		{ 2.801, V(2906.2, 4.6, 4.2), V(2908.2, 4.6, -0.9), 42, cut = true }, { 3.5, V(2906.5, 4.6, 3.4), V(2908.2, 4.65, -0.9), 42 } },
+	actors = { { who = "Tavi", at = { 2908.3, 0, -1.2, 0 }, seat = 1.5, pose = mirB({ base = "sit", RH = { 88, 4 }, LH = { 88, 4 }, RK = 88, LK = 88, RS = { 40, -8 }, RE = 96, LS = { 24, 2 }, LE = 54, N = { 16 } }), face = "shocked", hold = { L = "PhoneT101" },
+		keys = { { 0.5, pose = mirB({ RS = { 42, -6 }, RE = 84, LS = { -14, 30 }, LE = 30, N = { 10 }, W = { 4 } }), dur = 0.3 }, { 0.98, part = { RS = { -24, 44 }, RE = 50, N = { 4 } }, dur = 0.3 }, { 1.3, part = { RS = { 6, 10 }, RE = 20 } }, { 2.7, face = "shy", look = { -14, 12 } }, { 3.1, part = { N = { 10, 0, 10 } }, soft = true, face = "smile" } },
+		moves = { { 0.5, 0.75, { 2908.3, 0, -0.85, -34 } } } } },
 	fx = function(_, _, api)
 		local p, m = porchB(api)
 		local set = api.set("101_Porch")
@@ -190,7 +191,7 @@ scene[25] = { look = "day", len = 3.5, sets = { "101_Phone", "101_Porch", "101_W
 			local v = math.clamp((t - 1.0) / 0.2, 0, 1)
 			local k = math.clamp((t - 1.2) / 0.2, 0, 1)
 			lamp:PivotTo(l0 * CFB(0.1 * v, 0.14 * v, 0.3 * v) * AB(0, 0, -radB(86 * v * v - 12 * math.sin(math.pi * k))))
-			m.books(t - 1.5)
+			m.books((t - 1.47) * 2)
 		end
 	end }
 
