@@ -1,8 +1,8 @@
 # 101: See you tomorrow
 
-One video, about 145 seconds (an estimate until the voices exist). A funny, gentle love story between two adults who meet online, live an ocean apart, and grow closer one step at a time: words, voices, faces, video calls. They never meet. On New Year's Eve they watch the fireworks together on a call, at the same midnight.
+One video, about 160 seconds (an estimate until the voices exist). A funny, gentle love story between two adults who meet online, live an ocean apart, and grow closer one step at a time: words, voices, faces, video calls. They never meet. On New Year's Eve they watch the fireworks together on a call, at the same midnight.
 
-**The line that comes back:** "See you tomorrow." First it's how every night ends. Then it's what Tavi says even though he's scared. At midnight it comes true.
+**The line that comes back:** "See you tomorrow." First it's how every night ends, in secret. Then it's what Tavi says even though he's scared. At midnight it comes true.
 
 **The picture that comes back:** the potato in sunglasses.
 
@@ -10,8 +10,8 @@ One video, about 145 seconds (an estimate until the voices exist). A funny, gent
 
 **People (new, original)**
 
-- NELL, 22: two low buns, round glasses, big lilac jumper, yellow rain boots. She writes first.
-- TAVI, 23: curly black hair, open coral shirt, sandals. A university student, top of his class every year, and not happy. His world is grey until she writes to him, and then it slowly gets its colour back. Shy, bad with words, and unsure, because marrying a foreigner is rare where he lives and people find it strange.
+- NELL, 22: two low buns, big lilac jumper, yellow rain boots. She writes first.
+- TAVI, 23: curly black hair, round black glasses, open coral shirt, sandals. A university student, top of his class every year, and not happy. His world is grey until she writes to him, and then it slowly gets its colour back. Shy, bad with words, and unsure, because marrying a foreigner is rare where he lives and people find it strange.
 - His father (grey moustache, soup spoon) and mother (sun hat).
 
 **Places (all made up):** Greywick, where it always rains, and Costa Lume, where it never does. Both are in the same time zone. The app is called Gullmail.
@@ -29,7 +29,7 @@ Lines marked *(voice)* are text or voice messages: heard while the mouth stays s
 ## 1. The potato (quick, dry, funny)
 
 NARRATOR: She fell in love with a potato.
-> Dark room, rain on the window; Nell's face lit by her phone, and in her glasses the reflection of a potato wearing sunglasses.
+> Dark room, rain on the window; Nell's face lit by her phone; behind her, reflected in the wet window, a potato wearing sunglasses.
 
 NARRATOR: Nell lives in Greywick. It rains there. That's the news.
 > Her view: wet grey roofs all the way to the edge of the world, rain running down the glass, yellow boots drying on the sill.
@@ -103,7 +103,7 @@ NARRATOR: Four seconds. She played it all week.
 > Brushing her teeth, tying her boots, lying in the dark: always the phone at her ear.
 
 NARRATOR: Then, a photo. He was not a potato.
-> The picture loads slowly from the top: curly hair, kind eyes, a very nervous smile.
+> The picture loads slowly from the top: curly hair, round glasses, kind eyes, a very nervous smile.
 
 NARRATOR: She sent hers. He forgot everything he had ever learned.
 > He stares at the screen; a whole pile of books slides off the desk behind him, and he doesn't notice.
@@ -113,6 +113,15 @@ NARRATOR: And then, they called.
 
 NARRATOR: They didn't say much. It took three hours.
 > Both asleep, the phones still on, each screen showing the other one asleep.
+
+NARRATOR: Nobody knew. On his phone, she was called Math Homework.
+> The phone is hidden inside an open textbook; it lights up with the name Math Homework, and he slams the book shut as his mother walks by.
+
+NARRATOR: And they whispered, so nobody would hear.
+> Both under their blankets, a small light in each; on her side a shadow passes under the door and her light goes out, then his; one second later both come back on.
+
+NARRATOR: His father had never seen him study so hard.
+> The father looks in at the glow behind the textbook, puts a proud hand on his heart, and tiptoes away.
 
 ## 3. The hard part (the music thins out)
 
@@ -138,18 +147,18 @@ NELL: You were a potato. I like strange.
 > On the call; she doesn't laugh until he does.
 
 NARRATOR: He was still scared. But he said it anyway.
-> He wipes his eyes with the back of his hand and looks straight at her.
+> He lifts his glasses, wipes his eyes, and looks straight at her.
 
 TAVI: See you tomorrow.
-> A small, real smile; an ink smudge on his cheek.
+> A small, real smile; his glasses are crooked and still wet.
 
 ## 4. Every tomorrow (the music comes back)
 
-NARRATOR: And he did. Every single tomorrow.
-> Day after day across the wall: the same noodles for dinner, a haircut each has to approve, two jars of coins slowly filling up.
+NARRATOR: And he did. In secret. Every single tomorrow.
+> Day after day across the wall, always with one eye on the door: the same noodles for dinner, a haircut each has to approve, two jars of coins slowly filling up.
 
-NARRATOR: One evening, his father walked past the screen. He stopped.
-> The father leans in, far too close to the phone, spoon in hand; Nell sits up very straight.
+NARRATOR: Then one evening, his father walked in. Too late to hide her.
+> The textbook falls over and there is Nell on the screen; the father leans in, far too close, spoon in hand, and she sits up very straight.
 
 FATHER: Is she eating enough?
 > He frowns at Nell, then at Tavi, then walks off.
@@ -171,9 +180,9 @@ NARRATOR: Two countries. One midnight.
 > The first firework opens over Greywick and over Costa Lume at the same second; gold light on both faces.
 
 TAVI: It's tomorrow.
-> He isn't watching the fireworks; he's looking at her on the screen.
+> The fireworks burst in his glasses, but he isn't watching them; he's looking at her on the screen.
 
 NELL: I see you.
-> She looks back at him, colours moving across her glasses.
+> She looks back at him, colours moving across her face.
 
 > From behind: the gap between the two places is gone and the two benches have become one. They seem to sit together, the potato between them, under one sky full of fireworks.
