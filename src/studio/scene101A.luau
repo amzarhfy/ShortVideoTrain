@@ -79,7 +79,7 @@ end
 
 local scene = {}
 scene[1] = { look = "rain", len = 3.1, sets = { "101_Street" },
-	cam = { { 0, VA(2100.6, 21, 4), VA(2100.4, 5, -1.4), 50, -6 }, { 1, VA(2096.7, 19.1, 0.3), VA(2095.1, 11.4, -7.8), 44, -3, ease = "in" },
+	cam = { { 0, VA(2100.6, 21, 4), VA(2100.4, 5, -1.4), 50, -6 }, { 1, VA(2096.7, 19.1, 0.3), VA(2094, 12.6, -9), 46, -3, ease = "in" },
 		{ 1.8, VA(2093.6, 17.5, -2.3), VA(2090.5, 16.6, -13), 40, 0, ease = "out" }, { 3.1, VA(2093, 17.3, -3.8), VA(2090.5, 16.7, -13), 38, 0, ease = "linear" } },
 	actors = { { who = "Nell", at = { 2089.35, 12.6, -13.9, 15 }, pose = "phone", face = "smile", hold = { R = "PhoneN101" },
 		keys = { { 0, part = READA }, { 2.0, part = { N = { 4, 0, 10 }, W = { -3, 6 } }, look = { 16, 0 }, dur = 0.5 }, { 2.5, part = { LS = { 40, -24 }, LE = 128 }, face = "happy", dur = 0.45 } } } },
@@ -124,10 +124,10 @@ scene[2] = { look = "rain", len = 2.8, sets = { "101_Street" }, shake = 1.4,
 	end }
 scene[3] = { look = "cosy", len = 2.2, sets = { "101_NellRoom" },
 	cam = { { 0, VA(2895.6, 4.4, 11.5), VA(2896.8, 3.6, 0.5), 46 }, { 0.55, VA(2894.4, 4.6, 10.4), VA(2893.8, 5.4, -2), 50, 0, ease = "linear" }, { 0.8, VA(2893.8, 4.8, 10), VA(2892.8, 5.8, -3.4), 50, 0, ease = "linear" }, { 1.05, VA(2893.6, 4.6, 8), VA(2892.6, 4, -4.4), 46, 0, ease = "out" }, { 1.42, VA(2893.6, 4.5, 7), VA(2892.6, 4.2, -4.4), 42, 0 },
-		{ 1.44, VA(2892.9, 5.3, -4.2), VA(2893.2, 3.9, -3.1), 50, -4, cut = true }, { 2.2, VA(2892.9, 5.2, -4.1), VA(2893.2, 3.9, -3.1), 46, -2, ease = "out" } },
+		{ 1.44, VA(2892.3, 5.3, -3.6), VA(2892.95, 4.3, -2.5), 54, -4, cut = true }, { 2.2, VA(2892.4, 5.2, -3.5), VA(2892.95, 4.3, -2.5), 50, -2, ease = "out" } },
 	actors = { { who = "NellTowel", at = { 2898.6, 0, 2.4, -120 }, pose = "idle", face = "happy", hold = { R = "PhoneN101" },
-		moves = { { 0, 0.58, { 2893.8, 0, -0.6 }, gait = "run" }, { 0.58, 1.0, { 2892.2, 1.73, -4.4, 60 }, hop = 1.7, ease = "linear" }, { 1.02, 1.3, { 2892.3, 1.73, -4.4, 60 }, hop = 0.8, ease = "linear" }, { 1.3, 1.44, { 2892.4, 1.73, -4.4, 60 }, hop = 0.2, ease = "linear" } },
-		keys = { { 0.56, pose = "up", dur = 0.25 }, { 0.9, pose = "sit_floor", seat = 0, dur = 0.3 }, { 1.2, part = READA, face = "smile", dur = 0.22 } } } },
+		moves = { { 0, 0.58, { 2893.8, 0, -0.6 }, gait = "run" }, { 0.58, 0.8, { 2892.9, 3.1, -2.6, 24 }, ease = "out" }, { 0.8, 1.0, { 2892.2, 1.73, -4.4, 52 }, ease = "in" }, { 1.02, 1.3, { 2892.3, 1.73, -4.4, 60 }, hop = 0.8, ease = "linear" }, { 1.3, 1.44, { 2892.4, 1.73, -4.4, 60 }, hop = 0.2, ease = "linear" } },
+		keys = { { 0.56, pose = { RS = { 158, 16 }, LS = { 158, 16 }, RE = 14, LE = 14, N = { -8 }, RH = { 56, 10 }, LH = { 30, 8 }, RK = 96, LK = 76 }, dur = 0.22 }, { 0.9, pose = "sit_floor", seat = 0, dur = 0.3 }, { 1.2, part = READA, face = "smile", dur = 0.22 } } } },
 	fx = function(f, m, api)
 		local set, pane = api.set("101_NellRoom"), paneA(api)
 		local screen = api.screen(api.held(1, "R").Screen, "home")
@@ -146,13 +146,13 @@ scene[4] = { look = "cosy", len = 1.4, sets = { "101_Phone" }, shake = 2,
 	end }
 scene[5] = { look = "cosy", len = 3.1, sets = { "101_Phone", "101_NellRoom" },
 	cam = { { 0, VA(2650, 9, 21.6), VA(2650, 9.2, 0), 40 }, { 0.74, VA(2650, 9, 21.6), VA(2650, 9.2, 0), 40 }, { 0.9, VA(2650, 10.4, 12.6), VA(2650, 10.5, 0), 40, 0, ease = "out" }, { 1.86, VA(2650, 10.4, 11.6), VA(2650, 10.5, 0), 40, 0, ease = "linear" },
-		{ 1.88, VA(2895.5, 4.5, -2.4), VA(2892.5, 4.75, -4.3), 40, 4, cut = true }, { 3.1, VA(2895, 4.55, -2.7), VA(2892.5, 4.8, -4.3), 37, 0, ease = "linear" } },
+		{ 1.88, VA(2897, 4.6, -1.6), VA(2892.85, 4.95, -4.65), 38, 4, cut = true }, { 3.1, VA(2896.5, 4.65, -1.9), VA(2892.85, 5, -4.65), 36, 0, ease = "linear" } },
 	actors = { { who = "NellTowel", at = { 2892.4, 1.73, -4.4, 60 }, seat = 0, pose = "sit_floor", face = "shocked", hold = { R = "PhoneN101" },
 		keys = { { 0, part = READA }, { 2.1, part = { N = { 8, 0, 16 }, W = { 6 } }, dur = 0.5 }, { 2.5, face = "smile" } } } },
 	fx = function(f, m, api)
 		local pane = paneA(api)
 		local screen = api.screen(api.set("101_Phone").Screen, "swipe", { stop = 0.2 })
-		local glow = api.fx("glow", { at = screenA(api, 1), face = function() return api.head(1).Position end, power = 0.8 })
+		local glow = api.fx("glow", { at = screenA(api, 1), face = function() return api.head(1).Position end, power = 0.35 })
 		return function(t) screen(t + 0.13) pane(t) glow(t) end
 	end }
 scene[6] = { look = "office", len = 3.0, sets = { "101_Exam" }, tone = { sat = -1, contrast = 0.14, bright = -0.07 },

@@ -116,29 +116,46 @@ scene[20] = { look = "cosy", len = 2.3, lamp = 0.35, sets = BOTHB,
 	end }
 
 scene[21] = { look = "cosy", len = 1.6, sets = { "101_Phone", "101_NellRoom" }, -- the wave on her screen, then the fall
-	cam = { { 0, V(2650.6, 10.2, 22), V(2650, 9.6, 0), 40, 3 }, { 0.5, V(2650.2, 10.6, 17.5), V(2650, 10.4, 0), 40, 1, ease = "out" }, { 0.501, V(2893.4, 4.6, 5), V(2892.8, 4.5, -3.3), 44, cut = true }, { 0.8, V(2893.4, 4.6, 4.6), V(2892.8, 4.7, -3.3), 44 }, { 1.12, V(2894.4, 3.6, 7), V(2892.9, 2, -1), 44, -3, ease = "in" }, { 1.6, V(2894.3, 3.6, 6.6), V(2892.9, 2.2, -1), 44, -2 } },
+	cam = { { 0, V(2650.9, 10.2, 24), V(2650.3, 9.8, 0), 40, 3 }, { 0.5, V(2650.5, 10.4, 19.6), V(2650.3, 10.3, 0), 40, 1, ease = "out" }, { 0.501, V(2893.4, 4.6, 5), V(2892.8, 4.5, -3.3), 44, cut = true }, { 0.8, V(2893.4, 4.6, 4.6), V(2892.8, 4.7, -3.3), 44 }, { 1.12, V(2894.4, 3.6, 7), V(2892.9, 2, -1), 44, -3, ease = "in" }, { 1.6, V(2894.3, 3.6, 6.6), V(2892.9, 2.2, -1), 44, -2 } },
 	actors = { { who = "Nell", at = { 2892.5, 0, -3.4, 6 }, seat = 1.73, pose = "sit_phone", face = "shocked", hold = { R = "PhoneN101" },
 		keys = { { 0.52, pose = { base = "sit", RH = { 104, 8 }, LH = { 112, 14 }, RK = 60, LK = 40, RS = { 96, 10 }, RE = 60, LS = { 120, 46 }, LE = 50, N = { -8 }, W = { -14 } }, seat = 1.8, dur = 0.25 },
 			{ 0.78, pose = { base = "sit", RH = { 138, 18 }, LH = { 126, 22 }, RK = 30, LK = 56, RS = { 150, 20 }, RE = 20, LS = { 130, 60 }, LE = 30, N = { -10 }, W = { -10 }, B = { -28 } }, seat = 0.1, dur = 0.36 },
-			{ 1.25, part = { RH = { 112, 16 }, LH = { 104, 20 }, RK = 20, LK = 16, B = { -6 }, N = { 16 }, LS = { -6, 34 }, LE = 10, RS = { 40, -4 }, RE = 88 }, dur = 0.4 }, { 1.3, face = "shy" } },
+			{ 1.25, part = { RH = { 112, 16 }, LH = { 104, 20 }, RK = 20, LK = 16, B = { -6 }, N = { 16 }, LS = { -6, 34 }, LE = 10, RS = { 40, -4 }, RE = 88 }, dur = 0.4 }, { 1.3, face = "worried" } },
 		moves = { { 0.78, 1.14, { 2892.9, 0, -1.2, 14 }, hop = 0.5, ease = "in" } } } },
 	fx = function(_, _, api)
 		local n = nellB(api)
-		local s = api.screen(api.set("101_Phone").Screen, "voice", { at = 0.03, play = 9, length = 2.4 })
+		local s = api.screen(api.set("101_Phone").Screen, "voice", { at = 0.03, play = 0.12, length = 1.2 })
 		local g, d = glowB(api, 1, "R", 1, 0.8), api.fx("puff", { at = V(2892.9, 0.15, -0.4), when = 1.12, size = 1.7 })
 		return function(t) n(t, 21.2) s(t) g(t) d(t) end
 	end }
 
 scene[22] = { look = "cosy", len = 3, lamp = 1.1, sets = { "101_NellRoom" },
-	cam = { { 0, V(2894.3, 3.3, 4.4), V(2893, 2.8, -1.2), 40, -2 }, { 3, V(2893.9, 3, 3.5), V(2893, 2.95, -1.2), 38, 1, ease = "linear" } },
+	cam = { { 0, V(2894.5, 4.1, 4.4), V(2893.1, 2.8, -1.1), 40, -2 }, { 3, V(2894.1, 3.9, 3.4), V(2893.1, 2.95, -1.1), 38, 1, ease = "linear" } },
 	actors = { { who = "Nell", at = { 2892.9, 0, -1.3, 16 }, seat = 0, face = "shocked", hold = { R = "PhoneN101" },
-		pose = { base = "sit", RH = { 124, 6 }, LH = { 120, 8 }, RK = 104, LK = 96, RS = { 50, 20, 10 }, RE = 138, LS = { 40, -10 }, LE = 110, N = { 4, 6, -8 }, W = { 2 } },
-		keys = { { 0.45, face = "shy", look = { 26, 10 } }, { 1.25, part = { N = { 8, 4, -14 }, W = { 6, 0, -3 } }, look = { -14, 8 }, soft = true, dur = 0.6 }, { 1.7, face = "smile" }, { 2.35, face = "happy", look = { 4, 10 }, part = { N = { 14, 0, -16 }, W = { 8, 0, -4 }, RH = { 132, 4 }, LH = { 130, 4 } }, soft = true, dur = 0.5 } },
-		reach = { { "L", -1, 99, function(_, api) return api.hand(1, "R") * V(-0.15, -0.75, -0.1) end } } } },
+		pose = { base = "sit", RH = { 124, 6 }, LH = { 120, 8 }, RK = 104, LK = 96, RS = { 24, -22 }, RE = 98, LS = { 24, -24 }, LE = 98, N = { 8, 0, -4 }, W = { 2 } },
+		keys = { { 0.45, face = "shy", look = { 26, 10 } }, { 1.25, part = { N = { 8, 4, -14 }, W = { 6, 0, -3 } }, look = { -14, 8 }, soft = true, dur = 0.6 }, { 1.7, face = "smile" }, { 2.35, face = "happy", look = { 4, 4 }, part = { N = { 8, 0, -14 }, W = { 6, 0, -5 }, RS = { 34, -28 }, RE = 116, LS = { 34, -28 }, LE = 116 }, soft = true, dur = 0.5 } }, } },
 	fx = function(_, _, api)
 		local n, g = nellB(api), glowB(api, 1, "R", 1, 0.9)
 		local notes = api.fx("notes", { at = function() return api.head(1) * V(0.9, 0.5, -0.2) end, when = 0.2, every = 0.55, size = 0.3, height = 1.2, width = 0.4 })
 		return function(t) n(t, 21.2) g(t) notes(t) end
+	end }
+
+scene[23] = { look = "rain", len = 1.9, lamp = 1.6, sets = { "101_Street" }, -- a step in the water every 0.545 s, as in the sound
+	cam = { { 0, V(2097.6, 4.4, 11), V(2102.7, 4.5, 0), 48, -2 }, { 1.9, V(2101.9, 5, 13.2), V(2103.7, 4.6, -0.5), 46, 2, ease = "linear" } },
+	actors = {
+		{ who = "Nell", at = { 2101.7, 0, 1.8, -14 }, face = "happy", hold = { R = "PhoneN101", L = "Umbrella101" },
+			pose = { RS = { 58, 30, 20 }, RE = 138, LS = { 56, 16 }, LE = 84, N = { 2, 0, -10 } }, act = { { "dance", -0.2, 9, 1, 0.82 } },
+			keys = { { 0.62, part = { B = { 0, 360 } }, soft = true, dur = 0.75 }, { 1.4, face = "smile", look = { 0, -6 } } },
+			moves = { { 0.62, 1.37, { 2102.3, 0, 1.4, 4 }, hop = 0.35 } } },
+		{ who = "Extra1", at = { 2106.5, 0, -2.3, -16 }, face = "neutral", look = V(2102, 4.5, 2), act = { { "dance", 0.5, 9, 0.9, 0.82 } }, keys = { { 0.4, face = "happy", pose = { RS = { 20, 10 }, LS = { 20, 10 }, RE = 80, LE = 80 } } } },
+		{ who = "Extra6", at = { 2108.2, 0, -3.2, -20 }, face = "neutral", look = V(2102, 4.5, 2), hold = { R = "UmbrellaC101" }, pose = "umbrella", act = { { "sway", 0.7, 1.1, 1, 2 }, { "dance", 0.95, 9, 0.7, 0.82 } }, keys = { { 0.75, face = "smile" }, { 1.2, face = "happy" } } },
+		{ who = "Extra3", at = { 2109.9, 0, -2.5, -24 }, face = "shocked", look = V(2102, 4.5, 2), pose = "cross", act = { { "nod", 0.8, 1.5, 0.8 }, { "dance", 1.3, 9, 0.8, 0.82 } }, keys = { { 1.0, face = "smile" }, { 1.3, face = "happy", pose = "hips" } } },
+	},
+	fx = function(_, _, api)
+		local crowd = api.set("101_Street").Umbrellas
+		local list = { api.fx("rain", { at = V(2101, 11, -15), size = V(34, 22, 40), count = 360 }), api.fx("ripples", { spots = { { V(2101.2, 0.06, 1.4), 2.6, 0.6 }, { V(2106.6, 0.06, 2), 1.6, 0.6 } }, count = 30 }) }
+		for i, x in { 2101.3, 2101.9, 2102.5, 2102.1 } do table.insert(list, api.fx("splash", { at = V(x, 0.05, 1.9), to = V(x + (i % 2 - 0.5) * 2.4, 0.05, 2.9), when = (i - 1) * 0.545, width = 1.8, high = 1.1, reach = 0.25, count = 26, seed = i })) end
+		return function(t) putB(crowd, false) for _, s in list do s(t) end end
 	end }
 
 scene[24] = { look = "cosy", len = 3.1, lamp = 0, sets = { "101_Phone" },
@@ -151,12 +168,12 @@ scene[24] = { look = "cosy", len = 3.1, lamp = 0, sets = { "101_Phone" },
 
 scene[25] = { look = "day", len = 3.5, sets = { "101_Phone", "101_Porch", "101_Wall" }, -- her photo, he gets up, everything falls
 	cam = { { 0, V(2650.5, 9.2, 23), V(2650, 9.2, 0), 40, -2 }, { 0.48, V(2650.2, 9.6, 20), V(2650, 9.7, 0), 40, -1 },
-		{ 0.481, V(2906.6, 4.6, 10.5), V(2908.4, 3.9, -1), 45, cut = true }, { 1.45, V(2906.9, 4.8, 9.3), V(2908.6, 4, -1), 45 },
+		{ 0.481, V(2902.4, 5, 7.6), V(2908.4, 3.5, -0.8), 50, cut = true }, { 1.45, V(2902.9, 5.1, 7), V(2908.6, 3.6, -0.8), 50 },
 		{ 1.451, V(2909.6, 3.2, -2.9), V(2904.9, 1.9, -6.2), 50, cut = true }, { 2.72, V(2912, 3, -3.1), V(2909.6, 1.9, -6.2), 50, ease = "linear" },
 		{ 2.721, V(2907.4, 4.7, 5), V(2908.3, 4.7, -1), 42, cut = true }, { 3.5, V(2907.5, 4.7, 3.9), V(2908.3, 4.75, -1), 42 } },
 	actors = { { who = "Tavi", at = { 2908.3, 0, -1.2, 0 }, seat = 1.5, pose = "sit_phone", face = "shocked", hold = { R = "PhoneT101" },
 		keys = { { 0.5, pose = { RS = { 40, -6 }, RE = 92, LS = { 20, 30 }, LE = 40, N = { 12 }, W = { 6 } }, dur = 0.3 }, { 0.98, part = { LS = { 30, 74 }, LE = 20 }, dur = 0.3 }, { 1.2, part = { LS = { 10, 14 }, LE = 24 } }, { 2.7, face = "shy", look = { 0, 14 } }, { 3.0, part = { N = { 10, 0, 10 } }, soft = true, face = "smile" } },
-		moves = { { 0.5, 0.75, { 2908.3, 0, -0.85, 0 } } } } },
+		moves = { { 0.5, 0.75, { 2908.3, 0, -0.85, -16 } } } } },
 	fx = function(_, _, api)
 		local p, m = porchB(api)
 		local set = api.set("101_Porch")
@@ -166,7 +183,7 @@ scene[25] = { look = "day", len = 3.5, sets = { "101_Phone", "101_Porch", "101_W
 		local d = api.fx("puff", { at = V(2908.3, 0.2, -4), when = 0.97, size = 1.6 })
 		return function(t)
 			p(t, 15.5) s(t) coralB(api) d(t)
-			m.show("TextbookOpen", t < 0) -- nothing between us and him
+			m.show("TextbookOpen", false) m.show("Pile1", false) -- nothing between us and him
 			local u = math.clamp((t - 0.66) / 0.31, 0, 1)
 			local b = math.clamp((t - 0.97) / 0.22, 0, 1)
 			chair:PivotTo(c0 * CFB(0, 0, -0.5 * u) * AB(-radB(84 * u * u - 9 * math.sin(math.pi * b)), 0, 0))
@@ -397,3 +414,4 @@ scene[37] = { look = "cosy", len = 3.7, lamp = 0.9, tone = function(t) local u =
 	end }
 
 return scene
+                                          

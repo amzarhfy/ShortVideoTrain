@@ -420,6 +420,7 @@ scene[49] = { look = "starry", len = 2.2, sets = { "101_Skies" },
 		local set = api.set("101_Skies")
 		local potato = api.prop("Potato101")
 		potato:PivotTo(CFC(3697.45, 1.5, 0.25))
+		local clocks = { set.Left.ClockLeft, set.Right.ClockRight }
 		local all = {}
 		for i, q in { { VC(3688, 37, 90), GOLDC, BLUEC, 0, 15, VC(3694, 9, -9) }, { VC(3711.5, 38, 90), GOLDC, ROSEC, 0, 15, VC(3705, 9, -9) }, { VC(3700, 55, 96), ROSEC, GOLDC, 1.1, 17, VC(3700, 9, -10) } } do
 			table.insert(all, api.fx("firework", { at = q[1], color = q[2], color2 = q[3], when = q[4], size = q[5], light = q[6], power = 0.55, seed = i, rise = 0.8, stars = 76 }, Instance.new("Folder", folder)))
@@ -431,7 +432,7 @@ scene[49] = { look = "starry", len = 2.2, sets = { "101_Skies" },
 		return function(t)
 			for _, f in all do f(t) end
 			local close = t >= 1.03
-			for _, c in { set.Left.ClockLeft, set.Right.ClockRight } do api.show(c, not close) end
+			for _, c in clocks do api.show(c, not close) end
 		end
 	end }
 -- he looks at her, not at the sky
