@@ -304,10 +304,11 @@ local function fit(m, name, move, scale)
 	h.CFrame = m.Head.CFrame * w.C1 * att.CFrame:Inverse()
 end
 local function tint(m, name, color) worn(m, name):FindFirstChildWhichIsA("SurfaceAppearance").Color = color end -- works on white things
-local function plain(m, name, color) -- one colour and no picture: this skirt has its maker's mark printed on the hem
+local function plain(m, name, color) -- one colour instead of its picture
 	local h = worn(m, name)
-	h.SurfaceAppearance:Destroy()
-	h.Color, h.Material = color, Enum.Material.SmoothPlastic
+	local look = h:FindFirstChildWhichIsA("SurfaceAppearance")
+	if look then look:Destroy() end
+	h.TextureID, h.Color, h.Material = "", color, Enum.Material.SmoothPlastic
 end
 -- Turns something worn on the head into a plain piece of another limb, such as a hat that hangs on the back.
 local function hang(m, name, limb, cf, scale)
@@ -368,27 +369,27 @@ CAST.Father101 = {
 }
 CAST.Mother101 = {
 	build = { 1.1, 0.86, 0.9 },
-	skin = rgb(238, 190, 154), torso = WHITEISH, arms = rgb(238, 190, 154), legs = rgb(238, 190, 154), shoes = rgb(150, 104, 72),
+	skin = rgb(238, 190, 154), torso = WHITEISH, arms = rgb(238, 190, 154), legs = rgb(104, 158, 196), shoes = rgb(150, 104, 72),
 	wear = { { 103925609081132, A.Hair }, { 93134151271890, A.Hat } },
-	layers = { { 12788750272, A.DressSkirt }, { 9097194640, A.Jacket } },
+	layers = { { 9511964807, A.DressSkirt }, { 9097194640, A.Jacket } },
 	girl = true, iris = rgb(112, 132, 76), browColor = rgb(122, 112, 112), browThick = 15, browY = 22,
 	eyeSize = 0.8, eyeX = -4, mouthY = 24, age = 1, blush = 0.7, bare = true,
 	faces = ELDER,
 	extra = function(m)
 		tint(m, "Flower Cardigan", rgb(214, 232, 206))
-		plain(m, "Long Flowy", rgb(104, 158, 196))
+		plain(m, "FBXImport", rgb(104, 158, 196))
 		hang(m, "Accessory (ChapeuPalha", m.UpperTorso, CF(0, 0.1, 0.66) * CFrame.Angles(math.rad(98), 0, 0), 1)
 	end,
 }
 CAST.Teacher101 = {
-	skin = rgb(246, 206, 178), torso = WHITEISH, arms = rgb(246, 206, 178), legs = rgb(84, 62, 56), shoes = rgb(60, 44, 44),
+	skin = rgb(246, 206, 178), torso = WHITEISH, arms = rgb(246, 206, 178), legs = rgb(112, 76, 58), shoes = rgb(60, 44, 44),
 	wear = { { 5680319449, A.Hair }, { 16811597073, A.Face } },
-	layers = { { 12788744268, A.DressSkirt }, { 9130866293, A.Jacket } },
+	layers = { { 9511964807, A.DressSkirt }, { 9130866293, A.Jacket } },
 	girl = true, iris = rgb(98, 82, 132), browColor = rgb(104, 72, 50), browThick = 15, browY = 16, eyeSize = 0.84, mouthY = 14, age = 1, blush = 0.7, bare = true,
 	faces = { "neutral", "smile", "happy", "shocked", "sweating", "stern", "proud" },
 	extra = function(m)
 		fit(m, "Accessory (Meshes/glasses", V3(-0.1, 0.05, 0), V3(0.9, 0.9, 0.9)) -- turned a quarter
-		plain(m, "Long Flowy", rgb(112, 76, 58))
+		plain(m, "FBXImport", rgb(112, 76, 58))
 	end,
 }
 -- Students, people at the bus stop, people who clap.
