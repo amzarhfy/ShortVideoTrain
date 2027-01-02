@@ -142,20 +142,20 @@ scene[22] = { look = "cosy", len = 3, lamp = 1.1, sets = { "101_NellRoom" },
 	end }
 
 scene[23] = { look = "rain", len = 1.9, lamp = 1.6, sets = { "101_Street" }, -- a step in the water every 0.545 s, as in the sound
-	cam = { { 0, V(2097.6, 4.4, 11), V(2102.7, 4.5, 0), 48, -2 }, { 1.9, V(2101.9, 5, 13.2), V(2103.7, 4.6, -0.5), 46, 2, ease = "linear" } },
+	cam = { { 0, V(2097.6, 4.4, 11), V(2102.9, 4.6, 0), 50, -2 }, { 1.9, V(2101.4, 5.1, 14.6), V(2104.1, 4.6, -0.5), 48, 2, ease = "linear" } },
 	actors = {
 		{ who = "Nell", at = { 2101.7, 0, 1.8, -14 }, face = "happy", hold = { R = "PhoneN101", L = "Umbrella101" },
 			pose = { RS = { 58, 30, 20 }, RE = 138, LS = { 56, 16 }, LE = 84, N = { 2, 0, -10 } }, act = { { "dance", -0.2, 9, 1, 0.82 } },
 			keys = { { 0.62, part = { B = { 0, 360 } }, soft = true, dur = 0.75 }, { 1.4, face = "smile", look = { 0, -6 } } },
 			moves = { { 0.62, 1.37, { 2102.3, 0, 1.4, 4 }, hop = 0.35 } } },
-		{ who = "Extra1", at = { 2106.5, 0, -2.3, -16 }, face = "neutral", look = V(2102, 4.5, 2), act = { { "dance", 0.5, 9, 0.9, 0.82 } }, keys = { { 0.4, face = "happy", pose = { RS = { 20, 10 }, LS = { 20, 10 }, RE = 80, LE = 80 } } } },
-		{ who = "Extra6", at = { 2108.2, 0, -3.2, -20 }, face = "neutral", look = V(2102, 4.5, 2), hold = { R = "UmbrellaC101" }, pose = "umbrella", act = { { "sway", 0.7, 1.1, 1, 2 }, { "dance", 0.95, 9, 0.7, 0.82 } }, keys = { { 0.75, face = "smile" }, { 1.2, face = "happy" } } },
-		{ who = "Extra3", at = { 2109.9, 0, -2.5, -24 }, face = "shocked", look = V(2102, 4.5, 2), pose = "cross", act = { { "nod", 0.8, 1.5, 0.8 }, { "dance", 1.3, 9, 0.8, 0.82 } }, keys = { { 1.0, face = "smile" }, { 1.3, face = "happy", pose = "hips" } } },
+		{ who = "Extra1", at = { 2106.1, 0, -2.2, -16 }, face = "neutral", look = V(2102, 4.5, 2), act = { { "dance", 0.5, 9, 0.9, 0.82 } }, keys = { { 0.4, face = "happy", pose = { RS = { 20, 10 }, LS = { 20, 10 }, RE = 80, LE = 80 } } } },
+		{ who = "Extra6", at = { 2108, 0, -3, -22 }, face = "neutral", look = V(2102, 4.5, 2), hold = { R = "UmbrellaC101" }, pose = "umbrella", act = { { "sway", 0.7, 1.1, 1, 2 }, { "dance", 0.95, 9, 0.7, 0.82 } }, keys = { { 0.75, face = "smile" }, { 1.2, face = "happy" } } },
+		{ who = "Extra3", at = { 2103.9, 0, -4.4, -6 }, face = "shocked", look = V(2102, 4.5, 2), pose = "cross", act = { { "nod", 0.8, 1.5, 0.8 }, { "dance", 1.3, 9, 0.8, 0.82 } }, keys = { { 1.0, face = "smile" }, { 1.3, face = "happy", pose = "hips" } } },
 	},
 	fx = function(_, _, api)
 		local crowd = api.set("101_Street").Umbrellas
 		local list = { api.fx("rain", { at = V(2101, 11, -15), size = V(34, 22, 40), count = 360 }), api.fx("ripples", { spots = { { V(2101.2, 0.06, 1.4), 2.6, 0.6 }, { V(2106.6, 0.06, 2), 1.6, 0.6 } }, count = 30 }) }
-		for i, x in { 2101.3, 2101.9, 2102.5, 2102.1 } do table.insert(list, api.fx("splash", { at = V(x, 0.05, 1.9), to = V(x + (i % 2 - 0.5) * 2.4, 0.05, 2.9), when = (i - 1) * 0.545, width = 1.8, high = 1.1, reach = 0.25, count = 26, seed = i })) end
+		for i, x in { 2101.3, 2102.4 } do table.insert(list, api.fx("splash", { at = V(x, 0.05, 1.9), to = V(x + (i % 2 - 0.5) * 2.4, 0.05, 2.9), when = i * 1.09 - 0.545, width = 1.8, high = 1.1, reach = 0.25, count = 26, seed = i })) end
 		return function(t) putB(crowd, false) for _, s in list do s(t) end end
 	end }
 
@@ -169,11 +169,11 @@ scene[24] = { look = "cosy", len = 3.1, lamp = 0, sets = { "101_Phone" },
 
 scene[25] = { look = "day", len = 3.5, sets = { "101_Phone", "101_Porch", "101_Wall" }, -- her photo, he gets up, everything falls
 	cam = { { 0, V(2650.5, 9.2, 23), V(2650, 9.2, 0), 40, -2 }, { 0.48, V(2650.2, 9.6, 20), V(2650, 9.7, 0), 40, -1 },
-		{ 0.481, V(2901.2, 4.5, 2.7), V(2908.5, 3.2, -1.9), 62, cut = true }, { 1.45, V(2901.5, 4.5, 2.5), V(2908.5, 3.1, -1.8), 60 },
+		{ 0.481, V(2901.2, 4.5, 2.7), V(2908.6, 3.3, -1.5), 64, cut = true }, { 1.45, V(2901.5, 4.5, 2.5), V(2908.9, 3.2, -1.1), 62 },
 		{ 1.451, V(2911.4, 3.4, -3.3), V(2906, 1.9, -6.2), 50, cut = true }, { 2.8, V(2912.6, 3.1, -3.6), V(2908.3, 1.8, -6.2), 50, ease = "linear" },
 		{ 2.801, V(2906.2, 4.6, 4.2), V(2908.2, 4.6, -0.9), 42, cut = true }, { 3.5, V(2906.5, 4.6, 3.4), V(2908.2, 4.65, -0.9), 42 } },
 	actors = { { who = "Tavi", at = { 2908.3, 0, -1.2, 0 }, seat = 1.5, pose = mirB({ base = "sit", RH = { 88, 4 }, LH = { 88, 4 }, RK = 88, LK = 88, RS = { 40, -8 }, RE = 96, LS = { 24, 2 }, LE = 54, N = { 16 } }), face = "shocked", hold = { L = "PhoneT101" },
-		keys = { { 0.5, pose = mirB({ RS = { 42, -6 }, RE = 84, LS = { -14, 30 }, LE = 30, N = { 10 }, W = { 4 } }), dur = 0.3 }, { 0.98, part = { RS = { -24, 44 }, RE = 50, N = { 4 } }, dur = 0.3 }, { 1.3, part = { RS = { 6, 10 }, RE = 20 } }, { 2.7, face = "shy", look = { -14, 12 } }, { 3.1, part = { N = { 10, 0, 10 } }, soft = true, face = "smile" } },
+		keys = { { 0.5, pose = mirB({ RS = { 30, -12 }, RE = 100, LS = { -14, 30 }, LE = 30, N = { 10 }, W = { 4 } }), dur = 0.3 }, { 0.98, part = { RS = { -24, 44 }, RE = 50, N = { 4 } }, dur = 0.3 }, { 1.3, part = { RS = { 6, 10 }, RE = 20 } }, { 2.7, face = "shy", look = { -14, 12 } }, { 3.1, part = { N = { 10, 0, 10 } }, soft = true, face = "smile" } },
 		moves = { { 0.5, 0.75, { 2908.3, 0, -0.85, -34 } } } } },
 	fx = function(_, _, api)
 		local p, m = porchB(api)
