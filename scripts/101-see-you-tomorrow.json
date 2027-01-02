@@ -66,17 +66,25 @@
   },
   {
    "speaker": "narrator",
-   "line": "Behind the potato was Tavi. He painted boats. All of them grey.",
+   "line": "Behind the potato was Tavi. Top of his class. Every single year.",
    "set": "tavi_porch",
-   "action": "Costa Lume with the colour drained out: grey sky, flat sea, a row of grey boats; Tavi paints one more, shoulders down, no expression at all",
+   "action": "Costa Lume with the colour drained out: grey sky, flat sea. Tavi studies at a desk pushed against the porch wall, his back to the water; above him, a wall full of medals and certificates",
    "camera": "wide, slow drift",
    "hold_s": 0.4
   },
   {
    "speaker": "narrator",
-   "line": "Same soup. Same chair. Every day, the same day.",
+   "line": "Everybody was proud of him. Nobody asked if he was happy.",
    "set": "tavi_porch",
-   "action": "three matching frames: soup, chair, grey paint; only the clock moves",
+   "action": "a hand hangs up one more medal and pats his shoulder; he doesn't look up, and his face doesn't change",
+   "camera": "slow push in",
+   "hold_s": 0.7
+  },
+  {
+   "speaker": "narrator",
+   "line": "Same desk. Same lamp. Every day, the same day.",
+   "set": "tavi_porch",
+   "action": "three matching frames: book, lamp, a taller pile of books; only the clock moves",
    "camera": "still, quick matching frames",
    "hold_s": 0.6
   },
@@ -134,7 +142,7 @@
   },
   {
    "speaker": "narrator",
-   "line": "He came back with pictures of clouds. He wasn't good with words.",
+   "line": "He came back with pictures of clouds. He knew every answer, but not what to say.",
    "set": "phone",
    "action": "photo after photo of clouds over the sea; the last one is shaped like a potato",
    "camera": "close on the phone, slow swipes",
@@ -154,7 +162,7 @@
    "speaker": "tavi",
    "line": "Keep going.",
    "set": "tavi_porch",
-   "action": "he has put the paintbrush down to read all of it",
+   "action": "he has closed his textbook to read all of it",
    "camera": "close",
    "hold_s": 0.8,
    "act": "quiet, sincere, unhurried",
@@ -162,11 +170,11 @@
   },
   {
    "speaker": "narrator",
-   "line": "The next boat he painted was yellow.",
+   "line": "He lost one mark on his next exam. For drawing a potato.",
    "set": "tavi_porch",
-   "action": "bright morning, blue sea; one yellow boat in a long row of grey ones, and Tavi humming",
-   "camera": "slow pull back along the row",
-   "hold_s": 0.6
+   "action": "bright morning, blue sea, the first real colour; an exam paper marked 99, a potato in sunglasses in the corner. He pins it up in front of the medals",
+   "camera": "close on the paper, then up to his grin",
+   "hold_s": 0.7
   },
   {
    "speaker": "narrator",
@@ -230,11 +238,11 @@
   },
   {
    "speaker": "narrator",
-   "line": "She sent hers. He forgot how to type.",
+   "line": "She sent hers. He forgot everything he had ever learned.",
    "set": "tavi_porch",
-   "action": "he stares at the screen; the paintbrush in his hand drips on his foot",
+   "action": "he stares at the screen; a whole pile of books slides off the desk behind him, and he doesn't notice",
    "camera": "medium",
-   "hold_s": 0.5
+   "hold_s": 0.6
   },
   {
    "speaker": "narrator",
@@ -287,11 +295,11 @@
   },
   {
    "speaker": "narrator",
-   "line": "For three nights, he typed something, and deleted it.",
+   "line": "For once, he didn't know the answer.",
    "set": "tavi_porch",
-   "action": "his face lit, dark, lit, dark",
+   "action": "night after night he types something and deletes it; his face lit, dark, lit, dark",
    "camera": "close, still",
-   "hold_s": 0.6
+   "hold_s": 0.7
   },
   {
    "speaker": "tavi",
@@ -315,7 +323,7 @@
    "speaker": "narrator",
    "line": "He was still scared. But he said it anyway.",
    "set": "tavi_porch",
-   "action": "he wipes his eyes with the back of his painted hand and looks straight at her",
+   "action": "he wipes his eyes with the back of his hand and looks straight at her",
    "camera": "close",
    "hold_s": 0.3
   },
@@ -323,7 +331,7 @@
    "speaker": "tavi",
    "line": "See you tomorrow.",
    "set": "tavi_porch",
-   "action": "a small, real smile; blue paint on his cheek",
+   "action": "a small, real smile; an ink smudge on his cheek",
    "camera": "very close",
    "hold_s": 1.2,
    "act": "unsteady at first, then sure, tender"
@@ -373,7 +381,7 @@
    "speaker": "narrator",
    "line": "So she took him up to the roof. And he took her down to the sea.",
    "set": "tavi_porch",
-   "action": "Tavi sets his phone on a bench by the water, so that Nell can see; on her bench, she does the same. Beside her sits a real potato in tiny sunglasses",
+   "action": "Tavi, in front of the sea at last, sets his phone on a bench by the water, so that Nell can see; on her bench, she does the same. Beside her sits a real potato in tiny sunglasses",
    "camera": "slow drift, matching the roof",
    "hold_s": 0.6
   },
