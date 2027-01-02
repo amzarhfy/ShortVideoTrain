@@ -65,7 +65,7 @@ local function glassesB(folder, model, api) -- Tavi's glasses in our own hands: 
 	local pin = real:FindFirstChildWhichIsA("Attachment")
 	local home = model.Head:FindFirstChild(pin.Name).CFrame * pin.CFrame:Inverse()
 	local mine = real:Clone()
-	for _, d in mine:GetDescendants() do if d:IsA("JointInstance") or d:IsA("WeldConstraint") then d:Destroy() end end
+	for _, d in mine:GetDescendants() do if d:IsA("JointInstance") or d:IsA("WeldConstraint") or d:IsA("Constraint") then d:Destroy() end end
 	mine.Anchored, mine.CanCollide, mine.Parent, real.Transparency = true, false, folder, 1
 	local c = home.Position
 	return function(up, out, pitch, roll) mine.CFrame = api.head(1) * CFB(c + V(0, up, -out)) * AB(radB(pitch), 0, radB(roll)) * CFB(-c) * home end
@@ -184,7 +184,7 @@ scene[24] = { look = "cosy", len = 3.1, lamp = 0, sets = { "101_Phone" },
 
 scene[25] = { look = "day", len = 3.5, sets = { "101_Phone", "101_Porch", "101_Wall" }, -- her photo, he gets up, everything falls
 	cam = { { 0, V(2650.5, 9.2, 23), V(2650, 9.2, 0), 40, -2 }, { 0.48, V(2650.2, 9.6, 20), V(2650, 9.7, 0), 40, -1 },
-		{ 0.481, V(2901.2, 4.5, 2.7), V(2908.6, 3.3, -1.5), 64, cut = true }, { 1.45, V(2901.5, 4.5, 2.5), V(2908.9, 3.2, -1.1), 62 },
+		{ 0.481, V(2901.2, 4.7, 3.4), V(2909.4, 3.2, -1.3), 68, cut = true }, { 1.45, V(2901.4, 4.7, 3.2), V(2909.6, 3.1, -1.1), 67 },
 		{ 1.451, V(2911.4, 3.4, -3.3), V(2906, 1.9, -6.2), 50, cut = true }, { 2.8, V(2912.6, 3.1, -3.6), V(2908.3, 1.8, -6.2), 50, ease = "linear" },
 		{ 2.801, V(2906.2, 4.6, 4.2), V(2908.2, 4.6, -0.9), 42, cut = true }, { 3.5, V(2906.5, 4.6, 3.4), V(2908.2, 4.65, -0.9), 42 } },
 	actors = { { who = "Tavi", at = { 2908.3, 0, -1.2, 0 }, seat = 1.5, pose = mirB({ base = "sit", RH = { 88, 4 }, LH = { 88, 4 }, RK = 88, LK = 88, RS = { 40, -8 }, RE = 96, LS = { 24, 2 }, LE = 54, N = { 16 } }), face = "shocked", hold = { L = "PhoneT101" },
@@ -195,7 +195,7 @@ scene[25] = { look = "day", len = 3.5, sets = { "101_Phone", "101_Porch", "101_W
 		local set = api.set("101_Porch")
 		local s = api.screen(api.set("101_Phone").Screen, "photo", { who = "Nell", face = "happy", at = -3, load = 0.5 })
 		local chair, lamp = set.Chair, set.DeskLamp
-		local c0, l0 = chair:GetPivot(), lamp:GetPivot()
+		local c0, l0 = chair:GetPivot(), lamp:GetPivot() + V(-1.1, 0, 1) -- at its usual place his hand hides it
 		local d = api.fx("puff", { at = V(2908.3, 0.2, -4), when = 0.97, size = 1.6 })
 		return function(t)
 			p(t, 15.5) s(t) coralB(api) d(t)
@@ -205,7 +205,7 @@ scene[25] = { look = "day", len = 3.5, sets = { "101_Phone", "101_Porch", "101_W
 			chair:PivotTo(c0 * CFB(0, 0, -0.5 * u) * AB(-radB(84 * u * u - 9 * math.sin(math.pi * b)), 0, 0))
 			local v = math.clamp((t - 1.0) / 0.2, 0, 1)
 			local k = math.clamp((t - 1.2) / 0.2, 0, 1)
-			lamp:PivotTo(l0 * CFB(0.1 * v, 0.14 * v, 0.3 * v) * AB(0, 0, -radB(86 * v * v - 12 * math.sin(math.pi * k))))
+			lamp:PivotTo(l0 * CFB(-0.1 * v, 0.14 * v, 0) * AB(0, 0, radB(86 * v * v - 12 * math.sin(math.pi * k))))
 			m.books((t - 1.47) * 2)
 		end
 	end }
@@ -284,7 +284,7 @@ scene[28] = { look = "seadusk", len = 3.2, sets = { "101_Porch", "101_Wall" },
 	end }
 
 scene[29] = { look = "seadusk", len = 2, sets = { "101_Porch", "101_Wall" },
-	cam = { { 0, V(2905.4, 4.9, 12), V(2910.1, 3.9, 0), 47 }, { 1.1, V(2906, 4.8, 11), V(2910.2, 4, 0), 45 }, { 2, V(2905.9, 4.8, 11.2), V(2910.5, 3.9, 0), 46 } },
+	cam = { { 0, V(2905.4, 4.9, 12), V(2910.1, 3.9, 0), 47 }, { 1.1, V(2905.8, 4.8, 12), V(2910.2, 4, 0), 47 }, { 2, V(2905.6, 4.9, 13.2), V(2910.6, 3.9, 0), 49 } },
 	actors = {
 		{ who = "Tavi", at = { 2908.3, 0, -1.2, 0 }, seat = 1.5, pose = withB({ base = "sit", RH = { 88, 4 }, LH = { 88, 4 }, RK = 88, LK = 88 }, { RS = { 60, -10 }, LS = { 60, -10 }, RE = 62, LE = 62, W = { 12 }, N = { 4 } }), face = "smile", look = { 0, 14 },
 			keys = { { 0.7, face = "happy", part = { N = { 10, 0, 8 } }, soft = true } } },
@@ -320,7 +320,7 @@ scene[31] = { look = "office", len = 2.1, lamp = 1.2, sets = { "101_Kitchen" },
 	end }
 
 scene[32] = { look = "office", len = 3.1, lamp = 1.2, tone = COOLB, sets = { "101_Kitchen" },
-	cam = { { 0, V(2557.6, 4.5, 2.2), V(2553.1, 4.25, 0.6), 42 }, { 2.3, V(2556.9, 4.5, 1.9), V(2553.1, 4.35, 0.6), 40, ease = "linear" }, { 2.301, V(2554, 4.25, 7.4), V(2557, 3.9, -0.2), 48, cut = true }, { 3.1, V(2554.1, 4.2, 6.9), V(2557, 3.9, -0.2), 48 } },
+	cam = { { 0, V(2557.6, 4.5, 2.2), V(2553.1, 4.25, 0.6), 42 }, { 2.3, V(2556.9, 4.5, 1.9), V(2553.1, 4.35, 0.6), 40, ease = "linear" }, { 2.301, V(2554, 4.25, 8.2), V(2556.5, 3.9, -0.2), 50, cut = true }, { 3.1, V(2554.1, 4.2, 7.7), V(2556.5, 3.9, -0.2), 50 } },
 	actors = {
 		{ who = "Father101", at = { 2552.9, 0, 0.6, 72 }, seat = 1.5, pose = withB({ base = "sit", RH = { 88, 4 }, LH = { 88, 4 }, RK = 88, LK = 88 }, { RS = { 54, -14 }, RE = 96, LS = { 40, -6 }, LE = 70, W = { 8 }, N = { 4 } }), face = "worried", look = V(2556.4, 4.5, 0.5), hold = { R = "Spoon101" }, talk = true,
 			keys = { { 0.75, face = "stern", part = { W = { 2 }, N = { 0 } }, dur = 0.35 }, { 1.7, face = "worried", look = V(2555.6, 3, 1) }, { 2.0, part = { RS = { 40, -10 }, RE = 70 }, soft = true, dur = 0.45 } } },

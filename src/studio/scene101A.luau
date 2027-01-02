@@ -87,7 +87,7 @@ scene[1] = { look = "rain", len = 3.1, sets = { "101_Street" },
 		local gui, group = Instance.new("SurfaceGui"), Instance.new("CanvasGroup")
 		gui.Face, gui.SizingMode, gui.PixelsPerStud, gui.LightInfluence, gui.Parent = Enum.NormalId.Front, Enum.SurfaceGuiSizingMode.PixelsPerStud, 100, 0, glass
 		gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling -- without it the group is not see-through
-		group.Size, group.BackgroundTransparency, group.GroupTransparency, group.Parent = UDim2.fromScale(1, 1), 1, 0.3, gui
+		group.Size, group.BackgroundTransparency, group.GroupTransparency, group.Parent = UDim2.fromScale(1, 1), 1, 0.2, gui -- looks like a third in the picture
 		require(game.ReplicatedStorage.Screen101).potato(group, 95, 140, 95)
 		local people = {}
 		for i = 1, 24 do people[i] = set.Umbrellas["U" .. i] end
@@ -160,7 +160,7 @@ scene[6] = { look = "office", len = 3.0, sets = { "101_Exam" }, tone = greyA("of
 	cam = { { 0, VA(2441.4, 4.9, 6.2), VA(2442.3, 4.3, -0.4), 44, 3 }, { 0.45, VA(2442.6, 4.9, 6.2), VA(2442.9, 4.3, -0.4), 44, 2, ease = "in" }, { 1.25, VA(2447.4, 4.8, 7.4), VA(2447.5, 4.3, -0.4), 45, 0, ease = "out" }, { 3.0, VA(2449.2, 4.7, 5.6), VA(2447.4, 4.35, -0.2), 41, 0 } },
 	actors = { { who = "Tavi", at = { 2447.5, 0, 0.1, 0 }, pose = "sit_desk", face = "bored_grey", hold = { R = { "Pen101", to = 2.03 } }, act = { { "write", 0, 1.75, 1.2, 1.5 } }, still = true,
 			keys = { { 1.78, part = { N = { 6 }, W = { 4 } }, dur = 0.35 }, { 2.08, part = { RS = { 40, 2 }, RE = 58 }, dur = 0.2 }, { 2.3, part = { N = { 2, 0, 3 } }, dur = 0.28 }, { 2.74, part = { N = { -4, 12 } }, dur = 0.4 } },
-			reach = { { "R", 2.48, 2.72, function(t, api) return (api.head(1) * CFA(1, -0.2 + 0.12 * clampA((t - 2.5) / 0.1, 0, 1), -0.45)).Position end, over = 0.24 } } },
+			reach = { { "R", 2.48, 2.72, function(t, api) return (api.head(1) * CFA(0.84, -0.16 + 0.12 * clampA((t - 2.5) / 0.1, 0, 1), -0.45)).Position end, over = 0.24 } } },
 		studentA("Extra1", 1, 1), studentA("Extra8", 1, 3, { keys = { { 2.2, look = VA(2447.5, 4.5, 0), face = "shocked" } } }), studentA("Extra7", 2, 2, { at = { 2446.9, 0, -4.5, 0 } }), studentA("Extra4", 2, 1), studentA("Extra5", 2, 3, { keys = { { 2.15, look = VA(2447.5, 4.5, 0) } } }), studentA("Extra2", 3, 1), studentA("Extra3", 3, 3) },
 	fx = function(f, m, api)
 		for _, c in { 2442.5, 2447.5, 2452.5 } do paperA(f, c, 1.75) end
@@ -217,10 +217,10 @@ scene[8] = { look = "day", len = 3.2, sets = { "101_Porch", "101_Wall" },
 		end
 	end }
 scene[9] = { look = "cosy", len = 1.6, sets = { "101_NellRoom" },
-	cam = { { 0, VA(2893.4, 4.7, 3), VA(2892.6, 4.5, -3.2), 42, 2 }, { 0.42, VA(2893.3, 4.7, 2.6), VA(2892.6, 4.5, -3.2), 42, 1, ease = "linear" }, { 0.62, VA(2893.3, 4.8, 2.9), VA(2892.5, 4.1, -3.1), 43, -2, ease = "out" }, { 1.6, VA(2893.1, 4.8, 2.5), VA(2892.5, 4.1, -3.1), 42, -1, ease = "linear" } },
+	cam = { { 0, VA(2893.4, 4.7, 3), VA(2892.6, 4.5, -3.2), 42, 2 }, { 0.42, VA(2893.3, 4.7, 2.6), VA(2892.6, 4.5, -3.2), 42, 1, ease = "linear" }, { 0.62, VA(2891.6, 4.8, 4), VA(2892.1, 4, -3.1), 43, -2, ease = "out" }, { 1.6, VA(2891.6, 4.8, 3.6), VA(2892.1, 4, -3.1), 42, -1, ease = "linear" } },
 	actors = { { who = "Nell", at = { 2892.6, 0, -3.1, 8 }, seat = 1.73, pose = "sit_phone", face = "neutral", hold = { R = { "PhoneN101", from = 0.4 } }, look = { 4, 2 },
-		keys = { { 0, part = { RS = { 44, -36 }, RE = 78, LS = { 44, -36 }, LE = 78, W = { -2 } } }, { 0.1, part = { RS = { 56, -40 }, RE = 48, LS = { 56, -40 }, LE = 48, N = { -4, 0, 10 }, W = { -6 } }, face = "smile", dur = 0.22 }, { 0.34, part = { RS = { 34, -24 }, RE = 88, RW = -24, LS = { 34, -32 }, LE = 84 }, look = { -4, 9 }, dur = 0.25 }, { 0.5, part = { W = { 5 }, N = { 8, 0, -6 } }, face = "worried" }, { 1.3, face = "shy" } },
-		act = { { "type", 0.5, 1.6, 1.6, 0.55 } } } },
+		keys = { { 0, part = { RS = { 44, -36 }, RE = 78, LS = { 44, -36 }, LE = 78, W = { -2 } } }, { 0.1, part = { RS = { 56, -40 }, RE = 48, LS = { 56, -40 }, LE = 48, N = { -4, 0, 10 }, W = { -6 } }, face = "smile", dur = 0.22 }, { 0.34, part = { RS = { 18, -20 }, RE = 88, RW = -32, LS = { 26, -42 }, LE = 88 }, look = { -4, 9 }, dur = 0.25 }, { 0.5, part = { W = { 5 }, N = { 8, 0, -6 } }, face = "worried" }, { 1.3, face = "shy" } },
+		reach = { { "L", 0.66, 99, function(t, api) return api.held(1, "R").Screen.Position + VA(0.95, -0.25, -0.2 - 0.22 * math.abs(sinA(t * 9))) end, over = 0.2 } } } }, -- she types
 	fx = function(f, m, api)
 		local pane, screen = paneA(api), api.screen(api.held(1, "R").Screen, "chat", { with = "Tavi", messages = {} })
 		local glow = api.fx("glow", { at = screenA(api, 1), face = function() return api.head(1).Position end, power = 0.5, on = function(t) return api.ease(t, 0.42, 0.55) end })

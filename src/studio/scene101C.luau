@@ -36,18 +36,6 @@ local function porchC(api, both) -- his porch at night
 		m.waves(t + 20)
 	end, m
 end
-local function homesC(api) -- both homes at night
-	local rain, porch, m = dropsC(api), porchC(api, true)
-	return function(t) rain(t) porch(t) end, m
-end
-local function lightsC(api, on) -- her lamps
-	for _, n in { "Lamp", "FairyLights", "PaperLantern" } do
-		for _, d in api.set("101_NellRoom")[n]:GetDescendants() do
-			if d:IsA("Light") then d.Enabled = on elseif not on and d:IsA("BasePart") and d.Material == Enum.Material.Neon then d.Material = Enum.Material.SmoothPlastic d.Color = d.Color:Lerp(rgbC(60, 50, 80), 0.6) end
-		end
-	end
-end
-local function keyC(models) return models[1].Parent.Key:FindFirstChildOfClass("SpotLight") end -- the soft light beside the camera
 local function pieceC(folder, size, color, clear, ball)
 	local p = Instance.new("Part")
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
@@ -56,6 +44,44 @@ local function pieceC(folder, size, color, clear, ball)
 	p.Parent = folder
 	return p
 end
+local function timeC(api, m, hours, month, day) -- both clocks and both calendars: the two places share one time
+	local n, p = api.set("101_NellRoom"), api.set("101_Porch")
+	local hour, minute = n.Clock.HourHand, n.Clock.MinuteHand
+	m.clock(hours)
+	api.move(hour, hour:GetAttribute("Here") * AC(0, 0, -math.rad(hours * 30)))
+	api.move(minute, minute:GetAttribute("Here") * AC(0, 0, -math.rad(hours % 1 * 360)))
+	for _, g in { n.Calendar.Page.Gui, p.Calendar.Page:FindFirstChildWhichIsA("SurfaceGui") } do g.Month.Text, g.Day.Text = month, tostring(day) end
+end
+local function savedC(api, m, count) -- coins in both jars
+	for i = 1, 6 do
+		hereC(api, api.set("101_NellRoom")["Coins" .. i], i > count and VC(0, -200, 0) or nil)
+		m.show("Coins" .. i, i <= count)
+	end
+end
+local function homesC(api, folder, hours, month, day) -- both homes at night
+	local rain, porch, m = dropsC(api), porchC(api, true)
+	pieceC(folder, VC(0.9, 0.1, 3.4), rgbC(150, 92, 56)).Position = VC(2900, -0.055, 6.65) -- closes the gap in the floor in front of the shared wall
+	return function(t)
+		rain(t) porch(t)
+		if hours then timeC(api, m, hours, month, day) savedC(api, m, 6) end
+	end, m
+end
+local function lampsC(api) -- her lamps, on or off
+	local lights, bulbs = {}, {}
+	for _, n in { "Lamp", "FairyLights", "PaperLantern" } do
+		for _, d in api.set("101_NellRoom")[n]:GetDescendants() do
+			if d:IsA("Light") then table.insert(lights, d) elseif d:IsA("BasePart") and d.Material == Enum.Material.Neon then table.insert(bulbs, { d, d.Color }) end
+		end
+	end
+	return function(on)
+		for _, l in lights do l.Enabled = on end
+		for _, b in bulbs do
+			b[1].Material = if on then Enum.Material.Neon else Enum.Material.SmoothPlastic
+			b[1].Color = if on then b[2] else b[2]:Lerp(rgbC(60, 50, 80), 0.6)
+		end
+	end
+end
+local function keyC(models) return models[1].Parent.Key:FindFirstChildOfClass("SpotLight") end -- the soft light beside the camera
 -- the light of fireworks we do not see: bursts = { { when, color, strength }, ... }; at = a place about 9 studs from the faces
 local function flashC(folder, at, bursts, power)
 	local p = pieceC(folder, VC(0.1, 0.1, 0.1), rgbC(255, 255, 255), 1)
@@ -100,28 +126,18 @@ scene[38] = { look = "cosy", len = 1.8, sets = { "101_NellRoom", "101_Wall", "10
 			act = { { "laugh", 0.92, 1.37 } } },
 	},
 	fx = function(folder, models, api)
-		local home, m = homesC(api)
-		local n, p = api.set("101_NellRoom"), api.set("101_Porch")
-		local months = { "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "OCTOBER", "NOVEMBER", "DECEMBER" }
+		local home, m = homesC(api, folder)
+		local months = { "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER" }
 		local all = { home,
 			api.fx("pages", { at = CFrame.lookAt(VC(2897.65, 5.48, -6.76), VC(2897.65, 5.48, 0)), size = Vector2.new(1.44, 1.6), count = 9, every = 0.19, first = 12, wind = VC(-1.6, 4.2, 5) }),
 			api.fx("pages", { at = CFrame.lookAt(VC(2901.1, 5.05, -6.48), VC(2901.1, 5.05, 0)), size = Vector2.new(1.3, 1.7), count = 9, every = 0.19, first = 12, wind = VC(1.6, 4.2, 5) }),
 			api.fx("coins", { a = VC(2898.85, 7.2, -5.6), b = VC(2898.85, 4, -6.1), count = 7, every = 0.24, fall = 0.34, size = 1.3 }),
 			api.fx("coins", { a = VC(2902.45, 7.4, -5.6), b = VC(2902.45, 4.3, -6.28), count = 7, every = 0.24, when = 0.1, fall = 0.34, size = 1.3 }) }
-		local day, month, day2, month2 = n.Calendar.Page.Gui.Day, n.Calendar.Page.Gui.Month, p.Calendar.Page:FindFirstChildWhichIsA("SurfaceGui").Day, p.Calendar.Page:FindFirstChildWhichIsA("SurfaceGui").Month
 		return function(t)
 			for _, f in all do f(t) end
 			local k = math.max(0, math.floor(t / 0.19))
-			day.Text, month.Text = tostring((12 + k * 5) % 30 + 1), months[math.min(#months, k + 1)]
-			day2.Text, month2.Text = day.Text, month.Text
-			for i = 1, 6 do
-				if t > 0.1 + i * 0.25 then hereC(api, n["Coins" .. i]) end
-				m.show("Coins" .. i, t > 0.2 + i * 0.25)
-			end
-			local hours = 21 + t * 5
-			m.clock(hours)
-			api.move(n.Clock.HourHand, n.Clock.HourHand:GetAttribute("Here") * AC(0, 0, -math.rad(hours * 30)))
-			api.move(n.Clock.MinuteHand, n.Clock.MinuteHand:GetAttribute("Here") * AC(0, 0, -math.rad(hours % 1 * 360)))
+			timeC(api, m, 21 + t * 5, months[math.min(#months, k + 1)], (11 + k * 5) % 30 + 1)
+			savedC(api, m, math.clamp(math.floor((t - 0.1) / 0.25), 0, 6))
 		end
 	end }
 -- the same noodles: he slurps, his glasses steam up, she falls over backwards
@@ -135,7 +151,7 @@ scene[39] = { look = "cosy", len = 1.1, sets = { "101_NellRoom", "101_Wall", "10
 			keys = { { 0.42, face = "shy", part = { W = { 0 }, N = { -6 }, RS = { 50, 6 }, RE = 84 }, dur = 0.2 }, { 0.72, face = "worried", look = { 18, 2 } } } },
 	},
 	fx = function(folder, models, api)
-		local home = homesC(api)
+		local home = homesC(api, folder, 19.5, "NOVEMBER", 24)
 		local b1, b2 = api.prop("NoodleBowl101"), api.prop("NoodleBowl101")
 		b1:PivotTo(CFC(2897.8, 1.79, 1.5)) b2:PivotTo(CFC(2902.2, 1.21, 1.4))
 		local steam, mist = api.fx("steam", { at = VC(2902.2, 1.9, 1.4), height = 2.4, width = 0.7, strength = 0.4 }), {}
@@ -185,7 +201,7 @@ scene[40] = { look = "cosy", len = 1.1, sets = { "101_NellRoom", "101_Wall", "10
 			keys = { { 0.6, face = "smile" }, { 0.86, face = "happy" } }, reach = { { "L", -1, 9, function(t, api) return cardC(t, api) end } } },
 	},
 	fx = function(folder, models, api)
-		local home = homesC(api)
+		local home = homesC(api, folder, 21.25, "DECEMBER", 2)
 		local bits, r = {}, Random.new(40)
 		for i = 1, 11 do bits[i] = { p = pieceC(folder, VC(0.03, r:NextNumber(0.08, 0.16), 0.02), rgbC(110, 58, 42)), x = r:NextNumber(-0.42, 0.42), d = r:NextNumber(0, 0.1), s = r:NextNumber(-5, 5) } end
 		local phone = api.prop("PhoneN101")
@@ -220,8 +236,8 @@ scene[41] = { look = "cosy", len = 1.6, sets = { "101_NellRoom", "101_Wall", "10
 			act = { { "dance", -1, 0.32, 1.3, 1.7 }, { "dance", 1.4, 2, 1.3, 1.7 } } },
 	},
 	fx = function(folder, models, api)
-		local home, m = homesC(api)
-		local key = keyC(models)
+		local home, m = homesC(api, folder, 23.6, "DECEMBER", 11)
+		local key, lamps = keyC(models), lampsC(api)
 		local full, glows = key.Brightness, {}
 		for i = 1, 2 do glows[i] = api.fx("glow", { at = function() return api.held(i, "R").Screen.Position end, face = function() return api.head(i).Position end, on = function(t) return if t >= 0.45 and t < 1.4 then 0.8 else 0 end, size = 1.4 }, Instance.new("Folder", folder)) end
 		return function(t)
@@ -229,7 +245,7 @@ scene[41] = { look = "cosy", len = 1.6, sets = { "101_NellRoom", "101_Wall", "10
 			local on = t < 0.45 or t >= 1.4
 			m.show("Cushion", false)
 			m.light("Lanterns", on)
-			if not on then lightsC(api, false) end
+			lamps(on)
 			key.Brightness = if on then full else full * 0.3
 			for _, g in glows do g(t) end
 		end
@@ -249,7 +265,7 @@ scene[42] = { look = "cosy", len = 2.8, sets = { "101_Wall", "101_Porch" },
 	fx = function(folder, models, api)
 		local night, m = porchC(api)
 		local phone = api.prop("PhoneT101")
-		local screen = api.screen(phone.Screen, "call", { who = "Nell", faces = { { 0, "happy" }, { 0.5, "smile" }, { 1.5, "shocked" } }, start = 5400 })
+		local screen = api.screen(phone.Screen, "call", { who = "Nell", faces = { { 0, "happy" }, { 0.5, "smile" }, { 1.5, "shocked" } }, start = 5400, self = false })
 		local thud = api.fx("puff", { at = VC(2910.6, 0.2, 3.6), when = 1.13, size = 1.5 })
 		local book = api.set("101_Porch").TextbookOpen
 		return function(t)
@@ -365,7 +381,7 @@ scene[47] = { look = "starry", len = 2.2, sets = { "101_Wall", "101_Porch" }, sh
 	cam = { { 0, VC(2914.6, 0.8, -21), VC(2915.9, 2.6, -7), 44 }, { 0.72, VC(2914.4, -0.4, -24), VC(2915.9, 0.4, -13), 46, ease = "linear" }, { 0.74, VC(2915.8, 2.4, -6), VC(2915.6, -0.9, -19), 46, cut = true }, { 1.35, VC(2914.8, 2, -10), VC(2914, 0.9, -24), 50, ease = "linear" }, { 2.2, VC(2913.4, 1.2, -12), VC(2913.2, 2, -28), 58, ease = "out" } },
 	actors = { { who = "Tavi", at = { 2916, 0, -5.4, 180 }, pose = { RS = { 50, 0 }, RE = 60, RW = -20, LS = { 10, 10 } }, face = "happy", hold = { R = "PhoneT101" },
 		keys = { { 0.1, look = VC(2912, -2, -40) }, { 0.95, look = false }, { 1.34, pose = { RS = { 156, 8 }, RE = 10, RW = -76, LS = { 30, 40 }, LE = 20, N = { -12 }, W = { -4 } }, dur = 0.5 } },
-		moves = { { -0.15, 0.74, { 2916, -3, -13.8 }, gait = "run" }, { 0.74, 1.24, { 2915.6, -3, -21.4 }, gait = "run" }, { 1.24, 1.54, { 2913.3, -1.5, -24.1, 180 }, hop = 1.1, ease = "linear" } } } },
+		moves = { { -0.15, 0.74, { 2916, -3, -13.8 }, gait = "run" }, { 0.74, 1.24, { 2915.6, -3, -21.4 }, gait = "run" }, { 1.24, 1.54, { 2913.3, -1.5, -24.1, 180 }, hop = 2, ease = "linear" } } } },
 	fx = function(folder, models, api)
 		local night, m = porchC(api)
 		local phone = api.held(1, "R")
@@ -438,12 +454,12 @@ scene[49] = { look = "starry", len = 2.2, sets = { "101_Skies" }, lamp = 0.5,
 -- he looks at her, not at the sky
 scene[50] = { look = "starry", len = 2.6, sets = { "101_Wall", "101_Porch" }, shake = 0.7, lamp = 0.5,
 	cam = { { 0, VC(2916.3, 1, -30), VC(2913, 1.3, -24.2), 32 }, { 2.6, VC(2915.7, 1, -29.4), VC(2913, 1.35, -24.2), 30, ease = "linear" } },
-	actors = { { who = "Tavi", at = { 2913, -3, -24.2, 164 }, seat = 1.5, talk = true, pose = BENCHC, face = "smile", hold = { R = "PhoneT101" }, look = VC(2914.9, 0.75, -27.8),
+	actors = { { who = "Tavi", at = { 2913, -3, -24.2, 164 }, seat = 1.5, talk = true, pose = BENCHLC, face = "smile", hold = { L = "PhoneT101" }, look = VC(2914.9, 0.75, -27.8),
 		keys = { { 1.25, face = "shy", part = { N = { 2, 0, 5 } }, soft = true, dur = 0.6 }, { 1.75, face = "smile" } },
-		reach = { { "R", -1, 9, VC(2914.3, -0.95, -25.9) } } } },
+		reach = { { "L", -1, 9, VC(2913.3, -0.95, -26.1) } } } },
 	fx = function(folder, models, api)
 		local night = porchC(api)
-		local s = api.held(1, "R").Screen
+		local s = api.held(1, "L").Screen
 		local all = { night, api.screen(s, "call", { who = "NellWinter", place = "roof", self = false }), api.fx("glow", { at = function() return s.Position end, face = function() return api.head(1).Position end, power = 0.35 }),
 			flashC(folder, VC(2914, 7, -33), { { -0.5, ROSEC, 0.8 }, { 0.3, GOLDC, 1.2 }, { 1.05, BLUEC, 0.8 }, { 1.6, ROSEC, 1.1 } }, 0.3) }
 		for k, q in { { 0.3, rgbC(255, 130, 10), rgbC(255, 30, 90), 0.09, 0.08 }, { 1.05, rgbC(0, 170, 200), rgbC(40, 80, 255), -0.09, 0.07 }, { 1.6, rgbC(255, 20, 90), rgbC(255, 130, 10), 0.07, 0.09 }, { -0.6, rgbC(50, 90, 255), rgbC(140, 40, 255), -0.07, 0.08 } } do
@@ -464,11 +480,11 @@ scene[50] = { look = "starry", len = 2.6, sets = { "101_Wall", "101_Porch" }, sh
 -- and she sees him
 scene[51] = { look = "starry", len = 2.7, sets = { "101_NellRoof" }, shake = 0.7, lamp = 0.5,
 	cam = { { 0, VC(2300.5, 4.1, -9.2), VC(2299.6, 4.4, -2.9), 31 }, { 2.7, VC(2300.3, 4.1, -8.4), VC(2299.6, 4.45, -2.9), 29, ease = "linear" } },
-	actors = { { who = "NellWinter", at = { 2299.6, 0, -2.9, 180 }, seat = 1.5, talk = true, pose = BENCHLC, face = "smile", hold = { L = "PhoneN101" }, look = VC(2300.2, 3.75, -7),
-		keys = { { 1.2, face = "shy", part = { N = { 0, 0, -2 }, RS = { 46, -20 }, RE = 118 }, soft = true, dur = 0.6 }, { 1.7, face = "smile" } },
-		reach = { { "L", -1, 9, VC(2300, 2.1, -4.9) } } } },
+	actors = { { who = "NellWinter", at = { 2299.6, 0, -2.9, 180 }, seat = 1.5, talk = true, pose = BENCHC, face = "smile", hold = { R = "PhoneN101" }, look = VC(2300.2, 3.75, -7),
+		keys = { { 1.2, face = "shy", part = { N = { 0, 0, -2 }, LS = { 46, -20 }, LE = 118 }, soft = true, dur = 0.6 }, { 1.7, face = "smile" } },
+		reach = { { "R", -1, 9, VC(2300.9, 2.1, -4.9) } } } },
 	fx = function(folder, models, api)
-		local s = api.held(1, "L").Screen
+		local s = api.held(1, "R").Screen
 		return allC({ api.screen(s, "call", { who = "Tavi", place = "beach", self = false }), api.fx("glow", { at = function() return s.Position end, face = function() return api.head(1).Position end, power = 0.35 }),
 			flashC(folder, VC(2302.5, 10, -11), { { -0.4, GOLDC, 0.8 }, { 0.3, MINTC, 1 }, { 1, GOLDC, 1.1 }, { 1.6, VIOLETC, 1.2 }, { 2.2, ROSEC, 1 } }, 0.3),
 			api.fx("firework", { at = VC(2291, 30, 74), color = GOLDC, color2 = ROSEC, when = 0.3, size = 10, rise = 0.6 }, Instance.new("Folder", folder)),
