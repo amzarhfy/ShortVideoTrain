@@ -668,6 +668,7 @@ local function sharedWall(set)
 	for i, c in { rgb(255, 186, 166), rgb(255, 236, 210), rgb(255, 206, 140) } do blob(t, V(0.14, 0.5, 0.5), 0.36, 6.4 + (i % 2) * 0.5, -4 + i * 0.8, c) end
 	P(t, V(0.34, 11, 0.2), 0.16, 5.5, 5.08, rgb(84, 190, 190))
 	P(set, V(0.9, 0.25, 12.6), 0, 11.1, -1.15, CREAM)
+	P(set, V(0.62, 1.5, 12.4), 0, -0.77, -1.1, WOOD2) -- closes the slit between the two floors
 	set.WorldPivot = O
 	set:SetAttribute("Here", O)
 end

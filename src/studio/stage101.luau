@@ -125,7 +125,7 @@ local GAIT = { walk = { 25, 40, 1.9, 3, 22, 24 }, run = { 46, 88, 3.4, 13, 84, 4
 
 -- the soft light beside the camera { brightness, color }
 local KEYS = { cosy = { 0.5, Color3.fromRGB(255, 208, 170) }, starry = { 0.5, Color3.fromRGB(255, 212, 190) }, dusk = { 1.2, Color3.fromRGB(255, 200, 156) },
-	seadusk = { 1.2, Color3.fromRGB(255, 200, 156) }, rain = { 0.35, Color3.fromRGB(255, 226, 206) }, day = { 0.25, Color3.fromRGB(255, 236, 214) }, office = { 0.35, Color3.fromRGB(255, 230, 204) } }
+	rain = { 0.35, Color3.fromRGB(255, 226, 206) }, day = { 0.25, Color3.fromRGB(255, 236, 214) }, office = { 0.35, Color3.fromRGB(255, 230, 204) } }
 
 local Stage = {}
 local shot, actors, folder, key, tone, shownSets

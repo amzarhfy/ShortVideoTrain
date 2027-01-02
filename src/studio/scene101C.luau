@@ -456,7 +456,7 @@ scene[50] = { look = "starry", len = 2.6, sets = { "101_Wall", "101_Porch" }, sh
 	cam = { { 0, VC(2916.3, 1, -30), VC(2913, 1.3, -24.2), 32 }, { 2.6, VC(2915.7, 1, -29.4), VC(2913, 1.35, -24.2), 30, ease = "linear" } },
 	actors = { { who = "Tavi", at = { 2913, -3, -24.2, 164 }, seat = 1.5, talk = true, pose = BENCHLC, face = "smile", hold = { L = "PhoneT101" }, look = VC(2914.9, 0.75, -27.8),
 		keys = { { 1.25, face = "shy", part = { N = { 2, 0, 5 } }, soft = true, dur = 0.6 }, { 1.75, face = "smile" } },
-		reach = { { "L", -1, 9, VC(2913.3, -0.95, -26.1) } } } },
+		reach = { { "L", -1, 9, VC(2913.9, -0.95, -26.1) } } } },
 	fx = function(folder, models, api)
 		local night = porchC(api)
 		local s = api.held(1, "L").Screen
@@ -482,7 +482,7 @@ scene[51] = { look = "starry", len = 2.7, sets = { "101_NellRoof" }, shake = 0.7
 	cam = { { 0, VC(2300.5, 4.1, -9.2), VC(2299.6, 4.4, -2.9), 31 }, { 2.7, VC(2300.3, 4.1, -8.4), VC(2299.6, 4.45, -2.9), 29, ease = "linear" } },
 	actors = { { who = "NellWinter", at = { 2299.6, 0, -2.9, 180 }, seat = 1.5, talk = true, pose = BENCHC, face = "smile", hold = { R = "PhoneN101" }, look = VC(2300.2, 3.75, -7),
 		keys = { { 1.2, face = "shy", part = { N = { 0, 0, -2 }, LS = { 46, -20 }, LE = 118 }, soft = true, dur = 0.6 }, { 1.7, face = "smile" } },
-		reach = { { "R", -1, 9, VC(2300.9, 2.1, -4.9) } } } },
+		reach = { { "R", -1, 9, VC(2300.2, 2.35, -4.9) } } } },
 	fx = function(folder, models, api)
 		local s = api.held(1, "R").Screen
 		return allC({ api.screen(s, "call", { who = "Tavi", place = "beach", self = false }), api.fx("glow", { at = function() return s.Position end, face = function() return api.head(1).Position end, power = 0.35 }),

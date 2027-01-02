@@ -220,7 +220,7 @@ scene[9] = { look = "cosy", len = 1.6, sets = { "101_NellRoom" },
 	cam = { { 0, VA(2893.4, 4.7, 3), VA(2892.6, 4.5, -3.2), 42, 2 }, { 0.42, VA(2893.3, 4.7, 2.6), VA(2892.6, 4.5, -3.2), 42, 1, ease = "linear" }, { 0.62, VA(2891.6, 4.8, 4), VA(2892.1, 4, -3.1), 43, -2, ease = "out" }, { 1.6, VA(2891.6, 4.8, 3.6), VA(2892.1, 4, -3.1), 42, -1, ease = "linear" } },
 	actors = { { who = "Nell", at = { 2892.6, 0, -3.1, 8 }, seat = 1.73, pose = "sit_phone", face = "neutral", hold = { R = { "PhoneN101", from = 0.4 } }, look = { 4, 2 },
 		keys = { { 0, part = { RS = { 44, -36 }, RE = 78, LS = { 44, -36 }, LE = 78, W = { -2 } } }, { 0.1, part = { RS = { 56, -40 }, RE = 48, LS = { 56, -40 }, LE = 48, N = { -4, 0, 10 }, W = { -6 } }, face = "smile", dur = 0.22 }, { 0.34, part = { RS = { 18, -20 }, RE = 88, RW = -32, LS = { 26, -42 }, LE = 88 }, look = { -4, 9 }, dur = 0.25 }, { 0.5, part = { W = { 5 }, N = { 8, 0, -6 } }, face = "worried" }, { 1.3, face = "shy" } },
-		reach = { { "L", 0.66, 99, function(t, api) return api.held(1, "R").Screen.Position + VA(0.95, -0.25, -0.2 - 0.22 * math.abs(sinA(t * 9))) end, over = 0.2 } } } }, -- she types
+		reach = { { "L", 0.66, 99, function(t, api) return api.held(1, "R").Screen.Position + VA(1.05, -0.85, -0.1 - 0.22 * math.abs(sinA(t * 9))) end, over = 0.2 } } } }, -- she types
 	fx = function(f, m, api)
 		local pane, screen = paneA(api), api.screen(api.held(1, "R").Screen, "chat", { with = "Tavi", messages = {} })
 		local glow = api.fx("glow", { at = screenA(api, 1), face = function() return api.head(1).Position end, power = 0.5, on = function(t) return api.ease(t, 0.42, 0.55) end })
