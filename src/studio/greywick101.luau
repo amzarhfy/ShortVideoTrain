@@ -48,22 +48,24 @@
 --
 -- SHOTS: camera = look-at = fov, then the person (feet x, y, z, turn). Sitting: feet given for the unbent body, so the seat meets the legs.
 --    1  start 2100,24,8 = 2099,4,-8 = 50 (crowd from above), past 2097,20,4, end 2095,17.5,-3 = 2090.6,16.9,-13 = 40; stands 2089.7, 12.6, -13.9, turn 15; PotatoReflection shown at the end
---    2  2104.9,4.8,12 = 2104.9,5.8,-3 = 46; stands 2106.5, 0, -3.2, turn -10; Bus drives from z -40 to +30 and passes at the left, close to the camera
+--    2  2104.9,4.8,12 = 2104.9,5.8,-3 = 46; stands 2107, 0, -3.4, turn -10; Bus drives from z -40 to +20 and passes at the left edge, close to the camera
 --    3  2893,5,14 = 2893,4.8,0 = 45; runs in from 2898.5, 0, 3, jumps on the bed at 2892, 1.73, -4.8
---    9  2892.8,4.4,5.5 = 2892.8,4.3,-4 = 46; sits on the edge of the bed 2892.6, -0.1, -3.4, turn 5.    10 the same; dives to the right, head to the Pillow
---   13  2893.4,3.6,0.6 = 2893.4,4.7,-6 = 50 (pillow below, window above); the phone lies at 2893.6, 2.4, -4.8; swap SkyDay and SkyNight
---   14  bus: 2104.8,5.4,6.2 = 2100.4,5.1,2 = 42 with Bus at z 2 (she sits 2100.8, 0.9, 1.6); rain: 2102.6,5,13 = 2102.8,6,-4 = 50, she walks at 2101.5, 0, 3;
+--    9  2892.8,4.4,5.5 = 2892.8,4.3,-4 = 46; sits on the edge of the bed 2892.6, -0.1, -3.4, turn 5.    
+--   10  2893.6,7.6,1.5 = 2892.6,2.4,-5 = 50, or as 9; lies with the head on the Pillow at x 2893.8, feet to -X, middle of the body 2891.9, 2.3, -4.8
+--   13  2893.4,3.6,0.6 = 2893.4,4,-6 = 56 (pillow below, window above); the phone lies at 2893.5, 2.5, -4.4; swap SkyDay and SkyNight
+--   14  bus: 2104.8,5.4,6.2 = 2100.4,5.1,2 = 42 with Bus at z 2 (she sits 2100.8, 0.9, 1.6); rain: camera of 23, she walks at 2102.5, 0, 2;
 --       lamp post: 2098.8,4.9,5 = 2096.3,5,-2.8 = 44, she comes from behind it towards the camera along x 2096.1 and stops at z -2.9
---   16  2892.6,4.6,7.5 = 2892.6,4,-4 = 45; sits 2892.4, -0.1, -3.5 (face looks out) or z -4.7 (hidden); BlanketOver shown, Blanket hidden
+--   16  2892.6,4.6,7.5 = 2892.6,4,-4 = 45; sits 2892.4, -0.1, -3.5 (face looks out) or 2892.4, -0.4, -4.7 with the arms close to the body (hidden); BlanketOver shown, Blanket hidden
 --   19, 26, 27, 33, 38, 39, 40, 41  both homes: 2900,5,26 = 2900,5,0 = 45; she sits on the floor 2897.3, -1.5, -0.4, turn 10 (39: z -0.9, LowTable shown; 41: stands 2896.8, 0, 0.5)
 --       39 and 40 closer: 2897.2,3.9,10 = 2897.2,4,0 = 45
 --   20  2895.4,3.6,6.5 = 2897,2.8,-0.8 = 45; 36 the same with fov 36; sits as in 19
 --   21, 22  2893.4,3.2,8.5 = 2893.2,2.9,-1 = 45; falls from the bed edge to the rug, sits 2893.3, -1.5, -0.4, turn 10
---   23  2102.6,5,13 = 2102.8,6,-4 = 50; dances on the road round 2101.5, 0, 3; people at the stop 2106.5 to 2110, 0, -3.2
+--   23  2101,5.5,17 = 2104.5,5,-3 = 50; dances on the road round 2102.5, 0, 2; people at the stop x 2106.8 to 2109.5, 0, -3.2
 --   45  2100.4,4.6,12 = 2100.4,6.4,-4 = 50, going backwards before her; she runs along x 2100.4 from z -12 to +4, turn 0; NewYear shown, Umbrellas hidden
 --   46  2303.6,4.6,-5 = 2304.6,4.4,5 = 50; she comes out of the door from 2304.7, 0, 6 to z 1, turn 180. The town: 2300,6,8 = 2300,6,-20 = 55
 --   51  2299.6,4,-9.6 = 2299.7,4.6,-3 = 45; sits on the bench 2299.6, -0.2, -2.9, turn 180 (the camera floats outside the wall). From behind: as the town in 46
--- Drawn surfaces (window sky, signs) come up blank for the first half second after a set enters the world: wait before filming.
+-- Drawn surfaces (window sky, signs, calendar, PotatoReflection) stay blank the first time the camera looks at them, even 3 s after the set
+-- came in; the second picture from the same place has them. So let the camera look at the place once before you film.
 local ONLY = nil -- { ["101_NellRoom"] = true } builds only those sets
 
 local M, rgb, rad = Enum.Material, Color3.fromRGB, math.rad

@@ -20,7 +20,8 @@
 --         soft = true: an even, calm change instead of the small wind-up and overshoot
 --     moves = { { t0, t1, { x, y, z, turn }, gait = "walk" | "run" | "tiptoe" | "slide", hop = 2, ease = ... }, ... }
 --         without a turn, a walking person turns where they go. hop = height of the jump
---     hold = { R = "PhoneN101" } or { R = { "PhoneN101", from = 0, to = 1.2, grip = CFrame } }    a prop in the right or left hand
+--     hold = { R = "PhoneN101" } or { R = { "PhoneN101", from = 0, to = 1.2, grip = CFrame } }    a prop in the right or left hand;
+--         the usual grip suits phones, spoons, umbrellas and everything that stands on a level hand
 --     reach = { { "R", t0, t1, target }, ... }     hand goes to a Vector3 or function(t, api) -> Vector3; `over` = seconds to get there
 --     act = { { "type", t0, t1, size, speed }, ... }   small repeated movements, see ACTS
 --     talk = true                                  the mouth follows the voice
@@ -28,7 +29,8 @@
 --   } },
 --   fx = function(folder, models, api) ... return function(t) ... end end
 -- }
--- api: set(name) the set standing in the world; prop(name) a copy of a prop, anchored, in `folder`; held(i, "R") the prop actor i holds;
+-- api: screen(part, name, options) draws on a phone (phone101.luau) and fx(kind, options) makes an effect (skies101.luau); both return step(t).
+--   set(name) the set standing in the world; prop(name) a copy of a prop, anchored, in `folder`; held(i, "R") the prop actor i holds;
 --   hand(i, "R") and head(i) CFrames now; ease(t, a, b) 0 to 1; spring(t, a, dur); lerp(a, b, u);
 --   move(thing, CFrame), turn(thing, pivot CFrame, angles CFrame), show(thing, yes), home(thing): changes to a set that are undone by
 --   themselves when the next shot starts. Use these for every change to a set.
@@ -197,12 +199,14 @@ local function showSets(s)
 		pieces[n].Parent = out
 	end
 end
+local STAND = CF(0, 0, -0.52) * ANG(-pi / 2, 0, 0) -- things that stand on a level hand
+local GRIP = { Potato101 = STAND, NoodleBowl101 = STAND, PiggyBank101 = STAND, Cushion101 = STAND }
 local function giveProp(a, side, h)
 	local name = if type(h) == "table" then h[1] else h
 	local p = assert(store("Props"):FindFirstChild(name), "no prop called " .. name):Clone()
 	local arm = a.model[if side == "R" then "RightHand" else "LeftHand"]
 	local w = Instance.new("Weld")
-	w.Part0, w.Part1, w.C0, w.Parent = arm, p.PrimaryPart, CF(0, -0.1, 0) * (type(h) == "table" and h.grip or CF()), p.PrimaryPart
+	w.Part0, w.Part1, w.C0, w.Parent = arm, p.PrimaryPart, type(h) == "table" and h.grip or GRIP[name] or CF(0, -0.16, 0), p.PrimaryPart
 	for _, d in p:GetDescendants() do if d:IsA("BasePart") then d.Anchored = false end end
 	p.Parent = folder
 	a.props[side] = { model = p, from = type(h) == "table" and h.from or -99, to = type(h) == "table" and h.to or 999 }
@@ -283,6 +287,20 @@ function api.prop(name)
 	p.Parent = shot.fxFolder
 	return p
 end
+-- Edit keeps the first version of a module it has required, so stills use a fresh copy
+local fresh = {}
+local function module(name)
+	if game:GetService("RunService"):IsRunning() then return require(RS[name]) end
+	if not fresh[name] then
+		local c = RS[name]:Clone()
+		c.Parent = RS
+		fresh[name] = require(c)
+		c:Destroy()
+	end
+	return fresh[name]
+end
+function api.screen(part, name, options) return module("Screen101")(part, name, options) or function() end end
+function api.fx(kind, options, where) return module("FX101")[kind](where or shot.fxFolder, options) end
 function api.held(i, side) return actors[i].props[side].model end
 function api.hand(i, side) return actors[i].hand[side] end
 function api.head(i) return actors[i].headCF end
