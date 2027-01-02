@@ -19,7 +19,7 @@ folder.Name, folder.Parent = "Peek", workspace
 for _, n in %s do sets[n] = assert(SS.Sets:FindFirstChild(n), "no set " .. n):Clone() sets[n].Parent = folder end
 for who, x, y, z, yaw in string.gmatch(%s, "(%%w+):([%%-%%d.]+),([%%-%%d.]+),([%%-%%d.]+),?([%%-%%d.]*)") do
 	local m = SS.Cast[who]:Clone()
-	m:PivotTo(CFrame.new(tonumber(x), tonumber(y) + 3, tonumber(z)) * CFrame.Angles(0, math.rad(180 + (tonumber(yaw) or 0)), 0))
+	m:PivotTo(CFrame.new(tonumber(x), tonumber(y) + m.Humanoid.HipHeight + m.HumanoidRootPart.Size.Y / 2, tonumber(z)) * CFrame.Angles(0, math.rad(180 + (tonumber(yaw) or 0)), 0))
 	m.Parent = folder
 end
 local look = game.ReplicatedStorage.Looks:Clone()

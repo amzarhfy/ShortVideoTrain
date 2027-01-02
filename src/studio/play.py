@@ -153,7 +153,7 @@ def still(s, picks):
         with CameraLock():
             e = json.loads(luau(s, STILL % (int(n), float(t or 0.5), length)))
             show(s.call("screen_capture", {"datamodel_type": "Edit", "capture_id": "still",
-                                           "camera_position": e[:3], "look_at_position": e[3:]}), ("" if EPISODE == "004" else f"{EPISODE}-") + f"shot{int(n):02d}")
+                                           "camera_position": e[:3], "look_at_position": e[3:]}), ("" if EPISODE == "004" else f"{EPISODE}-") + f"shot{int(n):02d}" + (f"_{t}" if EPISODE == "101" else ""))
             luau(s, AFTER)
 
 

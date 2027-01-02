@@ -25,7 +25,7 @@ $PY src/studio/peek101.py 101_NellRoom cosy 101-nellroom=2893,5,14=2893,4,0=45 -
 ```
 
 ## Scale and axes
-Blocky people: 5 studs tall with hair, feet on the floor, middle of the head 4.6 above the feet, shoulders 3.6, hips 2, body 2 wide and 1 deep, 4 wide with the arms. A seat is 1.5 high and 1.6 deep, a desk or table 2.7 high, a door 7 x 4. A turn of 0 faces +Z, towards the usual camera. Ceilings: 9 or more, or none.
+Blocky people: 5 studs tall with hair, feet on the floor, middle of the head 4.9 above the feet, shoulders 4.1, hips 2.2, body 2 wide and 1 deep, 4 wide with the arms. A seat is 1.5 high and 1.6 deep, a desk or table 2.7 high, a door 7 x 4. A turn of 0 faces +Z, towards the usual camera. Ceilings: 9 or more, or none.
 
 ## Where things are
 Sets are Models in `ServerStorage.Sets`, built at their final world position. They only stand in the world in the shots that name them, so a build file must leave nothing in `workspace`. Give every Model a PrimaryPart or none, but never move it. Each set starts in the state "Starts as".
