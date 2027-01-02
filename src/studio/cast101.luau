@@ -422,7 +422,8 @@ extra(5, { -- man, 30s, short brown waves, green jumper
 	wear = { { 116251891347481, A.Hair } }, layers = { { 139777699969341, A.Sweater } },
 	extra = function(m) -- made for a smaller head: the back of this one came through it
 		local hair = "Accessory (normalregency"
-		hang(m, hair, m.Head, CF(0, 0.03, 0.07) * m.Head.CFrame:ToObjectSpace(worn(m, hair).CFrame), V3(1.1, 1.04, 1.22))
+		local w = worn(m, hair).AccessoryWeld
+		hang(m, hair, m.Head, CF(0, 0.03, 0.07) * w.C1 * w.C0:Inverse(), V3(1.1, 1.04, 1.22))
 	end,
 })
 extra(6, { -- woman, 60s, ash grey bob, blue cardigan, long denim skirt with boots

@@ -72,10 +72,10 @@ local function eyeB(i, x, y, z) return function(_, api) return api.head(i) * V(x
 local WALLB = { base = "sit", RH = { 116, 4 }, LH = { 90, 8 }, RK = 84, LK = 14, RS = { 34, -6 }, RE = 74, LS = { 4, -6 }, LE = 66, N = { 12 }, W = { -4 } } -- back against the wall, phone in both hands
 local WAITB = withB(WALLB, { RS = { 30, -8 }, RE = 62, LS = { 24, 0 }, LE = 40, N = { -14, 0, 4 }, W = { -8 } })
 local HUGB = withB(WALLB, { RS = { 20, -34 }, RE = 112, LS = { 6, -36 }, LE = 96, N = { 4, 0, 8 }, W = { -8 } })
-local CALLB = { base = "sit", RH = { 90, 12 }, LH = { 90, 10 }, RK = 12, LK = 8, LS = { 62, -6 }, LE = 56, RS = { 14, 10 }, RE = 30, N = { 2 }, W = { -2 } } -- phone near the wall, the other hand free
-local HELLOB = withB(CALLB, { RS = { 62, -4 }, RE = 112, N = { 0, 0, 6 } })
+local CALLB = { base = "sit", RH = { 90, 12 }, LH = { 90, 10 }, RK = 12, LK = 8, LS = { 54, -12 }, LE = 72, RS = { 14, 10 }, RE = 30, N = { 2 }, W = { -2 } } -- phone near the wall, the other hand free
+local HELLOB = withB(CALLB, { RS = { 54, -14 }, RE = 122, N = { 0, 0, 6 } })
 local OOPSB = withB(CALLB, { RS = { 44, -14 }, RE = 124, N = { 10, -10, 8 }, W = { 2 } })
-local SLEEPB = { base = "sit", RH = { 92, 12 }, LH = { 92, 10 }, RK = 10, LK = 6, LS = { 22, -10 }, LE = 66, RS = { 8, 8 }, RE = 34, N = { 24, 8, 20 }, W = { -2, 0, 12 } }
+local SLEEPB = { base = "sit", RH = { 92, 12 }, LH = { 92, 10 }, RK = 10, LK = 6, LS = { 22, -10 }, LE = 66, RS = { 8, 8 }, RE = 34, N = { 20, 0, 18 }, W = { -2, 0, 8 } }
 local STRETCHB = { RS = { 158, 24 }, RE = 40, LS = { 166, 20 }, LE = 64, N = { -18, 0, 6 }, W = { -9 } }
 local TALKB = { base = "sit", RH = { 122, 6 }, LH = { 88, 12 }, RK = 96, LK = 14, LS = { 54, -4 }, LE = 64, RS = { 62, 2 }, RE = 22, N = { 6 }, W = { 2 } } -- phone in the left hand, the right arm over a raised knee
 
@@ -99,7 +99,7 @@ scene[19] = { look = "cosy", len = 3.4, lamp = 0.8, sets = BOTHB,
 		return function(t) n(t, 22.7) p(t, 22.7) m.show("Cushion", false) a(t) b(t) d(t) e(t) end
 	end }
 
-scene[20] = { look = "cosy", len = 2.3, lamp = 0.7, sets = BOTHB,
+scene[20] = { look = "cosy", len = 2.3, lamp = 0.35, sets = BOTHB,
 	cam = { { 0, V(2896.9, 3.2, 7.6), V(2897.9, 2.9, 0), 40 }, { 1.2, V(2897.2, 3.2, 7.2), V(2898, 2.9, 0), 40 }, { 1.62, V(2902.8, 3.2, 7.4), V(2902, 2.9, 0), 40 }, { 2.3, V(2902.9, 3.2, 6.8), V(2901.95, 2.95, 0), 40 } },
 	actors = {
 		{ who = "Nell", at = { 2898.45, 0, 0, -58 }, seat = 0, pose = WALLB, face = "smile", look = { 30, 18 }, hold = { R = "PhoneN101" }, act = { { "type", 0, 1.05, 1.3 } },
@@ -109,18 +109,18 @@ scene[20] = { look = "cosy", len = 2.3, lamp = 0.7, sets = BOTHB,
 	},
 	fx = function(f, _, api) sillB(f)
 		local n, p, m = nellB(api), porchB(api, true, true)
-		local a = glowB(api, 1, "R", 1, 0.8)
+		local a = glowB(api, 1, "R", 1, 0.45)
 		local b = glowB(api, 2, "L", function(t) return api.ease(t, 1.5, 1.62) end, 0.7)
 		local wall = api.set("101_Porch").WallGlow:FindFirstChildWhichIsA("PointLight", true)
 		return function(t) n(t, 22.8) p(t, 22.8) m.show("Cushion", false) a(t) b(t) m.show("WallGlow", t > 1.45) wall.Brightness = 0.6 * api.spring(t, 1.45, 0.5) end
 	end }
 
 scene[21] = { look = "cosy", len = 1.6, sets = { "101_Phone", "101_NellRoom" }, -- the wave on her screen, then the fall
-	cam = { { 0, V(2650.6, 7.4, 19), V(2650, 7, 0), 40, 3 }, { 0.5, V(2650.3, 6.8, 15), V(2650, 6.2, 0), 40, 1 }, { 0.501, V(2893.4, 4.6, 5), V(2892.8, 4.5, -3.3), 44, cut = true }, { 0.8, V(2893.4, 4.6, 4.6), V(2892.8, 4.7, -3.3), 44 }, { 1.12, V(2893.9, 2.6, 6), V(2892.9, 1.6, -1), 44, -3, ease = "in" }, { 1.6, V(2893.8, 2.6, 5.6), V(2892.9, 1.9, -1), 44, -2 } },
+	cam = { { 0, V(2650.6, 10.2, 22), V(2650, 9.6, 0), 40, 3 }, { 0.5, V(2650.2, 10.6, 17.5), V(2650, 10.4, 0), 40, 1, ease = "out" }, { 0.501, V(2893.4, 4.6, 5), V(2892.8, 4.5, -3.3), 44, cut = true }, { 0.8, V(2893.4, 4.6, 4.6), V(2892.8, 4.7, -3.3), 44 }, { 1.12, V(2894.4, 3.6, 7), V(2892.9, 2, -1), 44, -3, ease = "in" }, { 1.6, V(2894.3, 3.6, 6.6), V(2892.9, 2.2, -1), 44, -2 } },
 	actors = { { who = "Nell", at = { 2892.5, 0, -3.4, 6 }, seat = 1.73, pose = "sit_phone", face = "shocked", hold = { R = "PhoneN101" },
 		keys = { { 0.52, pose = { base = "sit", RH = { 104, 8 }, LH = { 112, 14 }, RK = 60, LK = 40, RS = { 96, 10 }, RE = 60, LS = { 120, 46 }, LE = 50, N = { -8 }, W = { -14 } }, seat = 1.8, dur = 0.25 },
 			{ 0.78, pose = { base = "sit", RH = { 138, 18 }, LH = { 126, 22 }, RK = 30, LK = 56, RS = { 150, 20 }, RE = 20, LS = { 130, 60 }, LE = 30, N = { -10 }, W = { -10 }, B = { -28 } }, seat = 0.1, dur = 0.36 },
-			{ 1.25, part = { RH = { 112, 16 }, LH = { 104, 20 }, RK = 20, LK = 16, B = { -12 }, LS = { 30, 50 }, LE = 20, RS = { 64, -6 }, RE = 84 }, y = nil, dur = 0.4 }, { 1.3, face = "shy" } },
+			{ 1.25, part = { RH = { 112, 16 }, LH = { 104, 20 }, RK = 20, LK = 16, B = { -6 }, N = { 16 }, LS = { -6, 34 }, LE = 10, RS = { 40, -4 }, RE = 88 }, dur = 0.4 }, { 1.3, face = "shy" } },
 		moves = { { 0.78, 1.14, { 2892.9, 0, -1.2, 14 }, hop = 0.5, ease = "in" } } } },
 	fx = function(_, _, api)
 		local n = nellB(api)
@@ -180,9 +180,9 @@ scene[25] = { look = "day", len = 3.5, sets = { "101_Phone", "101_Porch", "101_W
 scene[26] = { look = "cosy", len = 2.2, lamp = 0.8, sets = BOTHB,
 	cam = { { 0, V(2900, 3.4, 20.6), V(2900, 3.1, 0), 40 }, { 2.2, V(2900, 3.3, 19), V(2900, 3, 0), 40, ease = "linear" } },
 	actors = {
-		{ who = "Nell", at = { 2897.75, 0, 0.3, 12 }, seat = 0, pose = OOPSB, face = "shy", look = { 20, 8 }, hold = { L = "PhoneN101" }, act = { { "wave", 0.55, 1.1, 1 }, { "wave", 1.62, 2.3, 1.3 } },
+		{ who = "Nell", at = { 2897.95, 0, 0.3, 12 }, seat = 0, pose = OOPSB, face = "shy", look = { 20, 8 }, hold = { L = "PhoneN101" }, act = { { "wave", 0.55, 1.1, 1 }, { "wave", 1.62, 2.3, 1.3 } },
 			keys = { { 0.45, pose = HELLOB, face = "happy", dur = 0.3 }, { 1.1, pose = OOPSB, face = "shy", dur = 0.25 }, { 1.52, pose = HELLOB, face = "happy", dur = 0.28 } } },
-		{ who = "Tavi", at = { 2902.25, 0, 0.3, -12 }, seat = 0, pose = mirB(OOPSB), face = "shy", look = { -20, 8 }, hold = { R = "PhoneT101" }, act = { { "wave_left", 0.55, 1.1, 1 }, { "wave_left", 1.62, 2.3, 1.3 } },
+		{ who = "Tavi", at = { 2902.05, 0, 0.3, -12 }, seat = 0, pose = mirB(OOPSB), face = "shy", look = { -20, 8 }, hold = { R = "PhoneT101" }, act = { { "wave_left", 0.55, 1.1, 1 }, { "wave_left", 1.62, 2.3, 1.3 } },
 			keys = { { 0.47, pose = mirB(HELLOB), face = "happy", dur = 0.3 }, { 1.12, pose = mirB(OOPSB), face = "shy", dur = 0.25 }, { 1.54, pose = mirB(HELLOB), face = "happy", dur = 0.28 } } },
 	},
 	fx = function(f, _, api) sillB(f)
@@ -192,13 +192,13 @@ scene[26] = { look = "cosy", len = 2.2, lamp = 0.8, sets = BOTHB,
 		return function(t) n(t, 21) p(t, 21) m.show("Cushion", false) a(t) b(t) end
 	end }
 
-scene[27] = { look = "cosy", len = 3.3, lamp = 1.1, sets = BOTHB,
-	cam = { { 0, V(2900, 3.4, 14.5), V(2900, 3.3, 0), 40 }, { 0.4, V(2900, 3.5, 14.8), V(2900, 3.4, 0), 40, ease = "in" }, { 2.3, V(2900, 5.2, 21.5), V(2900, 5.3, 0), 42 }, { 3.3, V(2900, 5.2, 22.6), V(2900, 5.2, 0), 42 } },
+scene[27] = { look = "cosy", len = 3.3, lamp = 0.6, sets = BOTHB,
+	cam = { { 0, V(2900, 3.4, 14.5), V(2900, 3.3, 0), 40 }, { 0.4, V(2900, 3.5, 14.8), V(2900, 3.4, 0), 40, ease = "in" }, { 2.3, V(2900, 4.9, 19), V(2900, 4.9, 0), 42 }, { 3.3, V(2900, 4.9, 20), V(2900, 4.9, 0), 42 } },
 	tone = function(t) local u = math.clamp((t - 0.4) / 2, 0, 1) return { bright = -0.03 * u, tint = Color3.new(1, 1, 1):Lerp(rgbB(226, 226, 255), u) } end,
 	actors = {
-		{ who = "Nell", at = { 2898.3, 0, 0.3, 8 }, seat = 0, pose = withB(CALLB, { LS = { 44, -14 }, LE = 84, RS = { 36, -16 }, RE = 96 }), face = "shy", look = { 14, 10 }, hold = { L = "PhoneN101" },
+		{ who = "Nell", at = { 2898, 0, 0.3, 8 }, seat = 0, pose = withB(CALLB, { LS = { 44, -14 }, LE = 84, RS = { 36, -16 }, RE = 96 }), face = "shy", look = { 14, 10 }, hold = { L = "PhoneN101" },
 			keys = { { 0.35, look = { -24, 6 } }, { 0.85, look = { 14, 10 }, face = "smile" }, { 1.35, face = "sleepy", part = { N = { 8, 4, 6 } }, soft = true, dur = 0.5 }, { 1.7, part = { N = { -4, 0, 2 } }, dur = 0.3 }, { 2.05, pose = SLEEPB, soft = true, dur = 0.55, look = false } } },
-		{ who = "Tavi", at = { 2901.7, 0, 0.3, -8 }, seat = 0, pose = mirB(withB(CALLB, { LS = { 44, -14 }, LE = 84, RS = { 36, -16 }, RE = 96 })), face = "shy", look = { -14, 10 }, hold = { R = "PhoneT101" },
+		{ who = "Tavi", at = { 2902, 0, 0.3, -8 }, seat = 0, pose = mirB(withB(CALLB, { LS = { 44, -14 }, LE = 84, RS = { 36, -16 }, RE = 96 })), face = "shy", look = { -14, 10 }, hold = { R = "PhoneT101" },
 			keys = { { 0.55, look = { 24, 6 } }, { 1.0, look = { -14, 10 }, face = "smile" }, { 1.55, face = "sleepy", part = { N = { 8, -4, -6 } }, soft = true, dur = 0.5 }, { 1.85, part = { N = { -4, 0, -2 } }, dur = 0.3 }, { 2.15, pose = mirB(SLEEPB), soft = true, dur = 0.55, look = false } } },
 	},
 	fx = function(f, _, api) sillB(f)
