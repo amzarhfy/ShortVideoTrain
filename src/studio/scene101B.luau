@@ -100,10 +100,10 @@ scene[19] = { look = "cosy", len = 3.4, lamp = 0.8, sets = BOTHB,
 	cam = { { 0, V(2895.9, 4.7, 12), V(2896.1, 4.5, 0), 42 }, { 0.5, V(2896.3, 4.7, 12), V(2896.5, 4.5, 0), 42, 0, ease = "in" }, { 1.5, V(2903.4, 4.7, 12), V(2903.2, 4.5, 0), 42, ease = "linear" }, { 2.5, V(2900, 4.2, 17), V(2900, 3.9, 0), 44 }, { 3.4, V(2900, 3.6, 14.2), V(2900, 3.2, 0), 44 } },
 	actors = {
 		{ who = "Nell", at = { 2896, 0, 0.6, 10 }, pose = STRETCHB, face = "sleepy", hold = { R = "PhoneN101" },
-			keys = { { 0.55, pose = "phone", face = "smile", dur = 0.5 }, { 1.7, pose = "idle", look = { 30, 4 } }, { 2.42, pose = WALLB, seat = 0, dur = 0.42, face = "happy", look = false }, { 3.0, face = "smile", look = { 30, 16 } } },
+			keys = { { 0.55, pose = "phone", face = "smile", dur = 0.5 }, { 1.7, pose = "idle", look = { 30, 4 } }, { 2.42, pose = WALLB, seat = 0, dur = 0.42, face = "happy", look = { 30, 0 } }, { 3.0, face = "smile", look = { 30, 16 } } },
 			moves = { { 1.6, 2.35, { 2898.45, 0, 0, -58 }, gait = "walk" } } },
 		{ who = "Tavi", at = { 2904, 0, 0.6, -10 }, pose = mirB(STRETCHB), face = "sleepy", hold = { L = "PhoneT101" },
-			keys = { { 1.15, pose = mirB({ RS = { 34, -4 }, RE = 104, LS = { 6, 5 }, LE = 18, N = { 14 } }), face = "smile", dur = 0.5 }, { 1.8, pose = "idle", look = { -30, 4 } }, { 2.42, pose = mirB(WALLB), seat = 0, dur = 0.42, face = "happy", look = false }, { 3.0, face = "smile", look = { -30, 16 } } },
+			keys = { { 1.15, pose = mirB({ RS = { 34, -4 }, RE = 104, LS = { 6, 5 }, LE = 18, N = { 14 } }), face = "smile", dur = 0.5 }, { 1.8, pose = "idle", look = { -30, 4 } }, { 2.42, pose = mirB(WALLB), seat = 0, dur = 0.42, face = "happy", look = { -30, 0 } }, { 3.0, face = "smile", look = { -30, 16 } } },
 			moves = { { 1.6, 2.35, { 2901.55, 0, 0, 58 }, gait = "walk" } } },
 	},
 	fx = function(f, _, api) sillB(f)
@@ -278,7 +278,8 @@ scene[28] = { look = "seadusk", len = 3.2, sets = { "101_Porch", "101_Wall" },
 			m.show("TextbookClosed", t >= 2.5)
 			m.show("DeskLamp", t < 2.18)
 			local u = api.ease(t, 2.56, 2.74)
-			book:PivotTo(b0:Lerp(CFB(2908.3, 1.56, -1.2), u) * AB(0, 0.5 * u, 0) + V(1.5 * math.sin(math.pi * u), 0.3 * math.sin(math.pi * u), 0))
+			book:PivotTo(b0:Lerp(CFB(2908.95, 1.53, -1.25), u) * AB(0, math.pi / 2 * u, 0) + -- it still sticks out from under him
+				 V(1.5 * math.sin(math.pi * u), 0.3 * math.sin(math.pi * u), 0))
 		end
 	end }
 
@@ -405,7 +406,7 @@ scene[35] = { look = "cosy", len = 4.1, lamp = 0.9, tone = COOLB, sets = { "101_
 		keys = { { 0.35, look = { 16, 10 } }, { 0.8, look = { 30, 8 }, face = "sad", part = { N = { 2, 2, 4 } }, soft = true, dur = 0.5 }, { 2.0, look = { 24, 14 }, part = { W = { 7 } }, soft = true, dur = 0.7 }, { 2.9, part = { RS = { 44, -6 }, RE = 52 }, soft = true, dur = 0.6 }, { 3.2, look = { 8, 12 }, face = "worried" }, { 3.65, look = { 28, 13 }, face = "sad" } } } },
 	fx = function(_, _, api)
 		local p, m = porchB(api, true)
-		local g = glowB(api, 1, "R", 1, 1.1)
+		local g = glowB(api, 1, "R", 1, 0.6)
 		return function(t) p(t, 23.6) m.show("Cushion", false) g(t) end
 	end }
 

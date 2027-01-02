@@ -2,7 +2,6 @@
 local VC, CFC, AC, rgbC = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromRGB
 local piC = math.pi
 local GOLDC, ROSEC, BLUEC, MINTC, VIOLETC = rgbC(255, 150, 60), rgbC(255, 70, 130), rgbC(80, 130, 255), rgbC(60, 220, 180), rgbC(160, 80, 255)
-local WARMC = rgbC(255, 196, 140)
 
 local function withC(pose, more) -- a pose table with some joints changed
 	local out = table.clone(pose)
@@ -49,10 +48,6 @@ local function lightsC(api, on) -- her lamps
 	end
 end
 local function keyC(models) return models[1].Parent.Key:FindFirstChildOfClass("SpotLight") end -- the soft light beside the camera
-local function coralC(api)
-	local lilac = api.set("101_Phone").Case:FindFirstChild("Case").Color
-	return function() for _, p in api.set("101_Phone").Case:GetDescendants() do if p:IsA("BasePart") and p.Color == lilac then p.Color = rgbC(255, 122, 100) end end end
-end
 local function pieceC(folder, size, color, clear, ball)
 	local p = Instance.new("Part")
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
@@ -88,7 +83,7 @@ local function cutC(head, t, api)
 	local down = api.ease(t, 0.3, 0.56)
 	return standC(head * VC(0.98 + 0.25 * down, 0.12 - 0.82 * down, -0.9 - 0.2 * down), head:VectorToWorldSpace(VC(0, 0, 1)), head:VectorToWorldSpace(VC(-1, 0.1 + 0.9 * down, 0)))
 end
-local function cardC(t, api) return VC(2902.55, -0.3 + 1.15 * api.spring(t, 0.62, 0.34), 2) end -- where his hand holds the 99 in shot 40
+local function cardC(t, api) return VC(2902.3, -0.3 + 1.15 * api.spring(t, 0.62, 0.34), 2) end -- where his hand holds the 99 in shot 40
 local function allC(list) return function(t) for _, f in list do f(t) end end end
 
 local scene = {}
@@ -184,7 +179,7 @@ scene[40] = { look = "cosy", len = 1.1, sets = { "101_NellRoom", "101_Wall", "10
 		{ who = "Nell", at = { 2897.75, 0, -0.4, 8 }, seat = 0, pose = withC(FLOORC, { RS = { 60, 10 }, RE = 110 }), face = "neutral", hide = { 0.22 }, look = { 0, 2 },
 			reach = { { "R", -1, 9, function(t, api) return cutC(api.head(1), t, api).Position end } } },
 		{ who = "NellFringe", at = { 2897.75, 0, -0.4, 8 }, seat = 0, pose = withC(FLOORC, { RS = { 60, 10 }, RE = 110 }), face = "neutral", hide = { -9, 0.22 }, look = { 0, 2 },
-			keys = { { 0.42, face = "shocked", part = { RS = { 40, 20 }, RE = 70, N = { -4 } }, dur = 0.24, look = { 0, -4 } }, { 0.72, part = { LS = { 72, -16 }, LE = 124 }, dur = 0.26, look = { 18, 0 } }, { 0.95, face = "worried" } },
+			keys = { { 0.42, face = "shocked", part = { RS = { 40, 20 }, RE = 70, N = { -4 } }, dur = 0.24, look = { 0, -4 } }, { 0.72, part = { LS = { 72, -16 }, LE = 124 }, dur = 0.26, look = { 18, 0 } } },
 			reach = { { "R", -1, 9, function(t, api) return cutC(api.head(2), t, api).Position end } } },
 		{ who = "Tavi", at = { 2902.1, 0, -0.4, -8 }, seat = 0, pose = withC(FLOORC, { LS = { 50, 10 }, LE = 70 }), face = "worried", hold = { R = "PhoneT101" }, look = { -14, 2 },
 			keys = { { 0.6, face = "smile" }, { 0.86, face = "happy" } }, reach = { { "L", -1, 9, function(t, api) return cardC(t, api) end } } },
@@ -284,7 +279,7 @@ scene[43] = { look = "cosy", len = 2.2, sets = { "101_Wall", "101_Porch" },
 			reach = { { "R", -1, 9, function(t, api) return VC(2910.75, 2.95 - 0.9 * api.ease(t, 1.3, 1.65), 4.1) end } } },
 		{ who = "Tavi", at = { 2908.5, 0, 4.6, 24 }, seat = 0, pose = { base = "sit", RH = { 110, 8 }, LH = { 96, 10 }, RK = 90, LK = 40, RS = { -30, 20 }, LS = { -30, 20 }, RE = 20, LE = 20, W = { -14 }, N = { -6 } }, face = "worried", look = { 24, -14 },
 			keys = { { 1.5, face = "shy", part = { RS = { 66, -16 }, RE = 130, W = { 0 }, N = { 6 } }, dur = 0.26 }, { 1.95, part = { RS = { 30, 0 }, RE = 90 }, face = "smile" } },
-			act = { { "nod", 1.75, 2.4, 1, 1.4 } } },
+			reach = { { "R", 1.7, 1.92, function(t, api) return api.head(2) * VC(0.6, -0.1, -0.9) end, over = 0.22 } }, act = { { "nod", 1.9, 2.5, 1, 1.4 } } },
 	},
 	fx = function(folder, models, api)
 		local night, m = porchC(api)
@@ -349,9 +344,9 @@ scene[45] = { look = "starry", len = 2.4, sets = { "101_Street" }, lamp = 1.3, s
 	end }
 -- out of the door, and the whole town for him
 scene[46] = { look = "starry", len = 1.7, sets = { "101_NellRoof" }, shake = 1.2,
-	cam = { { 0, VC(2303.2, 4.7, -6), VC(2304.5, 4.3, 4), 46 }, { 0.3, VC(2302.4, 4.7, -6.3), VC(2303.9, 4.4, 2), 46, ease = "linear" }, { 0.68, VC(2299.6, 4.7, -6.7), VC(2300.6, 4.6, -0.6), 48 }, { 0.84, VC(2297, 4.8, -4), VC(2300.2, 4.8, -0.8), 48, ease = "in" }, { 1, VC(2296.9, 5, 0.6), VC(2300.4, 5, -2.6), 50, ease = "linear" }, { 1.24, VC(2299.3, 5.2, 7), VC(2300.5, 5.4, -14), 52, ease = "out" }, { 1.7, VC(2299.8, 5.3, 8), VC(2300.6, 5.9, -14), 53 } },
+	cam = { { 0, VC(2303.2, 4.7, -6), VC(2304.5, 4.3, 4), 46 }, { 0.3, VC(2302.4, 4.7, -6.3), VC(2303.9, 4.4, 2), 46, ease = "linear" }, { 0.68, VC(2299.6, 4.7, -6.7), VC(2300.6, 4.6, -0.6), 48 }, { 0.84, VC(2296.4, 5, -4), VC(2300.2, 4.8, -0.8), 48, ease = "in" }, { 1, VC(2296.4, 5.4, 0.4), VC(2300.4, 5, -2), 52, ease = "linear" }, { 1.24, VC(2299.3, 5.2, 7), VC(2300.5, 5.4, -14), 52, ease = "out" }, { 1.7, VC(2299.8, 5.3, 8), VC(2300.6, 5.9, -14), 53 } },
 	actors = { { who = "NellWinter", at = { 2304.7, 0, 6.4, 180 }, pose = { RS = { 50, -4 }, RE = 50, RW = -10, LS = { 90, 10 }, LE = 10, W = { 10 } }, face = "happy", hold = { R = "PhoneN101" },
-		keys = { { 0.2, part = { LS = { 20, 40 }, LE = 50, W = { 2 } }, dur = 0.4 }, { 0.45, face = "smile" }, { 0.66, part = { RS = { 112, -2 }, RE = 14, RW = -36, LS = { 40, 60 }, LE = 30, W = { -4 } }, dur = 0.34, look = VC(2303, 7, -30), face = "happy" } },
+		keys = { { 0.2, part = { LS = { 20, 40 }, LE = 50, W = { 2 } }, dur = 0.4 }, { 0.45, face = "smile" }, { 0.66, part = { RS = { 112, -2 }, RE = 14, RW = -36, LS = { 6, 8 }, LE = 14, W = { -4 } }, dur = 0.34, look = VC(2303, 7, -30), face = "happy" } },
 		moves = { { -0.1, 0.3, { 2304.5, 0, 2.4, 186 }, gait = "run" }, { 0.3, 0.74, { 2300, 0, -0.8, 184 }, gait = "run" } } } },
 	fx = function(folder, models, api)
 		local set = api.set("101_NellRoof")
@@ -367,7 +362,7 @@ scene[46] = { look = "starry", len = 1.7, sets = { "101_NellRoof" }, shake = 1.2
 	end }
 -- down the steps, over the sand, on to the bench: the sea
 scene[47] = { look = "starry", len = 2.2, sets = { "101_Wall", "101_Porch" }, shake = 1.3, lamp = 0.3,
-	cam = { { 0, VC(2914.6, 0.8, -21), VC(2915.9, 2.6, -7), 44 }, { 0.72, VC(2914.4, -0.4, -24), VC(2915.9, 0.4, -13), 46, ease = "linear" }, { 0.74, VC(2916, 1.4, -11.5), VC(2915, -0.4, -22), 48, cut = true }, { 1.4, VC(2914.2, 1, -14.5), VC(2913.4, 0.8, -27), 50, ease = "linear" }, { 2.2, VC(2913.4, 1.2, -12), VC(2913.2, 2, -28), 58, ease = "out" } },
+	cam = { { 0, VC(2914.6, 0.8, -21), VC(2915.9, 2.6, -7), 44 }, { 0.72, VC(2914.4, -0.4, -24), VC(2915.9, 0.4, -13), 46, ease = "linear" }, { 0.74, VC(2915.8, 2.4, -6), VC(2915.6, -0.9, -19), 46, cut = true }, { 1.35, VC(2914.8, 2, -10), VC(2914, 0.9, -24), 50, ease = "linear" }, { 2.2, VC(2913.4, 1.2, -12), VC(2913.2, 2, -28), 58, ease = "out" } },
 	actors = { { who = "Tavi", at = { 2916, 0, -5.4, 180 }, pose = { RS = { 50, 0 }, RE = 60, RW = -20, LS = { 10, 10 } }, face = "happy", hold = { R = "PhoneT101" },
 		keys = { { 0.1, look = VC(2912, -2, -40) }, { 0.95, look = false }, { 1.34, pose = { RS = { 156, 8 }, RE = 10, RW = -76, LS = { 30, 40 }, LE = 20, N = { -12 }, W = { -4 } }, dur = 0.5 } },
 		moves = { { -0.15, 0.74, { 2916, -3, -13.8 }, gait = "run" }, { 0.74, 1.24, { 2915.6, -3, -21.4 }, gait = "run" }, { 1.24, 1.54, { 2913.3, -1.5, -24.1, 180 }, hop = 1.1, ease = "linear" } } } },
@@ -469,8 +464,8 @@ scene[50] = { look = "starry", len = 2.6, sets = { "101_Wall", "101_Porch" }, sh
 -- and she sees him
 scene[51] = { look = "starry", len = 2.7, sets = { "101_NellRoof" }, shake = 0.7, lamp = 0.5,
 	cam = { { 0, VC(2300.5, 4.1, -9.2), VC(2299.6, 4.4, -2.9), 31 }, { 2.7, VC(2300.3, 4.1, -8.4), VC(2299.6, 4.45, -2.9), 29, ease = "linear" } },
-	actors = { { who = "NellWinter", at = { 2299.6, 0, -2.9, 180 }, seat = 1.5, talk = true, pose = BENCHLC, face = "smile", hold = { L = "PhoneN101" }, look = VC(2300.1, 3.7, -6.7),
-		keys = { { 1.2, face = "shy", part = { N = { 2, 0, -6 }, RS = { 46, -20 }, RE = 118 }, soft = true, dur = 0.6 }, { 1.7, face = "smile" } },
+	actors = { { who = "NellWinter", at = { 2299.6, 0, -2.9, 180 }, seat = 1.5, talk = true, pose = BENCHLC, face = "smile", hold = { L = "PhoneN101" }, look = VC(2300.2, 3.75, -7),
+		keys = { { 1.2, face = "shy", part = { N = { 0, 0, -2 }, RS = { 46, -20 }, RE = 118 }, soft = true, dur = 0.6 }, { 1.7, face = "smile" } },
 		reach = { { "L", -1, 9, VC(2300, 2.1, -4.9) } } } },
 	fx = function(folder, models, api)
 		local s = api.held(1, "L").Screen
