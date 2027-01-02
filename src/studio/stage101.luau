@@ -175,10 +175,12 @@ end
 local function setFace(model, name)
 	if model:FindFirstChild("Faces") then require(RS.Face)(model, name) end
 end
+-- People wait under the ground: clothes taken out of the world need several frames to come back. For the same reason held props are not
+-- put inside the person.
 local function park()
 	for _, a in actors do a.root.CFrame = CF(a.root.Position.X, -80, a.root.Position.Z) end
+	if key then key.Position = V3(0, -80, 0) end
 	if shot.fx and shot.built then shot.built.fx.Parent = nil end
-	if shot.built then shot.built.folder.Parent = nil end
 end
 function Stage.clear()
 	restore()
@@ -202,7 +204,7 @@ local function giveProp(a, side, h)
 	local w = Instance.new("Weld")
 	w.Part0, w.Part1, w.C0, w.Parent = arm, p.PrimaryPart, CF(0, -0.1, 0) * (type(h) == "table" and h.grip or CF()), p.PrimaryPart
 	for _, d in p:GetDescendants() do if d:IsA("BasePart") then d.Anchored = false end end
-	p.Parent = a.model
+	p.Parent = folder
 	a.props[side] = { model = p, from = type(h) == "table" and h.from or -99, to = type(h) == "table" and h.to or 999 }
 end
 local function applyTone(t)
@@ -225,7 +227,6 @@ function Stage.setup(s)
 		shot = s
 		if s.built then
 			actors, folder, key = s.built.actors, s.built.folder, s.built.key
-			folder.Parent = workspace
 			if s.fx then s.built.fx.Parent = workspace end
 			showSets(s)
 			return
@@ -494,7 +495,7 @@ local function stepActor(a, t, real)
 	end
 	for _, p in a.props do
 		local there = t >= p.from and t < p.to
-		if (p.model.Parent ~= nil) ~= there then p.model.Parent = if there then a.model else nil end
+		if (p.model.Parent ~= nil) ~= there then p.model.Parent = if there then folder else nil end
 	end
 	-- face
 	local face, since = s.face or "neutral", -9
