@@ -88,14 +88,14 @@ local function cutC(head, t, api)
 	local down = api.ease(t, 0.3, 0.56)
 	return standC(head * VC(0.98 + 0.25 * down, 0.12 - 0.82 * down, -0.9 - 0.2 * down), head:VectorToWorldSpace(VC(0, 0, 1)), head:VectorToWorldSpace(VC(-1, 0.1 + 0.9 * down, 0)))
 end
-local function cardC(t, api) return VC(2903.3, 0.6 + 1.75 * api.spring(t, 0.62, 0.34), 1.5) end -- where his hand holds the 99 in shot 40
+local function cardC(t, api) return VC(2902.55, -0.3 + 1.15 * api.spring(t, 0.62, 0.34), 2) end -- where his hand holds the 99 in shot 40
 local function allC(list) return function(t) for _, f in list do f(t) end end end
 
 local scene = {}
 -- pages fly, coins drop, and under them the two of them call, night after night
 scene[38] = { look = "cosy", len = 1.8, sets = { "101_NellRoom", "101_Wall", "101_Porch" }, shake = 0.6,
 	tone = function(t) local k = t % 0.45 return { bright = -0.1 * math.exp(-k * 14) } end,
-	cam = { { 0, VC(2898.9, 5.2, 24), VC(2899.1, 5, -6.5), 25 }, { 0.95, VC(2901.1, 5.2, 23.4), VC(2900.9, 5, -6.5), 25 }, { 1.8, VC(2899.9, 5.2, 22.8), VC(2900, 5, -6.5), 25 } },
+	cam = { { 0, VC(2899.2, 5.1, 24.6), VC(2899.5, 4.9, -6.5), 27 }, { 0.95, VC(2900.7, 5.1, 24), VC(2900.4, 4.9, -6.5), 27 }, { 1.8, VC(2899.8, 5.1, 23.2), VC(2899.9, 4.9, -6.5), 27 } },
 	actors = {
 		{ who = "Nell", at = { 2897.5, 0, -0.6, 14 }, seat = 0, pose = FLOORC, face = "smile", hold = { R = "PhoneN101" },
 			keys = { { 0.45, part = { W = { 12, 0, 6 }, N = { -8 } }, dur = 0.16, face = "happy" }, { 0.9, part = { W = { -2 }, N = { 4 }, LS = { 20, 112 }, LE = 48 }, dur = 0.16, face = "smile" }, { 1.35, part = { N = { 8, 0, -22 }, W = { 0, 0, -5 }, LS = { 8, 12 }, LE = 20 }, dur = 0.2, face = "sleepy" } },
@@ -151,7 +151,7 @@ scene[39] = { look = "cosy", len = 1.1, sets = { "101_NellRoom", "101_Wall", "10
 		for i = 1, 4 do
 			local a, b, q = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Beam")
 			a.Parent, b.Parent, q.Attachment0, q.Attachment1 = hub, hub, a, b
-			q.Width0, q.Width1, q.FaceCamera, q.Segments, q.LightInfluence, q.Color, q.Transparency = 0.1, 0.1, true, 8, 0.5, ColorSequence.new(rgbC(255, 206, 96)), NumberSequence.new(0)
+			q.Width0, q.Width1, q.FaceCamera, q.Segments, q.LightInfluence, q.Color, q.Transparency = 0.1, 0.1, true, 8, 0, ColorSequence.new(rgbC(255, 190, 84)), NumberSequence.new(0)
 			q.Parent = folder
 			strands[i] = { a, b, q }
 		end
@@ -215,13 +215,13 @@ scene[40] = { look = "cosy", len = 1.1, sets = { "101_NellRoom", "101_Wall", "10
 -- a silent dance. Creak. Dark. And on.
 scene[41] = { look = "cosy", len = 1.6, sets = { "101_NellRoom", "101_Wall", "101_Porch" },
 	tone = function(t) return if t >= 0.45 and t < 1.4 then { bright = -0.07, tint = rgbC(150, 170, 255), contrast = 0.1 } else nil end,
-	cam = { { 0, VC(2895.4, 6.4, 17), VC(2899.4, 3.9, 0), 42 }, { 0.43, VC(2899.6, 5.2, 18.6), VC(2900, 3.9, 0), 42, ease = "out" }, { 1.4, VC(2900, 5, 16.6), VC(2900, 3.9, 0), 42 }, { 1.6, VC(2901.6, 5.4, 17), VC(2900.3, 3.9, 0), 42 } },
+	cam = { { 0, VC(2895.4, 6.4, 17), VC(2899.4, 3.9, 0), 42 }, { 0.43, VC(2899.6, 5.2, 18.6), VC(2900, 3.9, 0), 42, ease = "out" }, { 1.4, VC(2900, 5, 16.6), VC(2900, 3.9, 0), 42 }, { 1.6, VC(2900.6, 5.2, 17), VC(2900.1, 4.1, 0), 43 } },
 	actors = {
-		{ who = "NellFringe", at = { 2897.6, 0, 0.6, 16 }, pose = { RS = { 160, 14 }, LS = { 130, 40 }, RE = 20, LE = 50, N = { -8 } }, face = "happy", hold = { R = "PhoneN101" },
-			keys = { { 0.3, pose = { RS = { 50, -26 }, RE = 120, LS = { 50, -26 }, LE = 120, W = { 4 }, N = { 4 }, y = -0.5 }, dur = 0.16, face = "shocked" }, { 0.75, look = { 50, 0 } }, { 1.05, look = { -40, 0 } }, { 1.38, pose = { RS = { 165, 12 }, LS = { 150, 34 }, RE = 16, LE = 30, N = { -10 } }, dur = 0.16, face = "happy", look = false } },
+		{ who = "NellFringe", at = { 2897.6, 0, 0.6, 16 }, pose = { RS = { 156, 10 }, RW = -84, LS = { 130, 40 }, RE = 20, LE = 50, N = { -8 } }, face = "happy", hold = { R = "PhoneN101" },
+			keys = { { 0.3, pose = { RS = { 50, -26 }, RE = 120, LS = { 50, -26 }, LE = 120, W = { 4 }, N = { 4 }, y = -0.5 }, dur = 0.16, face = "shocked" }, { 0.75, look = { 50, 0 } }, { 1.05, look = { -40, 0 } }, { 1.38, pose = { RS = { 158, 8 }, RW = -84, LS = { 150, 34 }, RE = 16, LE = 30, N = { -10 } }, dur = 0.16, face = "happy", look = false } },
 			act = { { "dance", -1, 0.34, 1.3, 1.7 }, { "dance", 1.4, 2, 1.3, 1.7 } } },
-		{ who = "Tavi", at = { 2902.4, 0, 0.6, -16 }, pose = { LS = { 155, 20 }, RS = { 150, 20 }, RE = 30, LE = 20, N = { -8 } }, face = "happy", hold = { R = "PhoneT101" },
-			keys = { { 0.28, pose = { RS = { 50, -26 }, RE = 120, LS = { 50, -26 }, LE = 120, W = { 4 }, N = { 4 }, y = -0.5 }, dur = 0.16, face = "shocked", look = { 55, 0 } }, { 0.95, look = { -10, 0 } }, { 1.38, pose = { RS = { 150, 30 }, LS = { 165, 12 }, RE = 30, LE = 16, N = { -10 } }, dur = 0.16, face = "happy", look = false } },
+		{ who = "Tavi", at = { 2902.4, 0, 0.6, -16 }, pose = { LS = { 155, 20 }, RS = { 148, 12 }, RW = -84, RE = 24, LE = 20, N = { -8 } }, face = "happy", hold = { R = "PhoneT101" },
+			keys = { { 0.28, pose = { RS = { 50, -26 }, RE = 120, LS = { 50, -26 }, LE = 120, W = { 4 }, N = { 4 }, y = -0.5 }, dur = 0.16, face = "shocked", look = { 55, 0 } }, { 0.95, look = { -10, 0 } }, { 1.38, pose = { RS = { 150, 14 }, RW = -84, LS = { 165, 12 }, RE = 24, LE = 16, N = { -10 } }, dur = 0.16, face = "happy", look = false } },
 			act = { { "dance", -1, 0.32, 1.3, 1.7 }, { "dance", 1.4, 2, 1.3, 1.7 } } },
 	},
 	fx = function(folder, models, api)
@@ -322,7 +322,7 @@ scene[44] = { look = "cosy", len = 2.7, sets = { "101_Wall", "101_Porch" },
 	end }
 -- against the stream
 scene[45] = { look = "starry", len = 2.4, sets = { "101_Street" }, lamp = 1.3, shake = 1.6,
-	cam = { { 0, VC(2100.5, 4.7, -10.2), VC(2100.1, 5.1, -22), 46 }, { 2.4, VC(2099.8, 4.4, 9.4), VC(2100, 5.1, -2), 46, ease = "linear" } },
+	cam = { { 0, VC(2100.1, 4.7, -10), VC(2099.75, 5.1, -22), 47 }, { 2.4, VC(2099.6, 4.4, 9.6), VC(2099.8, 5.1, -2), 47, ease = "linear" } },
 	actors = {
 		{ who = "NellWinter", at = { 2100.6, 0, -21.5, 0 }, pose = { RS = { 152, 2 }, RE = 22, RW = -80 }, face = "happy", hold = { R = { "PhoneN101", grip = CFC(0, -0.16, 0) * AC(0, 0, piC) } },
 			moves = { { -0.6, 0.9, { 2100, 0, -13.6, 0 }, gait = "run" }, { 0.9, 2.6, { 2100.6, 0, 0, 0 }, gait = "run" } },
@@ -442,18 +442,20 @@ scene[49] = { look = "starry", len = 2.2, sets = { "101_Skies" }, lamp = 0.5,
 	end }
 -- he looks at her, not at the sky
 scene[50] = { look = "starry", len = 2.6, sets = { "101_Wall", "101_Porch" }, shake = 0.7, lamp = 0.5,
-	cam = { { 0, VC(2912.1, 1.1, -30.8), VC(2913, 1.3, -24.2), 32 }, { 2.6, VC(2912.25, 1.1, -30), VC(2913, 1.35, -24.2), 30, ease = "linear" } },
-	actors = { { who = "Tavi", at = { 2913, -3, -24.2, 180 }, seat = 1.5, talk = true, pose = BENCHC, face = "smile", hold = { R = "PhoneT101" }, look = VC(2912.5, 0.7, -28),
+	cam = { { 0, VC(2916.3, 1, -30), VC(2913, 1.3, -24.2), 32 }, { 2.6, VC(2915.7, 1, -29.4), VC(2913, 1.35, -24.2), 30, ease = "linear" } },
+	actors = { { who = "Tavi", at = { 2913, -3, -24.2, 164 }, seat = 1.5, talk = true, pose = BENCHC, face = "smile", hold = { R = "PhoneT101" }, look = VC(2914.9, 0.75, -27.8),
 		keys = { { 1.25, face = "shy", part = { N = { 2, 0, 5 } }, soft = true, dur = 0.6 }, { 1.75, face = "smile" } },
-		reach = { { "R", -1, 9, VC(2912.6, -0.9, -26.2) } } } },
+		reach = { { "R", -1, 9, VC(2914.3, -0.95, -25.9) } } } },
 	fx = function(folder, models, api)
 		local night = porchC(api)
 		local s = api.held(1, "R").Screen
 		local all = { night, api.screen(s, "call", { who = "NellWinter", place = "roof", self = false }), api.fx("glow", { at = function() return s.Position end, face = function() return api.head(1).Position end, power = 0.35 }),
-			flashC(folder, VC(2910, 7, -33), { { -0.5, ROSEC, 0.8 }, { 0.3, GOLDC, 1.2 }, { 1.05, BLUEC, 0.8 }, { 1.6, ROSEC, 1.1 } }, 0.3) }
+			flashC(folder, VC(2914, 7, -33), { { -0.5, ROSEC, 0.8 }, { 0.3, GOLDC, 1.2 }, { 1.05, BLUEC, 0.8 }, { 1.6, ROSEC, 1.1 } }, 0.3) }
 		for k, q in { { 0.3, GOLDC, ROSEC, 0.1, 0.1 }, { 1.05, MINTC, BLUEC, -0.1, 0.08 }, { 1.6, ROSEC, GOLDC, 0.08, 0.11 }, { -0.6, BLUEC, VIOLETC, -0.08, 0.1 } } do
 			for _, x in { -0.23, 0.23 } do
-				table.insert(all, api.fx("firework", { at = function() return (api.head(1) * CFC(x + q[4], q[5], -0.76)).Position end, color = q[2], color2 = q[3], when = q[1], size = 0.13, rise = 0.01, stars = 22, glitter = 0, seed = k, bright = 0.9 }, Instance.new("Folder", folder)))
+				local lens = Instance.new("Folder", folder)
+				table.insert(all, api.fx("firework", { at = function() return (api.head(1) * CFC(x + q[4], q[5], -0.76)).Position end, color = q[2], color2 = q[3], when = q[1], size = 0.13, rise = 0.01, stars = 22, glitter = 0, seed = k, bright = 1.5 }, lens))
+				for _, b in lens:GetChildren() do if b:IsA("Beam") and b.Texture ~= "" then b.Parent = nil end end -- without its glow, which would hide his eyes
 			end
 		end
 		return allC(all)

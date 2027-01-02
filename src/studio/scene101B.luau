@@ -250,7 +250,7 @@ scene[28] = { look = "seadusk", len = 3.2, sets = { "101_Porch", "101_Wall" },
 	actors = {
 		{ who = "Tavi", at = { 2908.3, 0, -1.2, 0 }, seat = 1.5, pose = "sit_desk", face = "happy", hide = { 0, 0.84 },
 			keys = { { 1.0, face = "shocked", look = { 62, 0 } }, { 1.9, pose = { RS = { 66, 6 }, RE = 20, LS = { 66, 6 }, LE = 20, W = { 22 }, N = { -6 } }, dur = 0.25 }, { 2.15, look = { 62, 4 } },
-				{ 2.64, pose = { base = "sit", RH = { 88, 4 }, LH = { 88, 4 }, RK = 88, LK = 88, RS = { 30, 2 }, LS = { -16, 10 }, RE = 50, LE = 24, N = { -4 }, W = { -3 } }, seat = 1.74, dur = 0.24, face = "shocked", look = { 62, 2 } }, { 2.95, face = "smile" } },
+				{ 2.64, pose = { base = "sit", RH = { 88, 4 }, LH = { 88, 4 }, RK = 88, LK = 88, RS = { 30, 2 }, LS = { 40, 6 }, RE = 50, LE = 24, N = { -4 }, W = { -3 } }, seat = 1.74, dur = 0.24, face = "shocked", look = { 62, 2 } }, { 2.95, face = "smile" } },
 			moves = { { 1.9, 2.1, { 2908.3, 0, -0.95, 0 } }, { 2.6, 2.84, { 2908.3, 0, -1.2, 14 } } },
 			reach = { { "R", 2.22, 2.54, V(2907.7, 3.5, 0.9), over = 0.12 }, { "L", 2.22, 2.5, V(2908.9, 3.5, 0.9), over = 0.12 } } },
 		{ who = "Mother101", hide = { 2.18, 9 }, at = { 2916.4, 0, 0.4, -90 }, pose = { RS = { 50, 0 }, RE = 44, LS = { 50, 0 }, LE = 44 }, face = "smile", hold = { R = "NoodleBowl101" }, look = V(2907.5, 4.4, 4.5),
@@ -263,7 +263,7 @@ scene[28] = { look = "seadusk", len = 3.2, sets = { "101_Porch", "101_Wall" },
 		local ring = api.screen(phone.Screen, "ringing", { label = "MATH HOMEWORK" })
 		local glow = api.fx("glow", { at = V(2908.3, 3.4, 0.7), face = V(2908.3, 4.4, -1), power = 0.5 })
 		lightB(f, V(2906, 6, 5), rgbB(255, 214, 190), 0.9, 12)
-		lightB(f, V(2911.6, 5.5, -1.5), rgbB(255, 214, 190), 0.8, 9)
+		lightB(f, V(2911.6, 5.5, -1.5), rgbB(255, 214, 190), 0.45, 9)
 		local off = phone.Screen.CFrame:ToObjectSpace(phone:GetPivot())
 		local book = set.TextbookClosed
 		local b0 = book:GetPivot()
@@ -410,9 +410,9 @@ scene[35] = { look = "cosy", len = 4.1, lamp = 0.9, tone = COOLB, sets = { "101_
 	end }
 
 scene[36] = { look = "cosy", len = 4.1, lamp = 1, tone = COOLB, sets = { "101_NellRoom", "101_Wall", "101_Phone" }, -- she says it; his face on her phone gives in; then she laughs
-	cam = { { 0, V(2895.5, 3.5, 6.4), V(2897.7, 3.15, 0), 40 }, { 2.3, V(2895.9, 3.4, 5.2), V(2897.75, 3.25, 0), 38, ease = "linear" }, { 2.301, V(2650, 9.4, 21), V(2650, 9.5, 0), 40, cut = true }, { 3.3, V(2650, 9.6, 18.8), V(2650, 9.7, 0), 40, ease = "linear" }, { 3.301, V(2896.2, 3.3, 4.7), V(2897.75, 3.2, 0), 38, cut = true }, { 4.1, V(2896.3, 3.3, 4.4), V(2897.75, 3.2, 0), 38 } },
-	actors = { { who = "Nell", at = { 2897.8, 0, 0, -14 }, seat = 0, pose = TALKB, face = "neutral", look = { 18, 10 }, hold = { L = "PhoneN101" }, talk = true, act = { { "laugh", 3.42, 4.3, 0.9 } },
-		keys = { { 0.5, part = { N = { 4, 0, 8 }, W = { 6 } }, soft = true, dur = 0.7 }, { 1.5, face = "smile" }, { 3.4, face = "happy", part = { W = { 9 }, N = { 2, 0, 10 }, RS = { 44, -24 }, RE = 124 }, dur = 0.4 } } } },
+	cam = { { 0, V(2895.5, 3.5, 6.4), V(2897.7, 3.15, 0), 40 }, { 2.3, V(2895.9, 3.4, 5.2), V(2897.75, 3.25, 0), 38, ease = "linear" }, { 2.301, V(2650, 9.4, 21), V(2650, 9.5, 0), 40, cut = true }, { 3.3, V(2650, 9.6, 18.8), V(2650, 9.7, 0), 40, ease = "linear" }, { 3.301, V(2896, 3, 5.6), V(2897.95, 3.05, 0), 38, cut = true }, { 4.1, V(2896.1, 3, 5.1), V(2897.95, 3.05, 0), 38 } },
+	actors = { { who = "Nell", at = { 2897.8, 0, 0, -14 }, seat = 0, pose = TALKB, face = "neutral", look = { 8, 5 }, hold = { L = "PhoneN101" }, talk = true, act = { { "laugh", 3.42, 4.3, 0.9 } },
+		keys = { { 0.5, part = { N = { 4, 0, 8 }, W = { 6 } }, soft = true, dur = 0.7 }, { 1.5, face = "smile" }, { 3.3, look = { -2, 0 } }, { 3.4, face = "happy", part = { W = { 7 }, N = { -2, 0, 8 }, RS = { 44, -24 }, RE = 124 }, dur = 0.4 } } } },
 	fx = function(_, _, api)
 		local n = nellB(api)
 		local g = glowB(api, 1, "L", 1, 1)
