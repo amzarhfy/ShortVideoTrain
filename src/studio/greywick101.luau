@@ -195,7 +195,7 @@ local function fade(f, ...) -- top to bottom
 end
 
 ---------------------------------------------------------------- small things
-local WARM, GLOW = rgb(255, 196, 112), rgb(255, 214, 150)
+
 local WOOD, WOOD2, DARKWOOD, CREAM = rgb(178, 122, 84), rgb(204, 150, 104), rgb(112, 72, 58), rgb(240, 226, 206)
 local LILAC, YELLOW, CORAL, TEAL, IRON = rgb(190, 168, 232), rgb(255, 204, 72), rgb(244, 134, 116), rgb(92, 160, 164), rgb(44, 48, 64)
 local LEAF = { rgb(104, 168, 104), rgb(84, 148, 100), rgb(138, 190, 112) }
@@ -292,7 +292,7 @@ local function quilt(par, x0, x1, z0, z1, y, drape) -- patchwork lying on the be
 end
 
 local function skyPanel(par, night) -- what the window shows: 8 x 8 studs, drawn
-	local p = P(par, V(8, 8, 0.1), -6.4, 6.4, -8.9, if night then rgb(44, 54, 118) else rgb(150, 172, 200), M.Neon, 0, 180, 0)
+	local p = P(par, V(8, 8, 0.1), -6.4, 6.4, -8.9, if night then rgb(30, 36, 76) else rgb(140, 160, 186), M.Neon, 0, 180, 0)
 	p.Name, p.CastShadow = "Panel", false
 	local g = gui(p, "Front", 60, 0)
 	local sky = box(g, 240, 240, 480, 480, WHITE)

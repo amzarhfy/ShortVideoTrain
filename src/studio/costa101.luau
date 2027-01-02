@@ -21,7 +21,7 @@
 --   Village              the hill behind the front cameras (z 45 and more); only the beach shots see it.
 --   Chair                seat centre (2908.3, 1.5, -1.2); pivot on the floor behind its back legs, so CFrame.Angles(-rad(a), 0, 0) tips it backwards; 80 = lying.
 --   Desk                 top y 2.7, x 2905.9 to 2910.7, z -0.1 to 2.1.
---   DeskLamp             stands at (2910.1, 2.7, 0.5); pivot at its foot.
+--   DeskLamp             stands at (2910.4, 2.7, 0.3); pivot at its foot.
 --   Books                Pile1 (5 books, left end of the desk) and Pile2 (4, right end); each Book1, Book2 ... is a Model with its pivot in its middle.
 --   TextbookOpen         stands on the desk at (2908.3, 2.7, 1.1), cover MATH to the camera, room for a phone behind it at z 0.9.
 --   TextbookClosed ->    lies flat on the same spot; pivot underneath, so it can be put on the chair to sit on.
@@ -61,7 +61,7 @@
 --       pillow: 2902.8,3.2,7 = 2902.8,1.6,-3 = 45   lies on the futon on his side, head at 2901.5, feet towards +X, face to the camera
 --   11, 12  2908.3,4.9,8 = 2908.3,4.1,-1 = 42       at the desk
 --   17  2907.8,5.8,13 = 2908.2,3.5,0 = 45           at the desk
---   18  2448.8,5.4,13 = 2449.4,4.6,0 = 48           teacher 2451.4, 4.6, turn -10; Tavi behind on the left
+--   18  2449.2,5.4,14 = 2449.5,4.6,0 = 48           teacher 2451.2, 4.6, turn -10; Tavi behind on the left
 --   19, 20, 27, 33, 38, 39, 41  2900,5,24 = 2900,4.5,0 = 45      against the wall 2901.5, 0, turn 70 (39: behind LowTable 2902.6, -0.3, turn 0)
 --   25  2905.6,5.4,12.5 = 2906.9,3.7,-2 = 45        stands 2908.3, -1.6; then the row alone 2911.6,3.6,-3.4 = 2907,1.9,-6.2 = 50
 --   26, 34, 35, 37  2903,4.5,10 = 2902.4,3.5,-1 = 42              on the floor by the wall 2901.9, 0, turn 60
@@ -536,13 +536,13 @@ local function porch()
 		m.WorldPivot = O * C(8.3, 0, -2.01)
 	end)
 	section("DeskLamp", function(m)
-		can(m, 0.8, 0.12, 10.1, 2.7, 0.5, TEAL)
-		bar(m, V(10.1, 2.8, 0.5), V(10.35, 3.9, 0.3), 0.1, TEAL)
-		bar(m, V(10.35, 3.9, 0.3), V(9.75, 4.6, 0.6), 0.1, TEAL)
-		P(m, V(0.5, 0.75, 0.75), 9.62, 4.5, 0.66, TEAL, nil, 0, -20, 60, "Part", Enum.PartType.Cylinder)
-		P(m, V(0.2, 0.5, 0.5), 9.52, 4.32, 0.7, rgb(246, 232, 208), nil, 0, -20, 60, "Part", Enum.PartType.Cylinder).Name = "Bulb"
+		can(m, 0.8, 0.12, 10.4, 2.7, 0.3, TEAL)
+		bar(m, V(10.4, 2.8, 0.3), V(10.65, 3.9, 0.1), 0.1, TEAL)
+		bar(m, V(10.65, 3.9, 0.1), V(10.15, 4.6, 0.4), 0.1, TEAL)
+		P(m, V(0.5, 0.66, 0.66), 10.05, 4.5, 0.46, TEAL, nil, 0, -20, 60, "Part", Enum.PartType.Cylinder)
+		P(m, V(0.2, 0.46, 0.46), 9.93, 4.34, 0.5, rgb(246, 232, 208), nil, 0, -20, 60, "Part", Enum.PartType.Cylinder).Name = "Bulb"
 		light(m, "PointLight", 9.4, 4.1, 0.9, { Color = rgb(255, 196, 126), Brightness = 0.35, Range = 11, Enabled = false })
-		m.WorldPivot = O * C(10.1, 2.7, 0.5)
+		m.WorldPivot = O * C(10.4, 2.7, 0.3)
 	end)
 	section("Books", function(m)
 		for s, k in { { 6.9, 0.45, 5 }, { 9.85, 1.5, 4 }, { 6.75, 1.45, 0 } } do

@@ -878,10 +878,10 @@ function FX.pages(folder, o)
 end
 
 function FX.sparks(folder, o)
-	local all, n, size = {}, o.count or 34, o.size or 1
+	local all, n, size = {}, o.count or 54, o.size or 1
 	for i = 1, n do
 		local set, b = streak(folder, 1, 2)
-		b.Color, b.Transparency, b.Brightness = ColorSequence.new(rgb(255, 120, 30), rgb(255, 226, 160)), NumberSequence.new(1, 0), 1.6
+		b.Color, b.Transparency, b.Brightness = ColorSequence.new(rgb(255, 90, 16), rgb(255, 170, 70)), NumberSequence.new(1, 0), 1.2
 		all[i] = { set = set, glint = i % 3 == 0 and sprite(folder, GLINT, 1), life = 0.22 + 0.3 * rnd(i, 1), late = rnd(i, 2) }
 	end
 	local core, halo = sprite(folder, GLINT, 1), sprite(folder, SOFT, 1)
@@ -898,16 +898,16 @@ function FX.sparks(folder, o)
 			local born = value(o.at, t - age) -- a spark starts where the tip was then
 			local function where(s) return born + d * (1 - exp(-7 * s)) - UP * 4 * size * s * s end
 			if on > 0.02 then
-				local q, back = where(age), where(math.max(0, age - 0.07))
-				k.set(back, d, q, q - back + d * 0.01, 0.01 * size, 0.055 * size * (1 - u) * on)
+				local q, back = where(age), where(math.max(0, age - 0.1))
+				k.set(back, d, q, q - back + d * 0.01, 0.01 * size, 0.05 * size * (1 - u) * on)
 			else
 				k.set()
 			end
-			if k.glint then k.glint(where(age), 0.42 * size * (1 - 0.5 * u), on * (1 - u), rgb(255, 206, 130)) end
+			if k.glint then k.glint(where(age), 0.24 * size, on * (1 - u), rgb(255, 170, 80)) end
 		end
 		local flick = 0.85 + 0.15 * sin(t * 47) * sin(t * 29)
-		core(p, 1.1 * size * flick, on, rgb(255, 232, 190))
-		halo(p, 2.6 * size * flick, on * 0.45, rgb(255, 150, 60))
+		core(p, 0.8 * size * flick, on, rgb(255, 190, 110))
+		halo(p, 2.8 * size * flick, on * 0.35, rgb(255, 120, 36))
 		light(p, on * (o.power or 1) * flick)
 	end
 end
