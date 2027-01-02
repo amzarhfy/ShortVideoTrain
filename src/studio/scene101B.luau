@@ -414,4 +414,3 @@ scene[37] = { look = "cosy", len = 3.7, lamp = 0.9, tone = function(t) local u =
 	end }
 
 return scene
-                                          
