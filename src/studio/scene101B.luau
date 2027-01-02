@@ -44,6 +44,9 @@ local function porchB(api, night, both)
 		if hours then m.clock(hours) end
 	end, m
 end
+local function dayB(api, day) -- weeks go by from one call to the next
+	for _, n in { "101_NellRoom", "101_Porch" } do api.set(n).Calendar.Page:FindFirstChildWhichIsA("SurfaceGui").Day.Text = day end
+end
 local function glowB(api, i, side, on, power) -- the phone's light on a face
 	return api.fx("glow", { at = function() return api.held(i, side).Screen.Position end, face = function() return api.head(i).Position end, on = on, power = power or 1 })
 end
@@ -109,7 +112,7 @@ scene[19] = { look = "cosy", len = 3.4, lamp = 0.8, sets = BOTHB,
 		local a, b = glowB(api, 1, "R", 1, 0.5), glowB(api, 2, "L", 1, 0.5)
 		local d = api.fx("puff", { at = V(2898.2, 0.1, 0.7), when = 2.82, size = 0.8 })
 		local e = api.fx("puff", { at = V(2901.8, 0.1, 0.7), when = 2.82, size = 0.8 })
-		return function(t) n(t, 22.7) p(t, 22.7) m.show("Cushion", false) a(t) b(t) d(t) e(t) end
+		return function(t) n(t, 22.7) p(t, 22.7) dayB(api, 15) m.show("Cushion", false) a(t) b(t) d(t) e(t) end
 	end }
 
 scene[20] = { look = "cosy", len = 2.3, lamp = 0.35, sets = BOTHB,
@@ -125,7 +128,7 @@ scene[20] = { look = "cosy", len = 2.3, lamp = 0.35, sets = BOTHB,
 		local a = glowB(api, 1, "R", 1, 0.45)
 		local b = glowB(api, 2, "L", function(t) return api.ease(t, 1.5, 1.62) end, 0.7)
 		local wall = api.set("101_Porch").WallGlow:FindFirstChildWhichIsA("PointLight", true)
-		return function(t) n(t, 22.8) p(t, 22.8) m.show("Cushion", false) a(t) b(t) m.show("WallGlow", t > 1.45) wall.Brightness = 0.6 * api.spring(t, 1.45, 0.5) end
+		return function(t) n(t, 22.8) p(t, 22.8) dayB(api, 15) m.show("Cushion", false) a(t) b(t) m.show("WallGlow", t > 1.45) wall.Brightness = 0.6 * api.spring(t, 1.45, 0.5) end
 	end }
 
 scene[21] = { look = "cosy", len = 1.6, sets = { "101_Phone", "101_NellRoom" }, -- the wave on her screen, then the fall
@@ -230,7 +233,7 @@ scene[26] = { look = "cosy", len = 2.2, lamp = 0.5, sets = BOTHB,
 				glow(t)
 			end
 		end
-		return function(t) n(t, 21) p(t, 21) m.show("Cushion", false) calls[1](t) calls[2](t) end
+		return function(t) n(t, 21) p(t, 21) dayB(api, 24) m.show("Cushion", false) calls[1](t) calls[2](t) end
 	end }
 
 scene[27] = { look = "cosy", len = 3.3, lamp = 0.6, sets = BOTHB,
@@ -247,7 +250,7 @@ scene[27] = { look = "cosy", len = 3.3, lamp = 0.6, sets = BOTHB,
 		local a, b = glowB(api, 1, "L", 1, 1), glowB(api, 2, "R", 1, 1)
 		return function(t)
 			local h = 21 + 3 * api.ease(t, 0.35, 2.4)
-			n(t * 1.5, h) p(t, h) m.show("Cushion", false) a(t) b(t)
+			n(t * 1.5, h) p(t, h) dayB(api, 24) m.show("Cushion", false) a(t) b(t)
 		end
 	end }
 
@@ -389,11 +392,10 @@ scene[33] = { look = "cosy", len = 2, lamp = 1.2, tone = COOLB, sets = BOTHB,
 			table.insert(sides, o)
 		end
 		return function(t)
-			n(t, 23.2) p(t, 23.2) m.show("Cushion", false)
+			n(t, 23.2) p(t, 23.2) dayB(api, 31) m.show("Cushion", false)
 			local width = 3 * api.ease(t, 0.4, 1.7)
 			m.darkSea(width, t)
 			api.show(wall, width < 0.7)
-			sill.Transparency = if width < 0.7 then 0 else 1
 			for _, o in sides do
 				o.puff(t)
 				local c = o.at(t, api)

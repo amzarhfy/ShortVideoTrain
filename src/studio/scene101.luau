@@ -120,6 +120,9 @@ local function porchB(api, night, both)
 		if hours then m.clock(hours) end
 	end, m
 end
+local function dayB(api, day) -- weeks go by from one call to the next
+	for _, n in { "101_NellRoom", "101_Porch" } do api.set(n).Calendar.Page:FindFirstChildWhichIsA("SurfaceGui").Day.Text = day end
+end
 local function glowB(api, i, side, on, power) -- the phone's light on a face
 	return api.fx("glow", { at = function() return api.held(i, side).Screen.Position end, face = function() return api.head(i).Position end, on = on, power = power or 1 })
 end
@@ -631,7 +634,7 @@ scene[19] = { look = "cosy", len = 3.4, lamp = 0.8, sets = BOTHB,
 		local a, b = glowB(api, 1, "R", 1, 0.5), glowB(api, 2, "L", 1, 0.5)
 		local d = api.fx("puff", { at = V(2898.2, 0.1, 0.7), when = 2.82, size = 0.8 })
 		local e = api.fx("puff", { at = V(2901.8, 0.1, 0.7), when = 2.82, size = 0.8 })
-		return function(t) n(t, 22.7) p(t, 22.7) m.show("Cushion", false) a(t) b(t) d(t) e(t) end
+		return function(t) n(t, 22.7) p(t, 22.7) dayB(api, 15) m.show("Cushion", false) a(t) b(t) d(t) e(t) end
 	end }
 
 scene[20] = { look = "cosy", len = 2.3, lamp = 0.35, sets = BOTHB,
@@ -647,7 +650,7 @@ scene[20] = { look = "cosy", len = 2.3, lamp = 0.35, sets = BOTHB,
 		local a = glowB(api, 1, "R", 1, 0.45)
 		local b = glowB(api, 2, "L", function(t) return api.ease(t, 1.5, 1.62) end, 0.7)
 		local wall = api.set("101_Porch").WallGlow:FindFirstChildWhichIsA("PointLight", true)
-		return function(t) n(t, 22.8) p(t, 22.8) m.show("Cushion", false) a(t) b(t) m.show("WallGlow", t > 1.45) wall.Brightness = 0.6 * api.spring(t, 1.45, 0.5) end
+		return function(t) n(t, 22.8) p(t, 22.8) dayB(api, 15) m.show("Cushion", false) a(t) b(t) m.show("WallGlow", t > 1.45) wall.Brightness = 0.6 * api.spring(t, 1.45, 0.5) end
 	end }
 
 scene[21] = { look = "cosy", len = 1.6, sets = { "101_Phone", "101_NellRoom" }, -- the wave on her screen, then the fall
@@ -752,7 +755,7 @@ scene[26] = { look = "cosy", len = 2.2, lamp = 0.5, sets = BOTHB,
 				glow(t)
 			end
 		end
-		return function(t) n(t, 21) p(t, 21) m.show("Cushion", false) calls[1](t) calls[2](t) end
+		return function(t) n(t, 21) p(t, 21) dayB(api, 24) m.show("Cushion", false) calls[1](t) calls[2](t) end
 	end }
 
 scene[27] = { look = "cosy", len = 3.3, lamp = 0.6, sets = BOTHB,
@@ -769,7 +772,7 @@ scene[27] = { look = "cosy", len = 3.3, lamp = 0.6, sets = BOTHB,
 		local a, b = glowB(api, 1, "L", 1, 1), glowB(api, 2, "R", 1, 1)
 		return function(t)
 			local h = 21 + 3 * api.ease(t, 0.35, 2.4)
-			n(t * 1.5, h) p(t, h) m.show("Cushion", false) a(t) b(t)
+			n(t * 1.5, h) p(t, h) dayB(api, 24) m.show("Cushion", false) a(t) b(t)
 		end
 	end }
 
@@ -911,11 +914,10 @@ scene[33] = { look = "cosy", len = 2, lamp = 1.2, tone = COOLB, sets = BOTHB,
 			table.insert(sides, o)
 		end
 		return function(t)
-			n(t, 23.2) p(t, 23.2) m.show("Cushion", false)
+			n(t, 23.2) p(t, 23.2) dayB(api, 31) m.show("Cushion", false)
 			local width = 3 * api.ease(t, 0.4, 1.7)
 			m.darkSea(width, t)
 			api.show(wall, width < 0.7)
-			sill.Transparency = if width < 0.7 then 0 else 1
 			for _, o in sides do
 				o.puff(t)
 				local c = o.at(t, api)
@@ -1000,7 +1002,7 @@ scene[38] = { look = "cosy", len = 1.8, sets = { "101_NellRoom", "101_Wall", "10
 	},
 	fx = function(folder, models, api)
 		local home, m = homesC(api, folder)
-		local months = { "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER" }
+		local months = { "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER" }
 		local all = { home,
 			api.fx("pages", { at = CFrame.lookAt(VC(2897.65, 5.48, -6.76), VC(2897.65, 5.48, 0)), size = Vector2.new(1.44, 1.6), count = 9, every = 0.19, first = 12, wind = VC(-1.6, 4.2, 5) }),
 			api.fx("pages", { at = CFrame.lookAt(VC(2901.1, 5.05, -6.48), VC(2901.1, 5.05, 0)), size = Vector2.new(1.3, 1.7), count = 9, every = 0.19, first = 12, wind = VC(1.6, 4.2, 5) }),
@@ -1251,7 +1253,7 @@ scene[46] = { look = "starry", len = 1.7, sets = { "101_NellRoof" }, shake = 1.2
 	end }
 -- down the steps, over the sand, on to the bench: the sea
 scene[47] = { look = "starry", len = 2.2, sets = { "101_Wall", "101_Porch" }, shake = 1.3, lamp = 0.3,
-	cam = { { 0, VC(2914.6, 0.8, -21), VC(2915.9, 2.6, -7), 44 }, { 0.72, VC(2914.4, -0.4, -24), VC(2915.9, 0.4, -13), 46, ease = "linear" }, { 0.74, VC(2915.8, 2.4, -6), VC(2915.6, -0.9, -19), 46, cut = true }, { 1.35, VC(2914.8, 2, -10), VC(2914, 0.9, -24), 50, ease = "linear" }, { 2.2, VC(2913.4, 1.2, -12), VC(2913.2, 2, -28), 58, ease = "out" } },
+	cam = { { 0, VC(2914.6, 0.8, -21), VC(2915.9, 2.6, -7), 44 }, { 0.72, VC(2914.5, -0.1, -22.2), VC(2915.9, 0.4, -13), 52, ease = "linear" }, { 0.74, VC(2915.8, 2.4, -6), VC(2915.6, -0.9, -19), 46, cut = true }, { 1.35, VC(2914.8, 2, -10), VC(2914, 0.9, -24), 50, ease = "linear" }, { 2.2, VC(2913.4, 1.2, -12), VC(2913.2, 2, -28), 58, ease = "out" } },
 	actors = { { who = "Tavi", at = { 2916, 0, -5.4, 180 }, pose = { RS = { 50, 0 }, RE = 60, RW = -20, LS = { 10, 10 } }, face = "happy", hold = { R = "PhoneT101" },
 		keys = { { 0.1, look = VC(2912, -2, -40) }, { 0.95, look = false }, { 1.34, pose = { RS = { 156, 8 }, RE = 10, RW = -76, LS = { 30, 40 }, LE = 20, N = { -12 }, W = { -4 } }, dur = 0.5 } },
 		moves = { { -0.15, 0.74, { 2916, -3, -13.8 }, gait = "run" }, { 0.74, 1.24, { 2915.6, -3, -21.4 }, gait = "run" }, { 1.24, 1.54, { 2913.3, -1.5, -24.1, 180 }, hop = 2, ease = "linear" } } } },

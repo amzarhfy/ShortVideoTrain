@@ -127,7 +127,7 @@ scene[38] = { look = "cosy", len = 1.8, sets = { "101_NellRoom", "101_Wall", "10
 	},
 	fx = function(folder, models, api)
 		local home, m = homesC(api, folder)
-		local months = { "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER" }
+		local months = { "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER" }
 		local all = { home,
 			api.fx("pages", { at = CFrame.lookAt(VC(2897.65, 5.48, -6.76), VC(2897.65, 5.48, 0)), size = Vector2.new(1.44, 1.6), count = 9, every = 0.19, first = 12, wind = VC(-1.6, 4.2, 5) }),
 			api.fx("pages", { at = CFrame.lookAt(VC(2901.1, 5.05, -6.48), VC(2901.1, 5.05, 0)), size = Vector2.new(1.3, 1.7), count = 9, every = 0.19, first = 12, wind = VC(1.6, 4.2, 5) }),
@@ -378,7 +378,7 @@ scene[46] = { look = "starry", len = 1.7, sets = { "101_NellRoof" }, shake = 1.2
 	end }
 -- down the steps, over the sand, on to the bench: the sea
 scene[47] = { look = "starry", len = 2.2, sets = { "101_Wall", "101_Porch" }, shake = 1.3, lamp = 0.3,
-	cam = { { 0, VC(2914.6, 0.8, -21), VC(2915.9, 2.6, -7), 44 }, { 0.72, VC(2914.4, -0.4, -24), VC(2915.9, 0.4, -13), 46, ease = "linear" }, { 0.74, VC(2915.8, 2.4, -6), VC(2915.6, -0.9, -19), 46, cut = true }, { 1.35, VC(2914.8, 2, -10), VC(2914, 0.9, -24), 50, ease = "linear" }, { 2.2, VC(2913.4, 1.2, -12), VC(2913.2, 2, -28), 58, ease = "out" } },
+	cam = { { 0, VC(2914.6, 0.8, -21), VC(2915.9, 2.6, -7), 44 }, { 0.72, VC(2914.5, -0.1, -22.2), VC(2915.9, 0.4, -13), 52, ease = "linear" }, { 0.74, VC(2915.8, 2.4, -6), VC(2915.6, -0.9, -19), 46, cut = true }, { 1.35, VC(2914.8, 2, -10), VC(2914, 0.9, -24), 50, ease = "linear" }, { 2.2, VC(2913.4, 1.2, -12), VC(2913.2, 2, -28), 58, ease = "out" } },
 	actors = { { who = "Tavi", at = { 2916, 0, -5.4, 180 }, pose = { RS = { 50, 0 }, RE = 60, RW = -20, LS = { 10, 10 } }, face = "happy", hold = { R = "PhoneT101" },
 		keys = { { 0.1, look = VC(2912, -2, -40) }, { 0.95, look = false }, { 1.34, pose = { RS = { 156, 8 }, RE = 10, RW = -76, LS = { 30, 40 }, LE = 20, N = { -12 }, W = { -4 } }, dur = 0.5 } },
 		moves = { { -0.15, 0.74, { 2916, -3, -13.8 }, gait = "run" }, { 0.74, 1.24, { 2915.6, -3, -21.4 }, gait = "run" }, { 1.24, 1.54, { 2913.3, -1.5, -24.1, 180 }, hop = 2, ease = "linear" } } } },
