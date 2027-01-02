@@ -12,7 +12,7 @@ end
 local FLOORC = { base = "sit", RH = { 86, 8 }, LH = { 86, 8 }, RK = 6, LK = 6, RS = { 40, -8 }, RE = 78, RW = -14, LS = { 8, 12 }, LE = 20, N = { 8 }, W = { -2 } } -- on the floor, a phone in the right hand
 local BENCHC = { base = "sit", RH = { 88, 4 }, LH = { 88, 4 }, RK = 88, LK = 88, RS = { 50, -4 }, RE = 52, RW = -8, LS = { 22, 2 }, LE = 52, N = { 2 } } -- phone in the right hand
 local BENCHLC = withC(BENCHC, { LS = { 50, -4 }, LE = 52, LW = -8, RS = { 22, 2 }, RE = 52, RW = 0 }) -- in the left hand
-local DIVEC = { base = "lie", B = { 86 }, RS = { 172, 6 }, LS = { 168, 10 }, RE = 6, LE = 10, RH = { -6, 6 }, LH = { -12, 8 }, RK = 26, LK = 50, N = { -60, -40 }, W = { -14 } }
+local DIVEC = { base = "lie", B = { 86 }, RS = { 158, 34 }, LS = { 168, 10 }, RE = 6, LE = 10, RH = { -6, 6 }, LH = { -12, 8 }, RK = 26, LK = 50, N = { -58, -10 }, W = { -14 } }
 
 -- a hand prop or a phone standing free: screen (or the side to its holder) looks along F, its top along U
 local function standC(pos, F, U)
@@ -239,11 +239,11 @@ scene[41] = { look = "cosy", len = 1.6, sets = { "101_NellRoom", "101_Wall", "10
 	end }
 -- caught: he dives for the book, the phone slides on to his father's shoe
 scene[42] = { look = "cosy", len = 2.8, sets = { "101_Wall", "101_Porch" },
-	cam = { { 0, VC(2908.2, 4.4, 16.4), VC(2910.5, 3.6, 1.5), 48 }, { 0.5, VC(2908.3, 4.2, 15.6), VC(2910.5, 3.4, 1.5), 48 }, { 1.15, VC(2909.2, 2.4, 13), VC(2910.2, 1.8, 3.2), 46 }, { 1.5, VC(2909.5, 1.5, 11.4), VC(2910.7, 1.1, 3.4), 44 }, { 2.2, VC(2911.3, 1.9, 8.6), VC(2912.35, 0.8, 3.5), 38 }, { 2.8, VC(2911.6, 2.1, 7.6), VC(2912.4, 0.8, 3.5), 36 } },
+	cam = { { 0, VC(2908, 4.4, 17), VC(2910.1, 3.6, 1.5), 49 }, { 0.5, VC(2908.5, 4.2, 16), VC(2910.1, 3.4, 1.5), 49 }, { 1.1, VC(2911.6, 2.3, 12.4), VC(2910.1, 1.8, 3.4), 46 }, { 1.5, VC(2912.1, 1.9, 11), VC(2910.9, 1.2, 3.6), 44 }, { 2.2, VC(2911.3, 1.9, 8.6), VC(2912.35, 0.8, 3.5), 38 }, { 2.8, VC(2911.6, 2.1, 7.6), VC(2912.4, 0.8, 3.5), 36 } },
 	actors = {
-		{ who = "Tavi", at = { 2907.5, 0, 3.6, 20 }, pose = { RS = { 150, 16 }, LS = { 140, 30 }, RE = 30, LE = 40, N = { -6 } }, face = "happy",
-			keys = { { 0.14, pose = { RS = { 62, -10 }, RE = 110, LS = { 50, 30 }, LE = 90, W = { -8 }, N = { -6 }, y = -0.3 }, dur = 0.2, face = "shocked", look = VC(2913, 4.5, 0.5) }, { 0.5, pose = "idle", dur = 0.2, look = VC(2910, 1, 4.6) }, { 0.84, pose = DIVEC, seat = 0, dur = 0.3, look = false }, { 1.5, part = { N = { -64, -24 } }, face = "worried" }, { 2.2, face = "shocked" } },
-			moves = { { 0.46, 0.84, { 2908.5, 0, 3.4, 90 }, gait = "run" }, { 0.84, 1.14, { 2909, 0, 3.4, 90 }, hop = 1.3, ease = "linear" } },
+		{ who = "Tavi", at = { 2906.9, 0, 3, 24 }, pose = { RS = { 150, 16 }, LS = { 140, 30 }, RE = 30, LE = 40, N = { -6 } }, face = "happy",
+			keys = { { 0.14, pose = { RS = { 62, -10 }, RE = 110, LS = { 50, 30 }, LE = 90, W = { -8 }, N = { -6 }, y = -0.3 }, dur = 0.2, face = "shocked", look = { 40, -4 } }, { 0.5, pose = "idle", dur = 0.2, look = VC(2910, 1, 6) }, { 0.84, pose = DIVEC, seat = 0, dur = 0.3, look = false }, { 1.5, part = { N = { -64, -18 } }, face = "worried" }, { 2.2, face = "shocked" } },
+			moves = { { 0.46, 0.84, { 2907.5, 0, 3.1, 70 }, gait = "run" }, { 0.84, 1.14, { 2908.2, 0, 3.3, 64 }, hop = 1.3, ease = "linear" } },
 			act = { { "dance", -1, 0.16, 1, 1.7 } } },
 		{ who = "Father101", at = { 2914.6, 0, 0.7, -80 }, pose = { RS = { 10, 10 }, LS = { 90, 10 }, RE = 20, LE = 20, W = { 6 } }, face = "shocked", look = VC(2907.8, 3.8, 3.8),
 			keys = { { 0.35, pose = { RS = { -18, 46, 30 }, LS = { -18, 46, -30 }, RE = 96, LE = 96 }, dur = 0.5, face = "stern" }, { 1.3, look = VC(2910, 0.5, 3.4) }, { 2.1, look = VC(2912.3, 0.3, 3.5) } },
@@ -259,7 +259,7 @@ scene[42] = { look = "cosy", len = 2.8, sets = { "101_Wall", "101_Porch" },
 			night(t) screen(t) thud(t)
 			m.door(api.spring(t, -0.12, 0.5))
 			local fall = math.clamp((t - 1.12) / 0.3, 0, 1) ^ 2
-			local place = CFC(2911, 0.02, 5)
+			local place = CFC(2910.1, 0.02, 6.1)
 			book:PivotTo(place * AC(-fall * piC / 2, 0, 0) * CFC(2908.3, 2.7, 1.1):ToObjectSpace(m.home[book]))
 			local hand = api.hand(1, "R") * CFC(0, -0.06, 0)
 			local from, land, stop = hand.Position, VC(2911.1, 0.12, 3.9), VC(2912.25, 0.12, 3.55)
