@@ -19,7 +19,7 @@ Each finished part is under three minutes, so the same file is a YouTube Short t
 ## Where it stands (2027-01-02)
 
 - Part 1: approved, ready to post.
-- Parts 2 (2:14) and 3 (1:40): finished and sent to the user, who hasn't approved them yet. Pictures and words are checked; how the sound feels needs a human ear.
+- Parts 2 (2:14) and 3 (1:41): finished and sent to the user, who hasn't approved them yet. Pictures and words are checked; how the sound feels needs a human ear.
 - Titles, descriptions and music credits: `docs/youtube-channel.md`, and `post.txt` beside Parts 1 to 3. Covers for Parts 2 and 3 are still to make.
 - `renders/part2/` holds the old single 3:19 version. Nothing uses it any more.
 

@@ -72,7 +72,7 @@ http://creativecommons.org/licenses/by/4.0/
 
 Pinned comment: Was she wrong to trust him? 🎈
 
-## Part 3 (1:40, uploads as a Short; the same file as for TikTok)
+## Part 3 (1:41, uploads as a Short; the same file as for TikTok)
 
 Title: In this town, nobody told her what happened to Dad ✂️ Part 3
 
