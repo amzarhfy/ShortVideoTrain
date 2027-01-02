@@ -82,15 +82,25 @@ local function gem(g, o, cx, cy, k, c, dull)
 	put(w * 0.22, h * 0.2, w * 0.13, h * 0.12, WHITE)
 end
 
--- kind: open, half, wide, aside, down, shut, happy
-local function eye(g, s, kind, c, dull, girl)
+-- A layer that moves and scales what is drawn on it around the point cx, cy: smaller eyes, a lower mouth.
+local function layer(g, cx, cy, dx, dy, k)
+	if dx == 0 and dy == 0 and k == 1 then return g end
+	local f, u, half = Instance.new("Frame"), Instance.new("UIScale"), PLATE * PX / 2
+	f.BackgroundTransparency, f.Size = 1, UDim2.fromOffset(half * 2, half * 2)
+	f.Position = UDim2.fromOffset((half + cx) * (1 - k) + dx, (half + cy) * (1 - k) + dy)
+	u.Scale, u.Parent, f.Parent = k, f, g
+	return f
+end
+
+-- kind: open, half, wide, aside, down, shut, happy; plain = no wing of lashes
+local function eye(g, s, kind, c, dull, girl, plain)
 	local x, y = s * EX, EY
 	local half = EW * 0.66
 	if kind == "shut" or kind == "happy" then
 		local up = if kind == "happy" then -1 else 1
 		local yy = y + (if up == 1 then 34 else 30)
 		stroke(g, x - half, yy, x, yy + up * 74, x + half, yy, 19)
-		taper(g, x + s * half, yy, x + s * (half + 18), yy - 4, x + s * (half + 36), yy - 20, 16)
+		if not plain then taper(g, x + s * half, yy, x + s * (half + 18), yy - 4, x + s * (half + 36), yy - 20, 16) end
 		if girl then taper(g, x + s * half * 0.72, yy + up * 22, x + s * (half * 0.9), yy + up * 34, x + s * (half + 12), yy + 30, 12) end
 		return
 	end
@@ -110,8 +120,10 @@ local function eye(g, s, kind, c, dull, girl)
 	local arch = if kind == "half" then 12 else 40
 	local low = top + (if kind == "half" then 10 else 34)
 	for i = 0, 2 do stroke(g, x - s * half, low + 6 - i * 3, x, low - arch - 10 - i * 7, x + s * half, low - i * 4, 17) end
-	taper(g, x + s * (half - 8), low - 2, x + s * (half + 22), low + 2, x + s * (half + 44), low - 26, 24)
-	taper(g, x + s * (half - 2), low + 4, x + s * (half + 12), low + 22, x + s * (half + 32), low + 20, 17)
+	if not plain then
+		taper(g, x + s * (half - 8), low - 2, x + s * (half + 22), low + 2, x + s * (half + 44), low - 26, 24)
+		taper(g, x + s * (half - 2), low + 4, x + s * (half + 12), low + 22, x + s * (half + 32), low + 20, 17)
+	end
 	if girl then
 		taper(g, x + s * half * 0.66, low - arch * 0.5 - 12, x + s * half * 0.86, low - arch - 12, x + s * (half + 10), low - arch - 26, 15)
 		taper(g, x - s * half * 0.9, low, x - s * (half + 2), low + 8, x - s * (half + 14), low + 4, 11)
@@ -123,11 +135,29 @@ local function eye(g, s, kind, c, dull, girl)
 end
 
 -- {innerY, outerY, arch}; lower number = higher
-local function brows(g, b, color)
+local function brows(g, b, color, thick)
 	for _, s in { -1, 1 } do
 		local y = EY - 176
-		taper(g, s * (EX - 74), y + b[1], s * EX, y + (b[1] + b[2]) / 2 - b[3] * 2, s * (EX + 84), y + b[2], 13, color)
+		taper(g, s * (EX - 74), y + b[1], s * EX, y + (b[1] + b[2]) / 2 - b[3] * 2, s * (EX + 84), y + b[2], thick or 13, color)
 	end
+end
+
+-- The lines of age: 1 = under and beside the eyes, 2 = also beside the mouth and on the forehead. k = size of the eyes.
+local function wrinkles(g, age, k, eyeY, browY, mouthY, color)
+	for _, s in { -1, 1 } do
+		local x, y = s * EX, EY + eyeY
+		stroke(g, x - s * 58 * k, y + 116 * k + 10, x + s * 6, y + 146 * k + 14, x + s * 66 * k, y + 104 * k + 10, 6, color)
+		for i = -1, 1 do taper(g, x + s * (150 * k + 14), y + 14 + i * 20, x + s * (150 * k + 34), y + 16 + i * 30, x + s * (150 * k + 60), y + 12 + i * 44, 8, color) end
+		if age > 1 then taper(g, s * 92, 104 + mouthY * 0.5, s * 142, 130 + mouthY * 0.6, s * 150, 218 + mouthY, 9, color) end
+	end
+	if age > 1 then for i = 0, 1 do stroke(g, -130 + i * 26, -268 + browY - i * 42, 0, -284 + browY - i * 42, 130 - i * 26, -268 + browY - i * 42, 6, color) end end
+end
+
+local function drop(g, x, y, k) -- sweat
+	taper(g, x, y, x, y - 24 * k, x + 4 * k, y - 52 * k, 30 * k, rgb(96, 168, 226))
+	oval(g, x, y, 42 * k, 50 * k, rgb(96, 168, 226))
+	oval(g, x, y, 31 * k, 39 * k, rgb(190, 230, 255))
+	oval(g, x - 6 * k, y - 8 * k, 10 * k, 14 * k, WHITE)
 end
 
 local MY, LIP = 196, rgb(96, 44, 52)
@@ -156,7 +186,7 @@ local function mouth(g, m)
 	end
 end
 
--- expression = { eyes, brows, mouth, talking mouth, blush 0-1, tears }
+-- expression = { eyes, brows, mouth, talking mouth, blush 0-1, tears, sweat }
 local TALK = { "open", 34, 50 }
 local FACES = {
 	neutral = { "open", { 4, 6, 10 }, { "line", 44, 8 }, TALK, 0.35 },
@@ -170,6 +200,9 @@ local FACES = {
 	bored = { "half", { 14, 12, 2 }, { "line", 40, -4 }, { "open", 24, 26 }, 0 },
 	sleepy = { "shut", { 2, 12, 8 }, { "open", 15, 16 }, { "open", 24, 26 }, 0.5 },
 	proud = { "shut", { -18, -2, 18 }, { "line", 66, 40 }, { "laugh", 52, 56 }, 0.6 },
+	stern = { "half", { 34, -16, 4 }, { "line", 50, -20 }, { "open", 34, 40 }, 0 },
+	soft = { "half", { -16, 12, 14 }, { "line", 54, 26 }, { "open", 30, 34 }, 0.6 },
+	sweating = { "wide", { -30, 14, 2 }, { "wave", 52, -16 }, { "open", 32, 40 }, 0.3, false, true },
 }
 
 local function addPlate(head, name, depth)
@@ -183,6 +216,8 @@ local function addPlate(head, name, depth)
 	return p
 end
 
+-- Of o, only these change the drawing, and Nell and Tavi have none of them: eyeSize, eyeX, eyeY, plain, tired (half shut when others are open),
+-- browThick, browY, mouthY, age (see wrinkles), blush (how much of it).
 local function drawFaces(m, o)
 	for _, d in m.Head:GetChildren() do if d:IsA("Decal") or d:IsA("FaceControls") or d:IsA("SurfaceAppearance") then d:Destroy() end end
 	m.Head.TextureID = "" -- the plain head has a mouth printed on it
@@ -194,19 +229,23 @@ local function drawFaces(m, o)
 		local g = Instance.new("SurfaceGui")
 		g.Name, g.Face, g.Adornee, g.Enabled = name, Enum.NormalId.Front, plate, name == o.faces[1]
 		g.SizingMode, g.CanvasSize, g.LightInfluence, g.ZIndexBehavior = Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(PLATE * PX, PLATE * PX), 1, Enum.ZIndexBehavior.Global
+		local k, eyeY, browY, mouthY = o.eyeSize or 1, o.eyeY or 0, o.browY or 0, o.mouthY or 0
+		if o.age then wrinkles(g, o.age, k, eyeY, browY, mouthY, o.skin:Lerp(rgb(112, 52, 44), 0.42)) end
 		for _, s in { -1, 1 } do
-			if f[5] > 0 then soft(g, s * 268, 120, 190, 104, rgb(255, 104, 112), f[5] * 0.8) end
+			if f[5] > 0 then soft(g, s * 268, 120, 190, 104, rgb(255, 104, 112), f[5] * 0.8 * (o.blush or 1)) end
 			if not dull then soft(g, s * 282, 96, 74, 34, WHITE, 0.55) end -- shine on the cheek
-			if f[5] >= 0.85 then for i = -1, 1 do stroke(g, s * 268 + i * 26 - 7, 134, s * 268 + i * 26, 124, s * 268 + i * 26 + 7, 112, 5, rgb(232, 92, 104)) end end
-			eye(g, s, kind, iris, dull, o.girl)
+			if f[5] >= 0.85 and not o.age then for i = -1, 1 do stroke(g, s * 268 + i * 26 - 7, 134, s * 268 + i * 26, 124, s * 268 + i * 26 + 7, 112, 5, rgb(232, 92, 104)) end end
+			local e = layer(g, s * EX, EY, s * (o.eyeX or 0), eyeY, k)
+			eye(e, s, if o.tired and kind == "open" then "half" else kind, iris, dull, o.girl, o.plain)
 			if f[6] then -- a tear on the lower lid
 				oval(g, s * (EX + 30), EY + 104, 42, 54, rgb(96, 168, 226))
 				oval(g, s * (EX + 30), EY + 103, 32, 44, rgb(190, 230, 255))
 				oval(g, s * (EX + 30) - 6, EY + 94, 11, 16, WHITE)
 			end
 		end
-		brows(g, f[2], o.browColor)
-		mouth(g, mth)
+		brows(layer(g, 0, 0, 0, browY, 1), f[2], o.browColor, o.browThick)
+		mouth(layer(g, 0, 0, 0, mouthY, 1), mth)
+		if f[7] then drop(g, -322, 168, 1) drop(g, 338, 40, 0.8) drop(g, 300, 214, 0.7) end
 		g.Parent = folder
 	end
 	for _, name in o.faces do
@@ -216,6 +255,7 @@ local function drawFaces(m, o)
 		draw(name, f, f[1], f[3], iris, dull)
 		draw(name .. "_talk", f, f[1], f[4], iris, dull)
 		draw(name .. "_blink", f, "shut", f[3], iris, dull)
+		task.wait() -- thousands of pieces each; let Studio breathe
 	end
 end
 
@@ -256,6 +296,18 @@ local function fit(m, name, move, scale)
 	w.C0 = att.CFrame
 	h.CFrame = m.Head.CFrame * w.C1 * att.CFrame:Inverse()
 end
+local function tint(m, name, color) worn(m, name):FindFirstChildWhichIsA("SurfaceAppearance").Color = color end -- works on white things
+-- Turns something worn on the head into a plain piece of another limb, such as a hat that hangs on the back.
+local function hang(m, name, limb, cf, scale)
+	local h, a = worn(m, name), worn(m, name).Parent
+	h.AccessoryWeld:Destroy()
+	h.Name, h.Size, h.CFrame = name, h.Size * (scale or 1), limb.CFrame * cf
+	local w = Instance.new("Weld")
+	w.Part0, w.Part1, w.C0, w.Parent = limb, h, cf, h
+	h.Parent = m
+	a:Destroy()
+	return h
+end
 
 ---------------------------------------------------------------- people
 local A = Enum.AccessoryType -- the shop files all this hair under Face, and asking for it as Hair loads nothing
@@ -287,12 +339,42 @@ local CAST = {
 	},
 }
 
+local ELDER = { "neutral", "smile", "happy", "shocked", "worried", "stern", "proud", "soft" }
+local EXTRA = { "neutral", "smile", "happy", "shocked", "sweating" }
+local WHITEISH = rgb(246, 240, 232)
+CAST.Father101 = {
+	build = { 0.93, 1.22, 1.2 }, -- height, width, depth
+	skin = rgb(226, 172, 132), torso = rgb(36, 52, 110), arms = rgb(226, 172, 132), legs = rgb(122, 104, 82), shoes = rgb(74, 56, 48),
+	wear = { { 75585791051000, A.Hair }, { 131393381149939, A.Face } },
+	layers = { { 17306373809, A.TShirt }, { 119211450077021, A.Jacket } },
+	iris = rgb(150, 98, 52), browColor = rgb(112, 108, 112), browThick = 44, browY = 34,
+	eyeSize = 0.68, eyeX = -8, tired = true, plain = true, mouthY = 82, age = 2, blush = 0.5,
+	faces = ELDER,
+}
+CAST.Mother101 = {
+	build = { 1.1, 0.86, 0.9 },
+	skin = rgb(238, 190, 154), torso = WHITEISH, arms = rgb(238, 190, 154), legs = rgb(238, 190, 154), shoes = rgb(150, 104, 72),
+	wear = { { 103925609081132, A.Hair }, { 93134151271890, A.Hat } },
+	layers = { { 12788750272, A.DressSkirt }, { 9097194640, A.Jacket } },
+	girl = true, iris = rgb(112, 132, 76), browColor = rgb(122, 112, 112), browThick = 15, browY = 22,
+	eyeSize = 0.8, eyeX = -4, mouthY = 24, age = 2, blush = 0.7,
+	faces = ELDER,
+}
+CAST.Teacher101 = {
+	skin = rgb(246, 206, 178), torso = WHITEISH, arms = rgb(246, 206, 178), legs = rgb(84, 62, 56), shoes = rgb(60, 44, 44),
+	wear = { { 5680319449, A.Hair }, { 16811597073, A.Face } },
+	layers = { { 12788744268, A.DressSkirt }, { 9130866293, A.Jacket } },
+	girl = true, iris = rgb(98, 82, 132), browColor = rgb(104, 72, 50), browThick = 15, browY = 16, eyeSize = 0.84, mouthY = 14, age = 1, blush = 0.7,
+	faces = { "neutral", "smile", "happy", "shocked", "sweating", "stern", "proud" },
+}
+
 local function build(name, o)
 	local d = Instance.new("HumanoidDescription")
 	for _, k in { "HeadColor", "LeftArmColor", "RightArmColor", "LeftLegColor", "RightLegColor" } do
 		d[k] = (k:find("Arm") and o.arms) or (k:find("Leg") and o.legs) or o.skin
 	end
 	d.TorsoColor = o.torso
+	if o.build then d.HeightScale, d.WidthScale, d.DepthScale = table.unpack(o.build) end
 	local list = {}
 	for _, w in o.wear do table.insert(list, { AssetId = w[1], AccessoryType = w[2], IsLayered = false }) end
 	for i, w in o.layers do table.insert(list, { AssetId = w[1], AccessoryType = w[2], IsLayered = true, Order = i }) end
@@ -308,6 +390,8 @@ local function build(name, o)
 	m.Humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	m.Humanoid.EvaluateStateMachine = false
 	motors(m)
+	if o.shoes then m.LowerTorso.Color, m.LeftFoot.Color, m.RightFoot.Color = o.legs, o.shoes, o.shoes end
+	for _, side in { "Left", "Right" } do if o.sleeves then m[side .. "UpperArm"].Color, m[side .. "LowerArm"].Color = o.sleeves, o.sleeves end end
 	drawFaces(m, o)
 	if o.extra then o.extra(m) end
 	return m

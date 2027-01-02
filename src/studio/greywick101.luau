@@ -132,7 +132,7 @@ end
 
 ---------------------------------------------------------------- small things
 local WARM, GLOW = rgb(255, 196, 112), rgb(255, 214, 150)
-local WOOD, WOOD2, DARKWOOD, CREAM = rgb(178, 122, 84), rgb(204, 150, 104), rgb(112, 72, 58), rgb(252, 240, 220)
+local WOOD, WOOD2, DARKWOOD, CREAM = rgb(178, 122, 84), rgb(204, 150, 104), rgb(112, 72, 58), rgb(240, 226, 206)
 local LILAC, YELLOW, CORAL, TEAL, IRON = rgb(190, 168, 232), rgb(255, 204, 72), rgb(244, 134, 116), rgb(92, 160, 164), rgb(44, 48, 64)
 local LEAF = { rgb(104, 168, 104), rgb(84, 148, 100), rgb(138, 190, 112) }
 local BOOK = { CORAL, YELLOW, TEAL, LILAC, rgb(88, 116, 176), rgb(244, 226, 196), rgb(126, 176, 130), rgb(214, 96, 110), rgb(240, 170, 90) }
@@ -209,7 +209,7 @@ local function swag(par, a, b, sag, n, d, cols, wire)
 end
 
 ---------------------------------------------------------------- 101_NellRoom (here x = 0 is the middle of the shared wall)
-local WALLPAPER, PANEL = rgb(112, 146, 160), rgb(246, 232, 212)
+local WALLPAPER, PANEL = rgb(88, 128, 164), rgb(232, 216, 198)
 local function roofY(x) return if x < -4 then 13 - (-4 - x) * 0.55 else 13 - (x + 4) * 0.54 end
 
 local function quilt(par, x0, x1, z0, z1, y, drape) -- patchwork lying on the bed, hanging over its front edge
@@ -286,7 +286,7 @@ local function nellRoom(set)
 		local n = 0
 		for x = -13.4, -0.6, 0.8 do for y = 3.4, 12.4, 0.8 do -- a pattern of small drops
 			n += 1
-			if n % 2 == 0 and y < roofY(x) - 0.3 and not (x > -9.2 and x < -3.6 and y > 2.9 and y < 9.8) then blob(m, V(0.15, 0.26, 0.05), x, y, -6.99, rgb(150, 180, 190)) end
+			if n % 2 == 0 and y < roofY(x) - 0.3 and not (x > -9.2 and x < -3.6 and y > 2.9 and y < 9.8) then blob(m, V(0.15, 0.26, 0.02), x, y, -6.995, rgb(132, 168, 196)) end
 		end end
 		P(m, V(0.4, 8, 13.6), -14.2, 3.7, -0.7, WALLPAPER)
 		-- panelling
@@ -316,10 +316,10 @@ local function nellRoom(set)
 		rod(m, V(-5.4, 12.6, 3), V(-5.4, 16.2, 3), 0.1, IRON)
 		for i = 0, 2 do bar(m, V(-6.2 + i * 0.15, 15.9 - i * 0.5, 3), V(-4.6 - i * 0.15, 15.9 - i * 0.5, 3), 0.07, IRON) end
 		-- the house below, seen when the camera stands far back
-		P(m, V(14.4, 9, 0.5), -7.2, -5.2, 5.9, rgb(150, 104, 118), M.Brick)
+		P(m, V(14.4, 9, 0.5), -7.2, -5.2, 5.9, rgb(190, 136, 140), M.Brick)
 		for _, x in { -10.4, -4.2 } do
 			P(m, V(3, 3.8, 0.2), x, -4.2, 6.2, CREAM)
-			P(m, V(2.5, 3.3, 0.2), x, -4.2, 6.27, rgb(236, 168, 92), M.Neon)
+			P(m, V(2.5, 3.3, 0.2), x, -4.2, 6.27, rgb(226, 140, 70), M.Neon)
 			P(m, V(0.14, 3.3, 0.2), x, -4.2, 6.34, CREAM)
 			P(m, V(2.5, 0.14, 0.2), x, -3.7, 6.34, CREAM)
 			P(m, V(3.3, 0.5, 0.7), x, -6.3, 6.5, WOOD)
@@ -350,9 +350,9 @@ local function nellRoom(set)
 		for _, s in { -1, 1 } do
 			for i = 0, 4 do
 				local cx = x + s * (hw + 0.95 - i * 0.26)
-				P(m, V(5.6 - i * 0.12, 0.34, 0.34), cx, y1 + 0.6 - (5.6 - i * 0.12) / 2, -6.62 + 0.07 * (i % 2), if i % 2 == 0 then rgb(255, 212, 124) else rgb(248, 196, 104), M.Fabric, 0, 0, 90, "Cylinder")
+				P(m, V(5.6 - i * 0.12, 0.34, 0.34), cx, y1 + 0.6 - (5.6 - i * 0.12) / 2, -6.62 + 0.07 * (i % 2), if i % 2 == 0 then rgb(255, 212, 124) else rgb(248, 196, 104), nil, 0, 0, 90, "Cylinder")
 			end
-			P(m, V(1.4, 0.2, 0.44), x + s * (hw + 0.45), 5.8, -6.58, CORAL, M.Fabric)
+			P(m, V(1.4, 0.2, 0.44), x + s * (hw + 0.45), 5.8, -6.58, CORAL)
 		end
 	end)
 	named(set, "SkyDay", -6.4, 6.4, -8.9, function(m) skyPanel(m, false) end, true)
@@ -378,7 +378,7 @@ local function nellRoom(set)
 	group(set, "Bed", function(m)
 		P(m, V(7, 0.7, 4.2), -8.7, 0.75, -4.8, WOOD)
 		P(m, V(6.9, 0.12, 4.3), -8.7, 1.06, -4.8, WOOD2)
-		puff(m, 6.9, 0.75, 4.15, -8.7, 0.98, -4.8, 0.3, CREAM, M.Fabric)
+		puff(m, 6.9, 0.75, 4.15, -8.7, 0.98, -4.8, 0.3, CREAM)
 		for _, e in { { -5.1, 3.6 }, { -12.3, 2.5 } } do -- head and foot boards with round tops
 			P(m, V(0.3, e[2] - 0.6, 4.4), e[1], (e[2] - 0.6) / 2, -4.8, WOOD)
 			P(m, V(0.42, 0.24, 4.5), e[1], e[2] - 0.55, -4.8, WOOD2)
@@ -398,8 +398,8 @@ local function nellRoom(set)
 		pile(m, -7.4, 0, -3.1, 2, 10)
 	end)
 	named(set, "Pillow", -6.35, 1.73, -4.8, function(m)
-		puff(m, 1.7, 0.62, 2.7, -6.35, 1.73, -4.8, 0.3, rgb(255, 250, 242), M.Fabric)
-		P(m, V(0.05, 0.3, 2.2), -7.21, 2.04, -4.8, LILAC, M.Fabric)
+		puff(m, 1.7, 0.62, 2.7, -6.35, 1.73, -4.8, 0.3, rgb(255, 250, 242))
+		P(m, V(0.05, 0.3, 2.2), -7.21, 2.04, -4.8, LILAC)
 	end)
 	named(set, "Blanket", -9.6, 1.73, -4.8, function(m)
 		quilt(m, -12, -7.5, -6.8, -2.68, 1.72, 1.2)
@@ -456,10 +456,10 @@ local function nellRoom(set)
 		s.Name, s.Transparency = "Shade", 0.12
 		for i = 0, 5 do blob(m, V(0.26, 0.26, 0.26), -4.25 + math.sin(i * 1.05) * 0.66, 3.3, -6.15 + math.cos(i * 1.05) * 0.66, CREAM) end
 		for _, p in m:GetChildren() do p.CastShadow = false end
-		light(m, -4.25, 3.3, -5.3, rgb(255, 190, 120), 15, 1.7, true)
+		light(m, -4.25, 3.3, -5.3, rgb(255, 184, 112), 14, 0.9, true)
 	end)
 	named(set, "FairyLights", -7, 10, -6.8, function(m)
-		local cols = { rgb(255, 220, 150), rgb(255, 200, 120), rgb(255, 232, 180) }
+		local cols = { rgb(255, 186, 92), rgb(255, 160, 84), rgb(255, 204, 120) }
 		local pts = { -13.8, -10.6, -7.4, -4, -2, -0.45 }
 		for i = 1, #pts - 1 do
 			swag(m, V(pts[i], roofY(pts[i]) - 0.5, -6.8), V(pts[i + 1], roofY(pts[i + 1]) - 0.5, -6.8), 0.3, if i < 4 then 7 else 4, 0.24, cols, rgb(90, 110, 110))
@@ -467,9 +467,15 @@ local function nellRoom(set)
 		for i = 0, 2 do -- and along the left slope to the front
 			swag(m, V(-13.7, 7.1, -6.8 + i * 4), V(-13.7, 7.1, -2.8 + i * 4), 0.4, 7, 0.24, cols, rgb(90, 110, 110))
 		end
-		light(m, -10, 8.6, -5.6, rgb(255, 196, 130), 9, 0.7)
-		light(m, -2.4, 10.6, -5.4, rgb(255, 196, 130), 9, 0.8)
-		light(m, -12.6, 6.6, 1.5, rgb(255, 196, 130), 9, 0.7)
+		light(m, -9.5, 6.4, -2.6, rgb(255, 190, 120), 10, 0.22)
+		light(m, -3, 8.2, -2.8, rgb(255, 190, 120), 10, 0.22)
+	end)
+	named(set, "PaperLantern", -5, 12.2, 2.2, function(m) -- hangs from the ridge and lights the front of the room
+		rod(m, V(-5, 9.9, 2.2), V(-5, 12.3, 2.2), 0.06, IRON)
+		blob(m, V(2, 1.8, 2), -5, 9, 2.2, rgb(232, 160, 92), M.Neon)
+		for i = -2, 2 do local d = 2.04 * math.sqrt(1 - (i * 0.36 / 0.92) ^ 2) can(m, d, 0.04, -5, 8.98 + i * 0.36, 2.2, rgb(236, 176, 120)) end
+		for _, p in m:GetChildren() do p.CastShadow = false end
+		light(m, -5, 7.6, 2.2, rgb(255, 206, 150), 17, 0.5, true)
 	end)
 	task.wait()
 
@@ -582,7 +588,7 @@ local function sharedWall(set)
 	P(n, V(0.08, 2.6, 12.2), -0.33, 1.3, -1.15, PANEL)
 	P(n, V(0.2, 0.2, 12.2), -0.37, 2.66, -1.15, WOOD2)
 	local k = 0
-	for z = -6, 4.4, 0.8 do for y = 3.4, 10.6, 0.8 do k += 1 if k % 2 == 0 then blob(n, V(0.05, 0.26, 0.15), -0.3, y, z, rgb(150, 180, 190)) end end end
+	for z = -6, 4.4, 0.8 do for y = 3.4, 10.6, 0.8 do k += 1 if k % 2 == 0 then blob(n, V(0.02, 0.26, 0.15), -0.305, y, z, rgb(132, 168, 196)) end end end
 	local function frame(y, z, w, h, col, inner) P(n, V(0.1, h, w), -0.35, y, z, col) P(n, V(0.1, h - 0.3, w - 0.3), -0.39, y, z, inner) end
 	frame(6.6, -3.6, 1.6, 2, WOOD2, rgb(168, 206, 226))
 	frame(5.6, -1.9, 1.1, 1.3, YELLOW, rgb(255, 206, 190))
