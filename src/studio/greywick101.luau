@@ -319,7 +319,7 @@ local function nellRoom(set)
 		P(m, V(14.4, 9, 0.5), -7.2, -5.2, 5.9, rgb(190, 136, 140), M.Brick)
 		for _, x in { -10.4, -4.2 } do
 			P(m, V(3, 3.8, 0.2), x, -4.2, 6.2, CREAM)
-			P(m, V(2.5, 3.3, 0.2), x, -4.2, 6.27, rgb(226, 140, 70), M.Neon)
+			P(m, V(2.5, 3.3, 0.2), x, -4.2, 6.27, rgb(216, 112, 50), M.Neon)
 			P(m, V(0.14, 3.3, 0.2), x, -4.2, 6.34, CREAM)
 			P(m, V(2.5, 0.14, 0.2), x, -3.7, 6.34, CREAM)
 			P(m, V(3.3, 0.5, 0.7), x, -6.3, 6.5, WOOD)
@@ -450,7 +450,7 @@ local function nellRoom(set)
 	named(set, "Lamp", -4.25, 1.9, -6.15, function(m)
 		can(m, 0.66, 0.14, -4.25, 1.89, -6.15, CREAM)
 		can(m, 0.26, 0.9, -4.25, 2, -6.15, CREAM)
-		local b = blob(m, V(1, 0.5, 1), -4.25, 2.86, -6.15, rgb(255, 222, 156), M.Neon)
+		local b = blob(m, V(1, 0.5, 1), -4.25, 2.86, -6.15, rgb(240, 150, 84), M.Neon)
 		b.Name = "Bulb"
 		local s = blob(m, V(1.6, 1.1, 1.6), -4.25, 3.12, -6.15, rgb(255, 158, 120))
 		s.Name, s.Transparency = "Shade", 0.12
@@ -459,7 +459,7 @@ local function nellRoom(set)
 		light(m, -4.25, 3.3, -5.3, rgb(255, 184, 112), 14, 0.9, true)
 	end)
 	named(set, "FairyLights", -7, 10, -6.8, function(m)
-		local cols = { rgb(255, 186, 92), rgb(255, 160, 84), rgb(255, 204, 120) }
+		local cols = { rgb(236, 134, 58), rgb(230, 116, 56), rgb(240, 150, 74) }
 		local pts = { -13.8, -10.6, -7.4, -4, -2, -0.45 }
 		for i = 1, #pts - 1 do
 			swag(m, V(pts[i], roofY(pts[i]) - 0.5, -6.8), V(pts[i + 1], roofY(pts[i + 1]) - 0.5, -6.8), 0.3, if i < 4 then 7 else 4, 0.24, cols, rgb(90, 110, 110))
@@ -472,7 +472,7 @@ local function nellRoom(set)
 	end)
 	named(set, "PaperLantern", -5, 12.2, 2.2, function(m) -- hangs from the ridge and lights the front of the room
 		rod(m, V(-5, 9.9, 2.2), V(-5, 12.3, 2.2), 0.06, IRON)
-		blob(m, V(2, 1.8, 2), -5, 9, 2.2, rgb(232, 160, 92), M.Neon)
+		blob(m, V(2, 1.8, 2), -5, 9, 2.2, rgb(226, 130, 66), M.Neon)
 		for i = -2, 2 do local d = 2.04 * math.sqrt(1 - (i * 0.36 / 0.92) ^ 2) can(m, d, 0.04, -5, 8.98 + i * 0.36, 2.2, rgb(236, 176, 120)) end
 		for _, p in m:GetChildren() do p.CastShadow = false end
 		light(m, -5, 7.6, 2.2, rgb(255, 206, 150), 17, 0.7, true)
@@ -604,7 +604,7 @@ local function sharedWall(set)
 end
 
 ---------------------------------------------------------------- 101_Street
-local LIT = { rgb(255, 168, 84), rgb(255, 186, 104), rgb(250, 150, 78) }
+local LIT = { rgb(226, 118, 48), rgb(232, 132, 62), rgb(214, 102, 44) }
 local SLATE = { rgb(78, 84, 122), rgb(92, 86, 124), rgb(70, 92, 118), rgb(104, 88, 112) }
 local HOUSE = { rgb(128, 156, 184), rgb(176, 150, 176), rgb(204, 190, 184), rgb(120, 168, 172), rgb(204, 156, 148), rgb(150, 160, 204), rgb(222, 200, 168) }
 
@@ -615,10 +615,10 @@ local function pane(m, x, y, w, h, fine, lit, trim)
 	if fine then
 		P(m, V(w + 0.4, 0.24, 0.3), x, y + h + 0.1, 0.1, trim)
 		P(m, V(w + 0.7, 0.24, 0.5), x, y - 0.1, 0.2, trim)
-		for _, s in { -1, 1 } do P(m, V(0.22, h, 0.26), x + s * (w / 2 + 0.08), y + h / 2, 0.1, trim) end
+		P(m, V(w + 0.4, h, 0.08), x, y + h / 2, 0.02, trim)
 		P(m, V(0.12, h, 0.2), x, y + h / 2, 0.08, trim)
 		P(m, V(w, 0.12, 0.2), x, y + h * 0.6, 0.08, trim)
-		if lit then for _, s in { -1, 1 } do P(m, V(w * 0.2, h, 0.08), x + s * w * 0.4, y + h / 2, 0.08, rgb(236, 120, 84)) end end
+
 	else
 		P(m, V(0.14, h, 0.16), x, y + h / 2, 0.06, trim)
 	end
@@ -626,7 +626,8 @@ end
 local function flowers(m, x, y, w)
 	P(m, V(w, 0.45, 0.6), x, y, 0.55, WOOD)
 	local c = pick({ CORAL, LILAC, YELLOW, rgb(255, 176, 196) })
-	for i = 0, math.floor(w / 0.42) do blob(m, V(0.58, 0.52, 0.6), x - w / 2 + 0.2 + i * 0.42, y + 0.36 + rnd(-0.06, 0.1), 0.6, if i % 2 == 0 then c else LEAF[i % 3 + 1]) end
+	local n = math.floor(w / 0.58)
+	for i = 0, n do blob(m, V(0.74, 0.54, 0.62), x - w / 2 + 0.16 + i * (w - 0.32) / n, y + 0.36 + rnd(-0.06, 0.1), 0.6, if i % 2 == 0 then c else LEAF[i % 3 + 1]) end
 end
 local function gable(m, w, d, y, h, col, roof) -- pointed end towards the street
 	for s = -1, 1, 2 do
@@ -691,7 +692,7 @@ local function house(m, o)
 	for f = 0, o.floors - 1 do for i = 1, n do
 		local x, y = (i - 0.5) * w / n - w / 2, base + 0.9 + f * 5.6
 		pane(m, x, y, 1.8, 3.1, fine, rnd(0, 1) < 0.72, trim)
-		if fine and rnd(0, 1) < 0.34 then flowers(m, x, y - 0.35, 2.2) end
+		if fine and rnd(0, 1) < 0.25 then flowers(m, x, y - 0.35, 2.2) end
 	end end
 	disk(m, 1.7, 0.3, 0, h + w * 0.26, 0.05, trim)
 	disk(m, 1.3, 0.3, 0, h + w * 0.26, 0.1, pick(LIT), M.Neon)
@@ -699,7 +700,7 @@ local function house(m, o)
 	for _, k in { -0.25, 0.25 } do can(m, 0.4, 0.6, w * 0.28 + k, h + w * 0.5 + 2, -d * 0.6, CORAL) end
 end
 local function lantern(m, x, y, z, s) -- a glass lantern, y = its bottom
-	P(m, V(0.9, 1.2, 0.9) * s, x, y + 0.7 * s, z, rgb(255, 176, 92), M.Neon)
+	P(m, V(0.9, 1.2, 0.9) * s, x, y + 0.7 * s, z, rgb(232, 126, 54), M.Neon)
 	P(m, V(1.1, 0.16, 1.1) * s, x, y + 0.06 * s, z, IRON)
 	P(m, V(1.3, 0.18, 1.3) * s, x, y + 1.36 * s, z, IRON)
 	P(m, V(0.8, 0.26, 0.8) * s, x, y + 1.56 * s, z, IRON)
@@ -807,7 +808,7 @@ local function street(set)
 		can(m, 1.2, 2.2, -7, 12.6, -18.5, WOOD)
 		duck(m, -7, 14.8, -18.5, 0.8, 10)
 		swag(m, V(-14.5, 20.6, -20.9), V(-10, 20.9, -20.9), 0.4, 6, 0.26, LIT)
-		swag(m, V(-10, 20.9, -20.9), V(-5.5, 20.6, -20.9), 0.4, 6, 0.26, LIT)
+		swag(m, V(-10, 20.9, -20.9), V(-5.5, 20.6, -20.9), 0.4, 5, 0.26, LIT)
 		for _, s in { -1, 1 } do for i = 0, 2 do P(m, V(5.2, 0.34, 0.34), -10 + s * (2.5 - i * 0.28), 17, -12.75 + 0.06 * (i % 2), if i % 2 == 0 then rgb(255, 212, 124) else rgb(248, 196, 104), nil, 0, 0, 90, "Cylinder") end end
 		blob(m, V(1.5, 1.4, 1.5), -7.6, 19.9, -16.5, rgb(255, 176, 100), M.Neon)
 		light(m, -9.4, 19.4, -14.6, rgb(255, 196, 130), 12, 1)
@@ -846,7 +847,7 @@ local function street(set)
 		for _, s in { -1, 1 } do P(m, V(1, 46, 150), s * 20, -23, -35, rgb(48, 56, 84)) end
 		P(m, V(60, 46, 1), 0, -23, -106, rgb(60, 68, 100))
 		for _, p in houses:GetDescendants() do -- the mirrored street
-			if p:IsA("BasePart") and p.Name ~= "LightHolder" and p.Position.Z > -70 and (p.Material == M.Neon or p.Size.X * p.Size.Y * p.Size.Z > 30) then
+			if p:IsA("BasePart") and p.Name ~= "LightHolder" and p.Position.Z > -58 and p.Position.Z < 20 and (p.Material == M.Neon or p.Size.X * p.Size.Y * p.Size.Z > 30) then
 				local q = p:Clone()
 				for _, d in q:GetChildren() do if d:IsA("SurfaceGui") then d:Destroy() end end
 				local x, y, z, a, b, c, d, e, f, g, h, i = p.CFrame:GetComponents()
@@ -870,7 +871,7 @@ local function street(set)
 
 	group(set, "BusStop", function(m)
 		-- shelter, open to the camera
-		for _, x in { 4.9, 11.3 } do for _, z in { -6.8, -2.6 } do can(m, 0.26, 8, x, 0, z, TEAL) end end
+		for _, p in { { 5, -6.8 }, { 11.3, -6.8 }, { 11.3, -2.6 } } do can(m, 0.26, 8, p[1], 0, p[2], TEAL) end
 		for i, r in { { 7.4, 5.4, 0.3 }, { 7, 5, 0.3 }, { 6.2, 4.2, 0.26 } } do P(m, V(r[1], r[3], r[2]), 8.1, 7.9 + i * 0.24, -4.7, if i == 1 then CREAM else TEAL) end
 		local back = P(m, V(6.2, 5.6, 0.1), 8.1, 4.2, -6.8, rgb(196, 222, 240))
 		back.Transparency, back.CastShadow = 0.7, false
@@ -914,8 +915,8 @@ local function street(set)
 		streetLamp(m, -4, -2, 9.4)
 		for _, s in { -1, 1 } do
 			bar(m, V(-4, 7.4, -2), V(-4 + s * 1.3, 7.4, -2), 0.12, IRON)
-			blob(m, V(1, 0.7, 1), -4 + s * 1.3, 6.6, -2, WOOD)
-			for i = 0, 6 do blob(m, V(0.5, 0.5, 0.5), -4 + s * 1.3 + math.cos(i) * 0.36, 6.95 - (i % 3) * 0.16, -2 + math.sin(i) * 0.36, if i % 2 == 0 then LEAF[i % 3 + 1] else CORAL) end
+			blob(m, V(1.1, 0.7, 1.1), -4 + s * 1.3, 6.5, -2, LEAF[2])
+			for i = 0, 8 do blob(m, V(0.34, 0.3, 0.34), -4 + s * 1.3 + math.cos(i * 0.7) * 0.42, 6.74 - (i % 3) * 0.14, -2 + math.sin(i * 0.7) * 0.42, if i % 3 == 0 then YELLOW else CORAL) end
 		end
 	end)
 	group(set, "Lamps", function(m)
@@ -987,18 +988,15 @@ local function street(set)
 				P(m, V(1.9, 1.5, 0.95), 0, 0.75, 0, IRON)
 				P(m, V(2.1, 2.9, 1.1), 0, 2.7, 0, coat)
 				P(m, V(3.9, 1.7, 0.95), 0, 3.25, 0, coat:Lerp(BLACK, 0.12))
-				P(m, V(1.2, 1.1, 1.2), 0, 4.75, 0, rgb(244, 204, 180))
-				blob(m, V(1.5, 1.2, 1.5), 0, 5.1, -0.08, pick({ rgb(70, 48, 44), rgb(40, 34, 44), rgb(190, 140, 90) }))
+				P(m, V(1.5, 1.4, 1.4), 0, 4.8, -0.05, coat) -- hood up
+				P(m, V(1.1, 0.9, 0.1), 0, 4.75, 0.66, rgb(244, 204, 180))
+				for _, k in { -1, 1 } do P(m, V(0.14, 0.26, 0.05), k * 0.26, 4.78, 0.71, IRON) end
 				at(C(0.3, 5.3, 0.35) * A(rad(rnd(-6, 8)), rad(rnd(0, 45)), rad(rnd(-7, 7))), function()
 					rod(m, V(0, -2, 0), V(0, 1.9, 0), 0.12, IRON)
-					local r, c2 = 2.35, if i % 2 == 0 then c:Lerp(WHITE, 0.3) else c:Lerp(BLACK, 0.08)
+					local r, c2 = 2.4, if i % 2 == 0 then c:Lerp(WHITE, 0.3) else c:Lerp(BLACK, 0.08)
 					for k = 0, 7 do
 						local a, b = rad(k * 45), rad(k * 45 + 45)
-						local p, q = V(math.cos(a) * r * 0.62, 1.15, math.sin(a) * r * 0.62), V(math.cos(b) * r * 0.62, 1.15, math.sin(b) * r * 0.62)
-						local col = if k % 2 == 0 then c else c2
-						tri(m, V(0, 1.6, 0), p, q, 0.06, col)
-						local e = P(m, V(2 * r * math.sin(math.pi / 8) * 0.99, 0.06, 0.98), 0, 0, 0, col) -- the lower, steeper ring
-						e.CFrame = O * A(0, -(a + b) / 2, 0) * C(r * 0.76, 0.84, 0) * A(0, math.pi / 2, 0) * A(rad(38), 0, 0)
+						tri(m, V(0, 1.6, 0), V(math.cos(a) * r, 0.55, math.sin(a) * r), V(math.cos(b) * r, 0.55, math.sin(b) * r), 0.08, if k % 2 == 0 then c else c2)
 					end
 				end)
 			end)
@@ -1010,11 +1008,11 @@ local function street(set)
 	named(set, "NewYear", 0, 0, -20, function(m)
 		local cols = { rgb(255, 176, 84), rgb(255, 120, 110), rgb(255, 206, 110), rgb(150, 190, 255), rgb(200, 150, 255) }
 		for i, l in { { -13, 11.6, 4, 13, 12.6, 2 }, { -4.6, 13, -11.8, 13, 12, -8 }, { -4.6, 14, -14, 12, 13, -17 }, { -9.4, 13, -26, 9.5, 12.4, -27 }, { -9.2, 12, -33, 8.6, 13.4, -35 }, { -8.4, 13, -42, 8, 12, -44 }, { -8, 12.4, -51, 7.6, 13, -52 } } do
-			swag(m, V(l[1], l[2], l[3]), V(l[4], l[5], l[6]), 1, 14, 0.42, cols)
+			swag(m, V(l[1], l[2], l[3]), V(l[4], l[5], l[6]), 1, 11, 0.42, cols)
 		end
 		for _, l in { { -13, 10, 6, 13, 10.6, -1 }, { -4.6, 11.6, -13, 13, 10.4, -12 }, { -9.4, 10.6, -24, 9.5, 11, -23 }, { -8.6, 10.6, -37, 8.4, 11, -38 } } do -- bunting
-			local pts = swag(m, V(l[1], l[2], l[3]), V(l[4], l[5], l[6]), 1.1, 13, 0, cols)
-			for k = 0, 12 do
+			local pts = swag(m, V(l[1], l[2], l[3]), V(l[4], l[5], l[6]), 1.1, 11, 0, cols)
+			for k = 0, 10 do
 				local a, b = pts[k], pts[k + 1]
 				local u = (b - a) * 0.12
 				tri(m, (a + b) / 2 - V(0, 1.25, 0), a + u, b - u, 0.05, UMB[(k * 2) % 9 + 1])
@@ -1034,7 +1032,166 @@ local function street(set)
 		for _, s in { -1, 1 } do rod(m, V(0.4 + s * 3.6, 12, -20.6), V(0.4 + s * 11, 14, -20.6), 0.06, IRON) end
 	end, true)
 end
-local function nellRoof(set) end
+---------------------------------------------------------------- 101_NellRoof
+local function nellRoof(set)
+	local NIGHT = { rgb(112, 120, 184), rgb(146, 120, 178), rgb(104, 138, 186), rgb(168, 130, 172), rgb(130, 148, 204), rgb(182, 150, 170) }
+	local TILES = { rgb(72, 76, 134), rgb(90, 76, 136), rgb(66, 92, 140), rgb(108, 80, 128) }
+	group(set, "Floor", function(m)
+		for i = 0, 7 do for j = 0, 7 do P(m, V(1.98, 0.3, 1.98), -7 + 2 * i, -0.15, -6 + 2 * j, rgb(150, 126, 146):Lerp(rgb(126, 112, 146), rnd(0, 1))) end end
+		P(m, V(16.4, 22, 16.4), 0, -11.35, 1, rgb(150, 110, 130), M.Brick)
+		for _, w in { { 0, -7.3, 16.6, 0.6 }, { 0, 9.3, 16.6, 0.6 }, { -8, 1, 0.6, 16 }, { 8, 1, 0.6, 16 } } do -- low wall
+			P(m, V(w[3], 1.5, w[4]), w[1], 0.75, w[2], rgb(186, 132, 142), M.Brick)
+			P(m, V(w[3] + 0.3, 0.24, w[4] + 0.3), w[1], 1.6, w[2], CREAM)
+		end
+		P(m, V(17.2, 0.6, 17.2), 0, -0.8, 1, CREAM)
+	end)
+	group(set, "Bench", function(m) -- you sit looking at -Z
+		for k = 0, 2 do P(m, V(6.4, 0.18, 0.5), 0, 1.41, -3.55 + k * 0.55, WOOD2) end
+		for k = 0, 1 do P(m, V(6.4, 0.5, 0.18), 0, 2.15 + k * 0.62, -2.05 + k * 0.12, WOOD2, nil, 10, 0, 0) end
+		for _, x in { -2.8, 2.8 } do
+			P(m, V(0.24, 1.35, 1.6), x, 0.67, -3, IRON)
+			bar(m, V(x, 1.3, -2.1), V(x, 3.1, -1.8), 0.22, IRON)
+			bar(m, V(x, 2.3, -3.7), V(x, 2.3, -2), 0.2, WOOD)
+			bar(m, V(x, 1.4, -3.6), V(x, 2.3, -3.6), 0.16, IRON)
+		end
+		at(C(-2, 1.5, -2.5) * A(rad(14), 0, 0), function() puff(m, 1.5, 1.4, 0.5, 0, 0, 0, 0.18, CORAL) end)
+	end)
+	group(set, "Hut", function(m) -- the stairs come up in here; the door looks at -Z
+		local col = rgb(206, 160, 166)
+		P(m, V(0.4, 8, 4.6), 2, 4, 6.7, col)
+		P(m, V(0.4, 8, 4.6), 7.4, 4, 6.7, col)
+		P(m, V(5.8, 8, 0.4), 4.7, 4, 8.8, col)
+		P(m, V(0.9, 8, 0.4), 2.25, 4, 4.6, col)
+		P(m, V(0.9, 8, 0.4), 7.15, 4, 4.6, col)
+		P(m, V(4, 1, 0.4), 4.7, 7.5, 4.6, col)
+		P(m, V(6.6, 0.4, 5.4), 4.7, 8.4, 6.5, TILES[1], nil, -7, 0, 0)
+		P(m, V(6.8, 0.3, 0.3), 4.7, 8.05, 3.85, CREAM)
+		for _, s in { -1, 1 } do P(m, V(0.3, 7.2, 0.6), 4.7 + s * 2.05, 3.5, 4.55, CREAM) end
+		P(m, V(4.4, 0.3, 0.6), 4.7, 7.1, 4.55, CREAM)
+		P(m, V(4.6, 7.9, 0.1), 4.7, 3.95, 8.5, rgb(206, 132, 92))
+		for i = 0, 3 do P(m, V(4.6, 0.3, 0.9), 4.7, -0.3 - i * 0.1, 5.3 + i * 0.9, WOOD) end
+		light(m, 4.7, 5.6, 6.6, rgb(255, 180, 104), 9, 0.3)
+		-- lamp over the door
+		bar(m, V(4.7, 7.9, 4.5), V(4.7, 7.9, 3.5), 0.12, IRON)
+		blob(m, V(0.9, 0.6, 0.9), 4.7, 7.75, 3.5, TEAL)
+		blob(m, V(0.5, 0.5, 0.5), 4.7, 7.5, 3.5, LIT[2], M.Neon)
+		light(m, 4.7, 6.9, 3, rgb(255, 186, 112), 12, 0.25)
+		rod(m, V(4.7, 8.4, 6.8), V(4.7, 9.8, 6.8), 0.12, IRON)
+		gull(m, 4.7, 9.7, 6.8, 0.9, 150)
+		plant(m, 2.6, 0, 3.7, 1.2, LILAC, true)
+	end)
+	named(set, "RoofDoor", 2.8, 0, 4.5, function(m)
+		P(m, V(3.8, 6.9, 0.25), 4.7, 3.47, 4.5, TEAL)
+		for _, y in { 1.7, 4.3 } do P(m, V(2.8, 1.9, 0.35), 4.7, y, 4.5, TEAL:Lerp(WHITE, 0.2)) end
+		P(m, V(1.6, 0.9, 0.38), 4.7, 6, 4.5, LIT[2], M.Neon)
+		for _, z in { 4.25, 4.75 } do P(m, V(0.3, 0.3, 0.3), 6.2, 3.3, z, YELLOW, nil, 0, 0, 0, "Ball") end
+	end)
+	group(set, "Things", function(m)
+		for _, c in { { -4.9, 8, 2, 7.5 }, { -7, -5.6, 1.5, 5 } } do -- chimneys
+			P(m, V(c[3], c[4], c[3]), c[1], c[4] / 2, c[2], rgb(190, 116, 112), M.Brick)
+			P(m, V(c[3] + 0.4, 0.35, c[3] + 0.4), c[1], c[4], c[2], CREAM)
+			for _, k in { -0.4, 0.4 } do can(m, 0.55, 0.9, c[1] + k, c[4] + 0.1, c[2], CORAL) end
+		end
+		gull(m, -7, 6, -5.6, 0.9, 60)
+		-- water tank
+		for _, a in { -1, 1 } do for _, b in { -1, 1 } do P(m, V(0.3, 4, 0.3), -6.2 + a * 1.2, 2, 2.4 + b * 1.2, WOOD) end end
+		can(m, 3.6, 3.6, -6.2, 4, 2.4, rgb(150, 112, 104))
+		for _, y in { 4.5, 5.8, 7.1 } do can(m, 3.7, 0.16, -6.2, y, 2.4, IRON) end
+		for i = 0, 3 do can(m, 3.9 - i * 1.1, 0.5, -6.2, 7.6 + i * 0.42, 2.4, TILES[2]) end
+		-- washing line from the chimney to the hut
+		local pts = swag(m, V(-3.8, 6.6, 8.3), V(1.9, 6.8, 8.3), 0.35, 8, 0, LIT)
+		for i, c in { LILAC, YELLOW, rgb(150, 196, 200), CREAM, CORAL } do
+			local p = pts[i + 1]
+			if i % 2 == 1 then
+				P(m, V(1.1, 1.5, 0.1), p.X, p.Y - 0.8, p.Z, c)
+				P(m, V(1.9, 0.5, 0.11), p.X, p.Y - 0.3, p.Z, c)
+			else
+				for _, k in { -0.2, 0.2 } do P(m, V(0.24, 0.9, 0.1), p.X + k, p.Y - 0.5, p.Z, c) P(m, V(0.4, 0.24, 0.1), p.X + k + 0.08, p.Y - 0.9, p.Z, c) end
+			end
+		end
+		-- crate with a lantern and a thermos, plants, books
+		P(m, V(1.6, 1.3, 1.5), 4.4, 0.65, -3, WOOD)
+		for y = 0.25, 1.1, 0.42 do P(m, V(1.7, 0.3, 1.6), 4.4, y, -3, WOOD2) end
+		can(m, 0.45, 0.9, 4.8, 1.3, -3.2, CORAL)
+		pile(m, 5.9, 0, -2.6, 3, 20)
+		for _, p in { { -7, -2.4, 1.5 }, { 6.9, -6, 1.5 }, { 6.8, -4.4, 1.1 }, { -7.2, -0.8, 1 }, { 6.9, 1.4, 1.3 } } do plant(m, p[1], 0, p[2], p[3], pick({ CORAL, YELLOW, LILAC, TEAL }), p[3] > 1.2) end
+		for i = 0, 5 do blob(m, V(0.7, 0.6, 0.7), -3.3 + i * 0.5, 2, -7.3, if i % 2 == 0 then LEAF[1] else pick({ CORAL, LILAC, YELLOW })) end
+		P(m, V(3.2, 0.5, 0.7), -2.1, 1.85, -7.3, WOOD)
+		-- a cat asleep on the wall
+		blob(m, V(1.3, 0.62, 0.8), 5.2, 1.98, -7.3, rgb(240, 170, 110))
+		blob(m, V(0.56, 0.5, 0.56), 4.6, 2, -7.05, rgb(240, 170, 110))
+		for _, k in { -0.14, 0.14 } do P(m, V(0.1, 0.18, 0.14), 4.56 + k, 2.28, -7.05, rgb(226, 146, 90), nil, 0, 0, 45) end
+		blob(m, V(0.9, 0.24, 0.26), 5.1, 1.84, -6.86, rgb(252, 220, 180))
+	end)
+	named(set, "Lantern", 4.1, 1.3, -2.8, function(m)
+		lantern(m, 4.1, 1.3, -2.8, 0.6)
+		light(m, 3.6, 2.6, -4, rgb(255, 186, 112), 11, 0.3)
+	end)
+	named(set, "StringLights", 0, 8, 0, function(m)
+		for _, p in { { -7.6, -6.9 }, { 7.6, -6.9 }, { -7.6, 8.8 }, { 7.6, 1 } } do can(m, 0.24, 9, p[1], 0, p[2], WOOD) end
+		for _, l in { { -7.6, 8.9, -6.9, 7.6, 8.9, -6.9, 1.5, 15 }, { -7.6, 8.9, -6.9, -7.6, 8.9, 8.8, 1, 10 }, { -7.6, 8.9, 8.8, 4.7, 9, 5, 1.4, 11 }, { 7.6, 8.9, -6.9, 4.7, 9, 5, 1.2, 10 }, { -7.6, 8.9, -0.5, 7.6, 8.9, 1, 1.4, 14 } } do
+			swag(m, V(l[1], l[2], l[3]), V(l[4], l[5], l[6]), l[7], l[8], 0.34, LIT)
+		end
+		light(m, 0, 7, 1, rgb(255, 190, 124), 15, 0.2)
+		light(m, -4, 7, 5, rgb(255, 190, 124), 12, 0.15)
+	end)
+	task.wait()
+
+	group(set, "Town", function(m) -- rows of houses climbing away on both sides
+		P(m, V(300, 1, 300), 0, -30, 0, rgb(44, 48, 92))
+		local function home(x, y, z, w, h, turn, rows)
+			at(C(x, y, z) * A(0, rad(turn + rnd(-7, 7)), 0), function()
+				local col, roof, d = pick(NIGHT), pick(TILES), rnd(7, 9)
+				local point = R:NextInteger(0, 1) == 0
+				P(m, V(w, h + 14, d), 0, (h - 14) / 2, -d / 2, col)
+				local rh = rnd(0.5, 0.75) * w
+				if point then
+					for _, s in { -1, 1 } do P(m, V(d + 0.8, rh, w / 2 + 0.4), s * (w / 4 + 0.2), h + rh / 2, -d / 2, roof, nil, 0, -s * 90, 0, "Wedge") end
+				else
+					for _, s in { -1, 1 } do P(m, V(w + 0.6, rh * 0.8, d / 2 + 0.4), 0, h + rh * 0.4, -d / 2 + s * (d / 4 + 0.2), roof, nil, 0, if s == 1 then 180 else 0, 0, "Wedge") end
+				end
+				P(m, V(1, 2.6, 1), w * 0.26, h + rh * 0.75, -d * 0.6, rgb(112, 84, 116))
+				local n = math.max(2, math.floor(w / 2.8))
+				for f = 1, rows do for i = 1, n do
+					if rnd(0, 1) < 0.62 then P(m, V(1.1, 1.7, 0.1), (i - 0.5) * w / n - w / 2, h + 0.6 - f * 3.4, 0.03, pick(LIT), M.Neon) end
+				end end
+				if point and rnd(0, 1) < 0.6 then P(m, V(0.9, 1.1, 0.1), 0, h + rh * 0.3, 0.44, pick(LIT), M.Neon) end
+			end)
+		end
+		for i, r in { { -19, -12, 24 }, { -31, -10, 30 }, { -45, -8.5, 36 }, { -61, -6, 42 }, { -79, -3, 50 }, { -99, 1, 58 }, { -121, 6, 64 } } do -- z, height of the eaves, half the width
+			local x = -r[3] + rnd(0, 4)
+			while x < r[3] do
+				local w = rnd(6.5, 10)
+				home(x + w / 2, -16 + (r[2] + 16) - 8, r[1] + rnd(-1.5, 1.5), w, 8 + rnd(-2, 2.5), 0, if i < 3 then 3 else 2)
+				x += w + rnd(0.3, 2.4)
+			end
+			for k = -2, 2 do P(m, V(0.6, 0.6, 0.6), k * r[3] * 0.4 + rnd(-3, 3), r[2] - 7.5, r[1] + 2.6, rgb(255, 178, 96), M.Neon, 0, 0, 0, "Ball") end -- street lamps
+			task.wait()
+		end
+		for i, r in { { 22, -9, 22 }, { 36, -5, 28 }, { 52, -1, 32 }, { 70, 4, 38 } } do
+			local x = -r[3] + rnd(0, 4)
+			while x < r[3] do
+				local w = rnd(7, 10.5)
+				home(x + w / 2, r[2] - 8, r[1], w, 8 + rnd(-2, 2.5), 180, 2)
+				x += w + rnd(0.3, 2)
+			end
+			task.wait()
+		end
+		for _, s in { -1, 1 } do for _, x in { 22, 38, 56 } do for z = -12, 16, 11 do home(s * x, -18 + x * 0.1, z, 9, 8 + rnd(-2, 2), -s * 90, 2) end end end
+		-- the clock tower of the street, seen over the roofs
+		at(C(-9, 0, -66), function()
+			P(m, V(7, 40, 7), 0, -6, 0, rgb(112, 104, 158))
+			P(m, V(7.8, 0.7, 7.8), 0, 5.5, 0, rgb(180, 166, 196))
+			P(m, V(7.8, 0.7, 7.8), 0, 14, 0, rgb(180, 166, 196))
+			disk(m, 5.6, 0.3, 0, 9.8, 3.5, IRON)
+			disk(m, 5, 0.4, 0, 9.8, 3.55, rgb(238, 156, 84), M.Neon)
+			bar(m, V(0, 9.8, 3.85), V(0, 11.8, 3.85), 0.3, IRON, nil, 0.1)
+			bar(m, V(0, 9.8, 3.85), V(-0.6, 11.1, 3.85), 0.36, IRON, nil, 0.1)
+			for i = 0, 3 do P(m, V(7.6 - i * 1.9, 2.6, 7.6 - i * 1.9), 0, 15.6 + i * 2.6, 0, TILES[1]) end
+			rod(m, V(0, 25, 0), V(0, 29, 0), 0.24, IRON)
+		end)
+	end)
+end
 
 ---------------------------------------------------------------- build
 local SS = game:GetService("ServerStorage")

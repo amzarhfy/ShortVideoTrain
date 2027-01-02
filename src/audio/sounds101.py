@@ -529,10 +529,15 @@ def bowl(f=None):
 
 def spoons():
     """Three people and their soup."""
-    out = np.zeros((int(2.6 * SR), 2))
-    for at in np.sort(rng.uniform(0, 2.0, 13)):
+    out = np.zeros((int(2.2 * SR), 2))
+    for at in np.sort(rng.uniform(0, 1.65, 13)):
         put(out, pan(bowl(), rng.choice((0.2, 0.5, 0.8))), at, rng.uniform(0.3, 1))
     return out
+
+
+def family():
+    """All three at once, until somebody says something."""
+    return walla(1.85, 3, (115, 230))
 
 
 def spoon_stop():
@@ -795,7 +800,7 @@ def gliss_down(): return tune([(i * 0.06, 9 - i, 0, 0.9 - 0.05 * i) for i in ran
 MAKE = [amb_rain_window, amb_rain_street, amb_sea, amb_sea_evening, amb_cosy, amb_hall, amb_kitchen, amb_both, amb_party, amb_fireworks,
         tap, type_slow, typing, deleting, send, gull_small, gullmail, buzz, ring, connect, voicenote, swipe, swipe_stop, potato, photo_load, phone_slide,
         pen, pen_down, page, pages, book_slam, books_fall, dominoes, medal, applause, gasp_small, cheer, knuckles, glasses, rustle, sniff,
-        springs, flop, tumble, chair_fall, lamp_fall, bonk, spoons, spoon_stop, slurp, steam, snip_small, coin_jar, coins_jar, piggy, coins_roll,
+        springs, flop, tumble, chair_fall, lamp_fall, bonk, spoons, family, spoon_stop, slurp, steam, snip_small, coin_jar, coins_jar, piggy, coins_roll,
         door_soft, door_burst, light_switch, tick_left, tick_right, clock_spin, chimes, run_wet, run_wood, run_sand, tiptoe, steps_soft, puddle,
         bus, bus_splash, drips, umbrella, gulls, big_wave, sparkler, party_horn, fw_launch, fw_burst, fw_crackle, fw_far, shimmer, gliss_up, gliss_down]
 assert not {m.__name__ for m in MAKE} & ({m.__name__ for m in sounds005.MAKE} | {"balloon", "snip", "whoosh", "gasp", "murmur", "heartbeat", "boom"}), "that name belongs to Parts 1 to 3"

@@ -171,7 +171,7 @@ if EPISODE == "101":
         (9, 18, "Crinoline Dreams", 0, -4),             # she writes, and there is a band
         (19, 22, "Simple Duet", 0, -4),
         (23, 25, "Rainbows", 0, -4),
-        (26, 27, "Simple Duet", 74, -4),
+        (26, 27, "Simple Duet", 72.45, -4),
         (28, 29, "Investigations", 0, -5),
         (30, 31, "Avec Soin", 0.5, -7),
         # shot 32, his father's no, has no music
@@ -226,7 +226,7 @@ if EPISODE == "101":
         (20, 0.05, "typing", -11), last(20, 1.05, "send", -9), last(20, 0.75, "gullmail", -6), last(20, 0.75, "shimmer", -13),
         (21, 0.05, "voicenote", -6), (21, 0.65, "tumble", -3),
         (22, 0.0, "tap", -8), (22, 0.3, "rustle", -16), last(22, 0.6, "gliss_up", -15),
-        *((23, 0.05 + i * 0.545, "puddle", -7 - i % 2 * 2) for i in range(4)), (23, 0.3, "umbrella", -14), (23, 1.15, "puddle", -11), (23, 1.5, "puddle", -11),
+        *((23, i * 0.545, "puddle", -7 - i % 2 * 2) for i in range(4)), (23, 0.3, "umbrella", -14), (23, 1.15, "puddle", -11), (23, 1.5, "puddle", -11),
         (24, 0.0, "gullmail", -8), (24, 0.25, "photo_load", -6), last(24, 1.0, "gliss_up", -10), last(24, 0.9, "heartbeat", -8),
         (25, 0.0, "gullmail", -8), (25, 0.7, "chair_fall", -4), (25, 1.15, "lamp_fall", -6), last(25, 2.0, "dominoes", -3),
         (26, 0.0, "ring", -13), (26, 0.45, "connect", -6), (26, 1.0, "rustle", -14), last(26, 0.7, "rustle", -15),
@@ -235,7 +235,7 @@ if EPISODE == "101":
         (29, 0.1, "door_soft", -15), (29, 0.6, "rustle", -14), last(29, 1.75, "tiptoe", -8),
         # 3 the hard part
         (30, 0.0, "gulls", -20), *((30, 0.2 + i * 0.45, "tick_right", -18) for i in range(4)), last(30, 0.65, "pen_down", -10),
-        last(31, 2.45, "spoons", -6), last(31, 2.45, "murmur", -17), last(31, 0.35, "spoon_stop", -5),
+        last(31, 2.15, "spoons", -6), last(31, 2.2, "family", -12), last(31, 0.35, "spoon_stop", -5),
         *((32, 0.5 + i, "tick_right", -11) for i in range(3)), last(32, 0.7, "spoon_stop", -15),
         (33, 0.3, "piggy", -3), (33, 0.65, "coins_roll", -7), last(33, 1.6, "big_wave", -2),
         (34, 0.1, "typing", -9), (34, 0.95, "deleting", -8), (34, 1.75, "typing", -10), last(34, 0.95, "deleting", -9),

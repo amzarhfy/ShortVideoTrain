@@ -409,7 +409,7 @@ function FX.firework(folder, o)
 	for i = 1, n do
 		local inner = i % 4 == 0 -- a smaller flower inside the big one
 		local s = { dir = around(i, n, r), reach = size * (inner and 0.5 or 1) * r:NextNumber(0.86, 1.06), late = r:NextNumber(0.8, 1), seed = r:NextNumber(0, 99), inner = inner }
-		s.set, s.beam = streak(folder, 1, 6)
+		s.set, s.beam = streak(folder, 1, 10)
 		s.beam.Brightness = o.bright or 1.3
 		stars[i] = s
 	end
@@ -424,7 +424,7 @@ function FX.firework(folder, o)
 		for i = 1, m.count or 20 do
 			local b, a0, a1 = beam(folder, hubOf(folder), 1)
 			b.FaceCamera, b.Segments, b.Brightness = false, 6, 1.2
-			table.insert(mirrors, { b = b, a0 = a0, a1 = a1, u = (i - 0.5) / (m.count or 20), m = m, seed = r:NextNumber(0, 99) })
+			table.insert(mirrors, { b = b, a0 = a0, a1 = a1, u = (i - r:NextNumber(0.1, 0.9)) / (m.count or 20), m = m, fat = r:NextNumber(0.5, 1.4), seed = r:NextNumber(0, 99) })
 		end
 	end
 	local function spot(s, age) -- where a star is `age` seconds after the burst
@@ -491,7 +491,7 @@ function FX.firework(folder, o)
 			d.b.Enabled = x1 - x0 > 0.05 and v > 0.01
 			if d.b.Enabled then
 				d.a0.CFrame, d.a1.CFrame = CFrame.fromMatrix(V3(x0, m.y, z), V3(1, 0, 0), V3(0, 0, -1)), CFrame.fromMatrix(V3(x1, m.y, z), V3(1, 0, 0), V3(0, 0, -1))
-				local wide = far * far * 0.0006 * (m.thick or 1) -- a flat line far away needs more depth to be seen
+				local wide = far * far * 0.0006 * (m.thick or 1) * d.fat -- a flat line far away needs more depth to be seen
 				d.b.Width0, d.b.Width1 = wide, wide
 				d.b.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 1 - v), NumberSequenceKeypoint.new(1, 1) })
 				d.b.Color = ColorSequence.new(color)
