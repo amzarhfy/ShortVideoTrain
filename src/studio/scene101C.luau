@@ -279,7 +279,7 @@ scene[43] = { look = "cosy", len = 2.2, sets = { "101_Wall", "101_Porch" },
 			reach = { { "R", -1, 9, function(t, api) return VC(2910.75, 2.95 - 0.9 * api.ease(t, 1.3, 1.65), 4.1) end } } },
 		{ who = "Tavi", at = { 2908.5, 0, 4.6, 24 }, seat = 0, pose = { base = "sit", RH = { 110, 8 }, LH = { 96, 10 }, RK = 90, LK = 40, RS = { -30, 20 }, LS = { -30, 20 }, RE = 20, LE = 20, W = { -14 }, N = { -6 } }, face = "worried", look = { 24, -14 },
 			keys = { { 1.5, face = "shy", part = { RS = { 66, -16 }, RE = 130, W = { 0 }, N = { 6 } }, dur = 0.26 }, { 1.95, part = { RS = { 30, 0 }, RE = 90 }, face = "smile" } },
-			reach = { { "R", 1.7, 1.92, function(t, api) return api.head(2) * VC(0.6, -0.1, -0.9) end, over = 0.22 } }, act = { { "nod", 1.9, 2.5, 1, 1.4 } } },
+			reach = { { "R", 1.7, 1.92, function(t, api) return api.head(2) * VC(0.74, -0.2, -0.85) end, over = 0.22 } }, act = { { "nod", 1.9, 2.5, 1, 1.4 } } },
 	},
 	fx = function(folder, models, api)
 		local night, m = porchC(api)

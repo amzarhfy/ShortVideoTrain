@@ -7,6 +7,7 @@
 --   look = "cosy", len = 2.6, sets = { "101_NellRoom" },
 --   tone = { sat = -1, contrast = 0, bright = 0, tint = Color3 }          or function(t) returning that; extra colour, on top of the look
 --   lamp = 1, lampColor = Color3                                          the soft light beside the camera (0 = none)
+--   rim = 1                                                               strength of the blue light behind Tavi's hair; always there in cosy and starry
 --   cam = { { 0, from, look, fov, roll }, { 1.2, from, look, fov }, { 1.4, from, look, fov, cut = true } }, shake = 1
 --         the camera arrives at each entry at its time; cut = jumps there; ease = "linear" | "in" | "out" | "smooth" (usual)
 --   actors = { {
@@ -297,11 +298,11 @@ function Stage.setup(s)
 		a.thick = model.RightUpperLeg.Size.Z / 2
 		a.root.Anchored = true
 		for side, h in spec.hold or {} do giveProp(a, side, h) end
-		if spec.who == "Tavi" and (s.look == "cosy" or s.look == "starry") then -- a light behind him, or his black hair is one dark shape at night
+		if spec.who == "Tavi" and (s.rim or s.look == "cosy" or s.look == "starry") then -- a light behind him, or his black hair is one dark shape at night
 			a.rim = Instance.new("Part")
 			a.rim.Name, a.rim.Anchored, a.rim.CanCollide, a.rim.CastShadow, a.rim.Transparency, a.rim.Size = "Rim", true, false, false, 1, V3(0.2, 0.2, 0.2)
 			local lamp = Instance.new("SpotLight")
-			lamp.Brightness, lamp.Color, lamp.Angle, lamp.Range, lamp.Shadows, lamp.Parent = 6 * (s.rim or 1), Color3.fromRGB(150, 176, 255), 75, 7, false, a.rim
+			lamp.Brightness, lamp.Color, lamp.Angle, lamp.Range, lamp.Shadows, lamp.Parent = 4.5 * (s.rim or 1), Color3.fromRGB(150, 176, 255), 75, 7, false, a.rim
 			a.rim.Parent = folder
 		end
 		model.Parent = folder

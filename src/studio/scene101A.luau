@@ -82,6 +82,13 @@ scene[1] = { look = "rain", len = 3.1, sets = { "101_Street" },
 		local rain = api.fx("rain", { at = VA(2100, 8, -6), size = VA(26, 20, 26), count = 300 })
 		local glow = api.fx("glow", { at = screenA(api, 1), face = function() return api.head(1).Position end, power = 0.6 })
 		local hearts = api.fx("hearts", { at = function() return VA(2091.5, 17.4, -11.7) end, when = 2.5, every = 0.22, total = 3, size = 0.34, height = 1.2, width = 0.9 })
+		local glass = boxA(f, VA(1.9, 2.5, 0.02), CFA(0, -50, 0), rgbA(255, 255, 255)) -- the very potato of shot 5, mirrored in the glass
+		glass.Transparency = 1
+		local gui, group = Instance.new("SurfaceGui"), Instance.new("CanvasGroup")
+		gui.Face, gui.SizingMode, gui.PixelsPerStud, gui.LightInfluence, gui.Parent = Enum.NormalId.Front, Enum.SurfaceGuiSizingMode.PixelsPerStud, 100, 0, glass
+		gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling -- without it the group is not see-through
+		group.Size, group.BackgroundTransparency, group.GroupTransparency, group.Parent = UDim2.fromScale(1, 1), 1, 0.3, gui
+		require(game.ReplicatedStorage.Screen101).potato(group, 95, 140, 95)
 		local people = {}
 		for i = 1, 24 do people[i] = set.Umbrellas["U" .. i] end
 		return function(t)
@@ -93,7 +100,7 @@ scene[1] = { look = "rain", len = 3.1, sets = { "101_Street" },
 				api.move(p, CFA(2094.3 + col * 4.1 + (row % 2) * 1.2, 0.1 * math.abs(sinA(walk * 3)), -9.6 + row * 3.9 + way * (1.6 * t - 1)) * p:GetAttribute("Here").Rotation * ANGA(0, 0.1 * sinA(walk), 0.05 * sinA(walk * 3)))
 			end
 			local up = api.spring(t, 2.25, 0.5)
-			if t > 2.22 then hereA(api, set.PotatoReflection, CFA(0, -1.6 * (1 - up), 0)) end
+			api.move(glass, CFA(2091.6, if t > 2.22 then 16.4 - 1.6 * (1 - up) else -50, -11.98) * ANGA(0, math.pi, 0))
 			rain(t) glow(t) hearts(t)
 		end
 	end }
@@ -149,11 +156,11 @@ scene[5] = { look = "cosy", len = 3.1, sets = { "101_Phone", "101_NellRoom" },
 		local glow = api.fx("glow", { at = screenA(api, 1), face = function() return api.head(1).Position end, power = 0.35 })
 		return function(t) screen(t + 0.13) pane(t) glow(t) end
 	end }
-scene[6] = { look = "office", len = 3.0, sets = { "101_Exam" }, tone = greyA("office", -0.06), lamp = 2,
-	cam = { { 0, VA(2441.4, 4.9, 6.2), VA(2442.3, 4.3, -0.4), 44, 3 }, { 0.45, VA(2442.6, 4.9, 6.2), VA(2442.9, 4.3, -0.4), 44, 2, ease = "in" }, { 1.25, VA(2446.2, 4.8, 7.4), VA(2447.4, 4.3, -0.4), 45, 0, ease = "out" }, { 3.0, VA(2447, 4.7, 5.6), VA(2447.5, 4.35, -0.2), 41, 0 } },
+scene[6] = { look = "office", len = 3.0, sets = { "101_Exam" }, tone = greyA("office", -0.06), lamp = 2, rim = 1,
+	cam = { { 0, VA(2441.4, 4.9, 6.2), VA(2442.3, 4.3, -0.4), 44, 3 }, { 0.45, VA(2442.6, 4.9, 6.2), VA(2442.9, 4.3, -0.4), 44, 2, ease = "in" }, { 1.25, VA(2447.4, 4.8, 7.4), VA(2447.5, 4.3, -0.4), 45, 0, ease = "out" }, { 3.0, VA(2449.2, 4.7, 5.6), VA(2447.4, 4.35, -0.2), 41, 0 } },
 	actors = { { who = "Tavi", at = { 2447.5, 0, 0.1, 0 }, pose = "sit_desk", face = "bored_grey", hold = { R = { "Pen101", to = 2.03 } }, act = { { "write", 0, 1.75, 1.2, 1.5 } }, still = true,
 			keys = { { 1.78, part = { N = { 6 }, W = { 4 } }, dur = 0.35 }, { 2.08, part = { RS = { 40, 2 }, RE = 58 }, dur = 0.2 }, { 2.3, part = { N = { 2, 0, 3 } }, dur = 0.28 }, { 2.74, part = { N = { -4, 12 } }, dur = 0.4 } },
-			reach = { { "R", 2.48, 2.72, function(t, api) return (api.head(1) * CFA(0.78, -0.16 + 0.12 * clampA((t - 2.5) / 0.1, 0, 1), -0.8)).Position end, over = 0.24 } } },
+			reach = { { "R", 2.48, 2.72, function(t, api) return (api.head(1) * CFA(1, -0.2 + 0.12 * clampA((t - 2.5) / 0.1, 0, 1), -0.45)).Position end, over = 0.24 } } },
 		studentA("Extra1", 1, 1), studentA("Extra8", 1, 3, { keys = { { 2.2, look = VA(2447.5, 4.5, 0), face = "shocked" } } }), studentA("Extra7", 2, 2, { at = { 2446.9, 0, -4.5, 0 } }), studentA("Extra4", 2, 1), studentA("Extra5", 2, 3, { keys = { { 2.15, look = VA(2447.5, 4.5, 0) } } }), studentA("Extra2", 3, 1), studentA("Extra3", 3, 3) },
 	fx = function(f, m, api)
 		for _, c in { 2442.5, 2447.5, 2452.5 } do paperA(f, c, 1.75) end
@@ -164,7 +171,7 @@ scene[6] = { look = "office", len = 3.0, sets = { "101_Exam" }, tone = greyA("of
 			api.show(pen, t >= 2.03)
 		end
 	end }
-scene[7] = { look = "office", len = 2.6, sets = { "101_Exam" }, tone = function(t) return greyA("office", -0.05 - 0.1 * clampA((t - 1.5) / 0.6, 0, 1)) end, lamp = 2,
+scene[7] = { look = "office", len = 2.6, sets = { "101_Exam" }, tone = function(t) return greyA("office", -0.05 - 0.1 * clampA((t - 1.5) / 0.6, 0, 1)) end, lamp = 2, rim = 1,
 	cam = { { 0, VA(2450, 5.2, 16.4), VA(2450, 4.9, 4.9), 53 }, { 1.4, VA(2450, 5.3, 14), VA(2450, 5.1, 4.9), 45, 0, ease = "linear" }, { 2.6, VA(2450, 5.5, 10.6), VA(2450, 5.3, 4.9), 40 } },
 	actors = { { who = "Tavi", at = { 2450, 0.98, 4.9, 0 }, pose = "idle", face = "bored_grey", still = true,
 			keys = { { 0.12, part = { N = { 9 }, W = { 3 } }, dur = 0.12 }, { 0.3, part = { N = { 2 } }, dur = 0.25 }, { 0.54, part = { N = { 11 }, W = { 5 }, y = -0.05 }, dur = 0.12 }, { 0.72, part = { N = { 3 } }, dur = 0.25 }, { 0.96, part = { N = { 12 }, W = { 7 }, y = -0.1 }, dur = 0.12 }, { 1.12, part = { N = { 2 } }, dur = 0.25 },
@@ -185,14 +192,14 @@ scene[7] = { look = "office", len = 2.6, sets = { "101_Exam" }, tone = function(
 			moves.show("Prize", true)
 			for n, d in medals do
 				local a = t - d.at
-				local high = if a < -0.3 then 60 elseif a < 0 then 42 * a * a else 0
+				local high = if a < -0.16 then 60 elseif a < 0 then 200 * a * a else 0 -- fast, so that his eyes are free most of the time
 				local swing = if a > 0 then 0.35 * math.exp(-6 * a) * sinA(a * 24) else 0
 				d.w.C0 = CFA(0, high, 0) * d.on * CFA(0, 0.9, 0) * ANGA(math.max(0, swing), 0, swing * (n % 2 - 0.5)) * CFA(0, -0.9, 0)
 			end
 		end
 	end }
 scene[8] = { look = "day", len = 3.2, sets = { "101_Porch", "101_Wall" },
-	tone = function(t) return greyA("day", if t >= 0.56 and t < 1.12 then -0.2 else -0.07) end, lamp = 2,
+	tone = function(t) return greyA("day", if t >= 0.56 and t < 1.12 then -0.2 else -0.07) end, lamp = 2, rim = 1,
 	cam = { { 0, VA(2908.3, 5.0, 7.6), VA(2908.3, 4.2, -1), 44 }, { 0.54, VA(2908.3, 5.0, 7.4), VA(2908.3, 4.2, -1), 44, 0, ease = "linear" },
 		{ 0.56, VA(2901.9, 3.4, 4), VA(2901.9, 1.3, -2.6), 42, 0, cut = true }, { 1.1, VA(2901.9, 3.3, 3.6), VA(2901.9, 1.3, -2.6), 42, 0, ease = "linear" },
 		{ 1.12, VA(2908.3, 5.0, 7.6), VA(2908.3, 4.2, -1), 44, 0, cut = true }, { 1.66, VA(2908.3, 5.0, 7.7), VA(2908.3, 4.2, -1), 44, 0, ease = "linear" }, { 3.2, VA(2908.3, 6.6, 15.5), VA(2908.3, 5.2, -1), 47, 0 } },
@@ -210,9 +217,9 @@ scene[8] = { look = "day", len = 3.2, sets = { "101_Porch", "101_Wall" },
 		end
 	end }
 scene[9] = { look = "cosy", len = 1.6, sets = { "101_NellRoom" },
-	cam = { { 0, VA(2893.4, 4.7, 3), VA(2892.6, 4.5, -3.2), 42, 2 }, { 0.42, VA(2893.3, 4.7, 2.6), VA(2892.6, 4.5, -3.2), 42, 1, ease = "linear" }, { 0.62, VA(2893.3, 4.6, 1.3), VA(2892.5, 4.4, -3.1), 42, -2, ease = "out" }, { 1.6, VA(2893.1, 4.6, 0.9), VA(2892.5, 4.45, -3.1), 41, -1, ease = "linear" } },
+	cam = { { 0, VA(2893.4, 4.7, 3), VA(2892.6, 4.5, -3.2), 42, 2 }, { 0.42, VA(2893.3, 4.7, 2.6), VA(2892.6, 4.5, -3.2), 42, 1, ease = "linear" }, { 0.62, VA(2893.3, 4.8, 2.9), VA(2892.5, 4.1, -3.1), 43, -2, ease = "out" }, { 1.6, VA(2893.1, 4.8, 2.5), VA(2892.5, 4.1, -3.1), 42, -1, ease = "linear" } },
 	actors = { { who = "Nell", at = { 2892.6, 0, -3.1, 8 }, seat = 1.73, pose = "sit_phone", face = "neutral", hold = { R = { "PhoneN101", from = 0.4 } }, look = { 4, 2 },
-		keys = { { 0, part = { RS = { 44, -36 }, RE = 78, LS = { 44, -36 }, LE = 78, W = { -2 } } }, { 0.1, part = { RS = { 56, -40 }, RE = 48, LS = { 56, -40 }, LE = 48, N = { -4, 0, 10 }, W = { -6 } }, face = "smile", dur = 0.22 }, { 0.34, part = TYPEA, look = { -4, 11 }, dur = 0.25 }, { 0.5, part = { W = { 5 }, N = { 8, 0, -6 } }, face = "worried" }, { 1.3, face = "shy" } },
+		keys = { { 0, part = { RS = { 44, -36 }, RE = 78, LS = { 44, -36 }, LE = 78, W = { -2 } } }, { 0.1, part = { RS = { 56, -40 }, RE = 48, LS = { 56, -40 }, LE = 48, N = { -4, 0, 10 }, W = { -6 } }, face = "smile", dur = 0.22 }, { 0.34, part = { RS = { 34, -24 }, RE = 88, RW = -24, LS = { 34, -32 }, LE = 84 }, look = { -4, 9 }, dur = 0.25 }, { 0.5, part = { W = { 5 }, N = { 8, 0, -6 } }, face = "worried" }, { 1.3, face = "shy" } },
 		act = { { "type", 0.5, 1.6, 1.6, 0.55 } } } },
 	fx = function(f, m, api)
 		local pane, screen = paneA(api), api.screen(api.held(1, "R").Screen, "chat", { with = "Tavi", messages = {} })
@@ -252,7 +259,7 @@ scene[11] = { look = "cosy", len = 2.1, sets = { "101_Porch", "101_Wall" }, lamp
 		keys = { { 0, part = { W = { 4 } } }, { 0.08, look = { -6, 13 }, dur = 0.2 }, { 0.26, face = "shocked" }, { 0.56, part = TYPEA, look = { -4, 9 }, dur = 0.3 }, { 0.72, face = "neutral" }, { 1.12, face = "smile" }, { 1.68, face = "sleepy", look = { 16, -4 }, part = { N = { -4, 0, 12 }, W = { -4 }, LS = { 24, 6 }, LE = 60 }, dur = 0.25 } },
 		reach = { { "R", 0.3, 0.58, VA(2907.9, 2.95, 0.5), over = 0.2 } }, act = { { "type", 0.85, 1.66, 1.5, 1 } } } },
 	fx = function(f, m, api)
-		local step = porchA(api, { TextbookOpen = false, Books = true }, true)
+		local step = porchA(api, { TextbookOpen = false, Books = true, Lanterns = false }, true)
 		local phone = api.prop("PhoneT101")
 		local chat = { with = "Nell", messages = { { from = "them", text = "Hello. Why are you a potato?", at = 0 } } }
 		local second, screen = api.screen(phone.Screen, "chat", chat), api.screen(api.held(1, "R").Screen, "chat", chat)
@@ -265,12 +272,12 @@ scene[11] = { look = "cosy", len = 2.1, sets = { "101_Porch", "101_Wall" }, lamp
 		end
 	end }
 scene[12] = { look = "cosy", len = 2.1, sets = { "101_Porch", "101_Wall" }, lamp = 0.8, lampColor = rgbA(255, 220, 190), tone = { sat = -0.3, contrast = 0.06, bright = -0.01 }, shake = 0.7,
-	cam = { { 0, VA(2908, 4.4, 3.6), VA(2908.35, 4.6, -1), 38, 0 }, { 2.1, VA(2908.1, 4.4, 2.9), VA(2908.4, 4.6, -1), 37, 0, ease = "linear" } },
-	actors = { { who = "Tavi", at = { 2908.3, 0, -1.2, 0 }, pose = "sit_phone", face = "neutral", still = true, hold = { R = "PhoneT101" }, look = { -4, 9 },
-		keys = { { 0, part = READA }, { 0.5, face = "smile" }, { 0.8, look = { 7, 3 } }, { 1.12, face = "shocked" }, { 1.42, face = "shy" }, { 1.72, face = "smile", look = { -4, 5 } } },
-		reach = { { "L", 0.98, 99, function(t, api) return (api.head(1) * CFA(-0.42 + 0.05 * sinA(t * 9), -0.1, -0.72)).Position end, over = 0.34 } } } },
+	cam = { { 0, VA(2908, 4.5, 5.4), VA(2908.3, 4.6, -1), 38, 0 }, { 2.1, VA(2908.1, 4.5, 4.7), VA(2908.3, 4.6, -1), 37, 0, ease = "linear" } },
+	actors = { { who = "Tavi", at = { 2908.3, 0, -1.2, 0 }, pose = "sit_phone", face = "neutral", still = true, hold = { R = "PhoneT101" }, look = { -4, 4 },
+		keys = { { 0, part = READA }, { 0, part = { N = { 2 } } }, { 0.5, face = "smile" }, { 0.8, look = { 7, 3 } }, { 1.12, face = "shocked" }, { 1.42, face = "shy" }, { 1.72, face = "smile", look = { -4, 5 } } },
+		reach = { { "L", 0.98, 99, function(t, api) return (api.head(1) * CFA(-0.58 + 0.05 * sinA(t * 9), -0.42, -0.72)).Position end, over = 0.34 } } } },
 	fx = function(f, m, api)
-		local step = porchA(api, { TextbookOpen = false }, true)
+		local step = porchA(api, { TextbookOpen = false, Lanterns = false }, true)
 		local glow = api.fx("glow", { at = screenA(api, 1), face = function() return api.head(1).Position end, color = WARMA, power = 0.8, range = 7 })
 		return function(t) step(t) glow(t) end
 	end }

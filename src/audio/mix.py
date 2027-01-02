@@ -184,8 +184,8 @@ if EPISODE == "101":
     ]
     BEDS = [
         (1, 2, "amb_rain_street", 0, -12), (3, 5, "amb_rain_window", 0, -15), (3, 5, "amb_cosy", 0, -19),
-        (6, 6, "amb_hall", 0, -10), (7, 8, "amb_sea", 0, -14),
-        (9, 10, "amb_rain_window", 6, -14), (9, 10, "amb_cosy", 6, -19), (11, 12, "amb_sea", 6, -13),
+        (6, 7, "amb_hall", 0, -10), (8, 8, "amb_sea", 0, -14),
+        (9, 10, "amb_rain_window", 6, -14), (9, 10, "amb_cosy", 6, -19), (11, 12, "amb_sea_evening", 6, -13),
         (13, 13, "amb_rain_window", 3, -13), (14, 14, "amb_rain_street", 8, -12), (15, 16, "amb_rain_window", 10, -14), (15, 16, "amb_cosy", 10, -19),
         (17, 17, "amb_sea", 12, -13), (18, 18, "amb_hall", 9, -13),
         (19, 20, "amb_both", 0, -10), (21, 22, "amb_rain_window", 15, -13), (21, 22, "amb_cosy", 15, -18),
@@ -213,12 +213,12 @@ if EPISODE == "101":
         (9, 0.1, "knuckles", -8), last(9, 1.15, "type_slow", -6),
         (10, 0.1, "send", -7), (10, 0.8, "whoosh", -14), (10, 1.15, "flop", -7), last(10, 1.3, "rustle", -9), last(10, 0.9, "flop", -8), last(10, 0.5, "rustle", -12),
         (11, 0.0, "gullmail", -4), (11, 0.25, "shimmer", -8), last(11, 0.9, "typing", -13),
-        (12, 0.1, "gulls", -19), last(12, 1.0, "gliss_up", -13),
+        last(12, 1.0, "gliss_up", -13),
         (13, 0.0, "clock_spin", -11), *((13, 0.1 + i * 0.6, "whoosh", -12) for i in range(3)),
         (14, 0.0, "bus", -17), (14, 0.2, "tap", -7), (14, 1.0, "whoosh", -16), (14, 1.1, "puddle", -11), (14, 1.3, "tap", -7),
         last(14, 1.6, "run_wet", -14), last(14, 0.75, "bonk", -3), last(14, 0.25, "gull_small", -17),
         # 2 closer
-        *((15, 0.1 + i * 0.42, "swipe", -9) for i in range(4)), last(15, 0.8, "potato", -6),
+        *((15, x, "swipe", -9) for x in (0.54, 0.96, 1.6)), last(15, 0.8, "potato", -6),
         *((16, x, "send", -11) for x in (0.05, 0.4, 0.68, 0.9, 1.08, 1.22)), last(16, 1.0, "rustle", -7), last(16, 0.65, "flop", -9),
         (17, 0.25, "books_fall", -3), (17, 1.5, "page", -13), last(17, 1.0, "tap", -12), last(17, 0.6, "gulls", -20),
         (18, 0.0, "shimmer", -8), (18, 0.2, "page", -10), last(18, 1.1, "gasp_small", -6), last(18, 0.7, "potato", -8),
