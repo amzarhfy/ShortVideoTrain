@@ -10,11 +10,22 @@ One video, about 145 seconds (an estimate until the voices exist). A funny, gent
 
 **People (new, original)**
 
-- NELL, 22: two low buns, big lilac jumper, yellow rain boots. She writes first.
-- TAVI, 23: curly black hair, round black glasses, open coral shirt, sandals. A university student, top of his class every year, and not happy. His world is grey until she writes to him, and then it slowly gets its colour back. Shy, bad with words, and unsure, because marrying a foreigner is rare where he lives and people find it strange.
+- NELL, 22: chestnut hair in two buns, big lilac jumper, yellow rain boots. She writes first.
+- TAVI, 23: messy black hair, round black glasses, open coral shirt, sandals. A university student, top of his class every year, and not happy. His world is grey until she writes to him, and then it slowly gets its colour back. Shy, bad with words, and unsure, because marrying a foreigner is rare where he lives and people find it strange.
 - His father (grey moustache, soup spoon) and mother (sun hat).
 
-**The look:** anime faces and hair on blocky Roblox bodies. Big shiny eyes that change with every feeling, a tiny nose and mouth, soft blush, and layered anime hair. Hair, glasses and clothes come from free Roblox assets; the eyes and mouths are our own drawings, so the faces can act. The bodies stay square. Original characters only, never a copy of one from a show or game. (The user is sending a reference picture; the details follow from that.)
+**The look:** anime faces and hair on blocky Roblox bodies. Hair, glasses and clothes come from free Roblox assets; the eyes and mouths are our own drawings, so the faces can act. Original characters only, never a copy of one from a show or game.
+
+Every face has:
+
+- Large eyes, set wide, that look like cut gems: a dark rim, a bright centre, several shades and small light lines inside.
+- A thick dark upper lash line with a few pointed lashes at the outer corner, and only a thin line below.
+- Thin brows, half hidden by the fringe.
+- No drawn nose. The mouth is one small thin line that bends with the feeling, and opens when they talk.
+- Smooth, slightly shiny skin with a soft blush, on a square head with rounded edges.
+- Layered hair in pointed strands: some fall over the forehead, longer ones frame the cheeks.
+
+NELL's eyes are sea green. TAVI's are flat grey with no light in them, until her first message; then they turn honey brown and start to shine.
 
 **Places (all made up):** Greywick, where it always rains, and Costa Lume, where it never does. Both are in the same time zone. The app is called Gullmail.
 
@@ -75,7 +86,7 @@ NELL *(voice)*: Hello. Why are you a potato?
 > She hits send, throws the phone away and dives under the pillow.
 
 TAVI *(voice)*: It's my best angle.
-> His phone lights up, the first warm colour in his world; he types, then winces at his own joke.
+> His phone lights up, the first warm colour in his world, and his grey eyes turn honey brown; he types, then winces at his own joke.
 
 NARRATOR: It was his first joke in a year.
 > The corner of his mouth moves; he touches it, as if checking what it is.
@@ -116,7 +127,7 @@ NARRATOR: She listened to it all week.
 > Phone at her ear, she dances through the puddles with her umbrella; the people at the bus stop slowly join in.
 
 NARRATOR: Then he sent a real photo. He was not a potato.
-> The picture loads from the top: curly hair, round glasses, a very nervous smile.
+> The picture loads from the top: messy black hair, round glasses, a very nervous smile.
 
 NARRATOR: She sent one back. He forgot everything he had ever learned.
 > He stands up, staring; his chair falls, the lamp falls, and a row of books goes down like dominoes behind him.

@@ -7,11 +7,11 @@
    "voice": "Middle-aged American man, very deep low-pitched baritone voice, rich chest resonance, smooth, warm, amused, natural storyteller"
   },
   "nell": {
-   "look": "anime face and hair, blocky body; woman, 22, chestnut hair in two low buns, no glasses, oversized lilac jumper, yellow rain boots",
+   "look": "anime face and hair, blocky body; woman, 22, chestnut hair in two buns with loose strands round her face, large gem-like sea-green eyes, no glasses, oversized lilac jumper, yellow rain boots",
    "voice": "A young woman, twenty-two, clearly adult, soft bright voice, dry sense of humour, light accent, warm and close to the microphone"
   },
   "tavi": {
-   "look": "anime face and hair, blocky body; man, 23, curly black hair, round black glasses, tan skin, open coral shirt over a white vest, sandals",
+   "look": "anime face and hair, blocky body; man, 23, messy black hair, large gem-like eyes, dull grey until her first message and then shining honey brown, round black glasses, tan skin, open coral shirt over a white vest, sandals",
    "voice": "A young man, twenty-three, clearly adult, warm low gentle voice, shy, a little hesitant, light accent"
   },
   "tavi_father": {
@@ -110,7 +110,7 @@
    "speaker": "tavi",
    "line": "It's my best angle.",
    "set": "tavi_porch",
-   "action": "his phone lights up, the first warm colour in his world; he types, then winces at his own joke",
+   "action": "his phone lights up, the first warm colour in his world, and his grey eyes turn honey brown; he types, then winces at his own joke",
    "camera": "close, drifting in",
    "hold_s": 0.3,
    "act": "shy, proud of the joke, warm",
@@ -224,7 +224,7 @@
    "speaker": "narrator",
    "line": "Then he sent a real photo. He was not a potato.",
    "set": "phone",
-   "action": "the picture loads from the top: curly hair, round glasses, a very nervous smile",
+   "action": "the picture loads from the top: messy black hair, round glasses, a very nervous smile",
    "camera": "push in",
    "hold_s": 0.3
   },
