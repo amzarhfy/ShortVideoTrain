@@ -420,7 +420,10 @@ extra(5, { -- man, 30s, short brown waves, green jumper
 	skin = rgb(244, 204, 172), legs = rgb(112, 92, 76), shoes = rgb(62, 50, 48), iris = rgb(84, 140, 104), browColor = rgb(78, 48, 36), browThick = 22, plain = true,
 	build = { 1.05, 1, 1 },
 	wear = { { 116251891347481, A.Hair } }, layers = { { 139777699969341, A.Sweater } },
-	extra = function(m) fit(m, "Accessory (normalregency", V3(0, 0.02, -0.03), V3(1.05, 1.02, 1.07)) end,
+	extra = function(m) -- made for a smaller head: the back of this one came through it
+		local hair = "Accessory (normalregency"
+		hang(m, hair, m.Head, CF(0, 0.03, 0.07) * m.Head.CFrame:ToObjectSpace(worn(m, hair).CFrame), V3(1.1, 1.04, 1.22))
+	end,
 })
 extra(6, { -- woman, 60s, ash grey bob, blue cardigan, long denim skirt with boots
 	skin = rgb(240, 200, 176), legs = rgb(240, 200, 176), iris = rgb(110, 96, 150), browColor = rgb(132, 116, 112), girl = true,
