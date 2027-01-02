@@ -1,4 +1,56 @@
+-- Builds the set ServerStorage.Sets["101_Skies"] and installs ModuleScript ReplicatedStorage.FX101 (effects), then checks the effects.
 local ONLY = nil -- "set" or "fx" rebuilds only that half
+--
+-- ============ THE SET, 101_Skies. All x are measured from 3700; floor y = 0; look "starry" ============
+-- Two half benches 4 studs apart over a dark gap: Nell's wet roof on the left (-X), Tavi's beach on the right (+X). Both face -Z and the sea.
+--   Left   Model: roof, `Bench`, chimney, string lights, flower pots, `ClockLeft`; seen from the front also the stair house.
+--   Right  Model: sand, `Bench`, palms, lantern, `ClockRight`; seen from the front also a beach hut.
+--   Far    Model: sea, town, lighthouse, boats, hills, sky. Never moves.
+-- ONE BENCH: each half slides 2 studs to the middle, and then the two benches are one:
+--   set.Left:PivotTo(set.Left:GetPivot() + Vector3.new(2, 0, 0))   set.Right:PivotTo(set.Right:GetPivot() - Vector3.new(2, 0, 0))
+-- CLOCKS: built at twelve. Keep each hand's pivot first (after any slide), then turn it clockwise by `a` radians (minus = before twelve):
+--   local home = hand:GetPivot()   hand:PivotTo(home * CFrame.Angles(0, 0, -a))      `HourHand` and `MinuteHand`, both clocks face +Z.
+--   Their backs always show twelve, for shots from the front.
+-- WHERE THEY SIT (top of the seat y 1.5; both turned 180, so they face -Z; HumanoidRootPart at y 3.0, z 0.25; feet hang 0.7 above the floor):
+--              apart                joined (slid by 2)
+--   Nell       x -5.1               x -3.1
+--   potato     x -2.55 (on y 1.5)   x -0.55
+--   Tavi       x +4.3               x +2.3
+--   From behind Nell is on the left of the picture; from the front (camera at -Z) she is on the right.
+--
+-- ============ THE EFFECTS, FX101 ============
+-- require(FX101).KIND(folder, options) builds the effect inside `folder` and returns step(t): a pure function of t seconds, so any t in any
+-- order gives the same picture. Destroy `folder` and nothing is left; take it out of the workspace and it is hidden. Use one folder for each.
+-- Positions are world Vector3s. Every default is in brackets. "f(t)" = a fixed value or a function of t. Cameras may stand anywhere, but
+-- the soft pictures (glow, steam, puff, glints) stand upright, so don't film them from straight above.
+-- GLASS: nothing see-through (no effect, and no SurfaceGui such as a drawn face) shows behind a part of Material Glass. Use `solid` rain there.
+--
+-- firework { at, color (gold), color2 = the small inner flower (color), when = the second it OPENS (0); it rises for `rise` (1.1) before that,
+--     size = radius (14), style = "willow" for long falling gold (round), life (2.8, willow 4.2), stars (80), seed, from = where it starts,
+--     light = where its light stands: put it 6 to 10 studs from the people, not up in the sky. power (1), range (50),
+--     mirror = { { y, z0, z1, x0, x1, count, power, wide, thick, bend } }: its light lying broken on water or wet ground from z0 (near) to z1,
+--     eye = the camera (needed for the mirror),
+--     again = seconds: start again and again; `at` and the colours may then be functions of the round number }
+-- finale { } made for this set: nine fireworks that fill the sky for ever, at any t. Options: eye = the camera, seam = x where the roof ends
+--     (3700 joined, 3698 apart), front = true puts them behind the two people (camera at -Z), power = of the light on them (1) }
+-- stars { from, to = two corners of a box, count (90), size (1), power (1) } twinkling, on top of the look's own stars.
+-- sea { y, z0, z1, x0, x1, count (110), power (0.5), color, eyeZ = z of the camera (30) } glints that come and go on the water.
+-- rain { at = middle of the box, size = Vector3, count (260), speed (34), wind (Vector3, sideways drift for each stud it falls), strength (0.55),
+--     long (1.5), color, solid = true behind glass (then count is 120) }. Keep the box a little away from the camera.
+-- ripples { spots = { { centre, radius, squash in z (1) }, ... }, count (16), size (0.7) } rings on puddles; the centre is the water's surface.
+-- splash { at = puddle at the wheel, to = feet of the person, when, width (5), high (5), reach (0.5 s until it hits), count (130) } over in 1.5 s.
+-- steam { at f(t), on f(t) 0 to 1 (1), height (2), width (0.5), strength (0.5), count (9) }
+-- puff { at, when, size (1.5), life (0.9), color } dust
+-- notes, hearts { at f(t), when, every (0.4, 0.7), total = how many in all (no end), size (0.55, 0.4), height (2.2), width (1), life (1.8) }
+-- pages { at = CFrame of the calendar's page whose LookVector points out of the wall, when, count (10), every (0.22), first = number on the
+--     first page (1), size = Vector2 (1.5, 1.8), wind = Vector3 speed, color } each page lies there until it flies.
+-- sparks { at f(t) = tip of the sparkler, on f(t) (1), size (1), power (1) }
+-- coins { a, b = from, to, when, count (5), every (0.35), fall (0.5 s), hop (0.6), size (1) } a coin vanishes at b with a glint.
+-- confetti { at, floor = y (at - 5), when, count (90), spread (Vector3 5, 1, 3), up (13; 0 = it only falls, from a box as big as spread),
+--     length = seconds until all are out (0.15) } it lies on the floor in the end.
+-- glow { at f(t) = the phone's screen, face f(t) = the face (moves the light a little towards it), on f(t) 0 to 1 (1), power (1), range (6),
+--     color (pale blue-white), size = a soft shine round the phone (0 = none) }
+
 local SS, RS = game:GetService("ServerStorage"), game:GetService("ReplicatedStorage")
 local GAP, HALF = 4, 4.8 -- studs between the two half benches, and the length of each half
 local report = {}
@@ -546,7 +598,7 @@ end
 function FX.finale(folder, o)
 	o = o or {}
 	local mid, seam, side = o.at or V3(3700, 0, 0), o.seam or 3700, o.front and 1 or -1
-	local eye = o.eye or V3(3699.6, 8, 28)
+	local eye = o.eye or V3(3699.6, 7.6, 25)
 	local sea, wet = { y = -2.9, z0 = -16, z1 = -150 }, { y = 0.07, z0 = 14, z1 = -6, x0 = 3680, x1 = seam, count = 9, power = 0.9, bend = 1, thick = 1.5, wide = 1.3 }
 	local GOLD, ROSE, BLUE, VIOLET, MINT, CORAL = rgb(255, 128, 24), rgb(255, 44, 110), rgb(56, 110, 255), rgb(150, 60, 255), rgb(30, 210, 170), rgb(255, 74, 44)
 	local turn = { GOLD, ROSE, BLUE, GOLD, VIOLET, MINT, GOLD, CORAL }
@@ -815,13 +867,13 @@ function FX.pages(folder, o)
 	return function(t)
 		for i, k in all do
 			local a = t - (o.when or 0) - (i - 1) * every
-			local seen = a < life and a > -every - 1e-9 or (i == 1 and a <= 0) -- each one lies there until it goes
+			local seen = a < life and a > -every + 1e-6 or (i == 1 and a <= 0) -- each one lies there until it goes
 			k.p.Transparency = seen and 0 or 1
 			k.p.Gui.Enabled = seen
 			local cf, x = o.at, math.max(a, 0)
 			local go = x * x / (x + 0.25) -- it peels off slowly, then the wind has it
 			local push = wind or o.at.LookVector * 4 + o.at.RightVector * -3 + UP * 2.5
-			local away = push * go * (0.8 + 0.5 * k.a) + UP * (sin(go * 5 + i) * 0.35 + k.b * 2.5 * go) + o.at.RightVector * k.c * 2 * go
+			local away = o.at.LookVector * (-0.012 * i) + push * go * (0.8 + 0.5 * k.a) + UP * (sin(go * 5 + i) * 0.35 + k.b * 2.5 * go) + o.at.RightVector * k.c * 2 * go
 			k.p.CFrame = (cf.Rotation + cf.Position + away) * CF(0, size.Y / 2, 0) * ang(-1.9 * go, k.c * 3 * go, k.b * 4 * go + 0.4 * sin(go * 7)) * CF(0, -size.Y / 2, 0)
 		end
 	end
@@ -922,7 +974,7 @@ function FX.glow(folder, o)
 		local at, face, on = value(o.at, t), value(o.face, t), value(o.on or 1, t)
 		local p = face and at:Lerp(face, 0.25) or at
 		on *= 1 + 0.05 * noise(t * 1.7, 3)
-		light(p, on * (o.power or 0.8))
+		light(p, on * (o.power or 1))
 		halo(at, o.size or 0, on * 0.25, o.color or rgb(196, 214, 255))
 	end
 end

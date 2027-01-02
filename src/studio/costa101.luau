@@ -548,7 +548,7 @@ local function porch()
 
 	---------------- the house on the right
 	section("House", function(m)
-		local WALL = rgb(255, 238, 214)
+		local WALL = rgb(255, 230, 198)
 		P(m, V(0.4, 10.2, 1.2), 14.1, 5.1, -2.2, WALL)
 		P(m, V(0.4, 10.2, 5.4), 14.1, 5.1, 5.3, WALL)
 		P(m, V(0.4, 3.2, 4.2), 14.1, 8.6, 0.5, WALL)
@@ -565,8 +565,8 @@ local function porch()
 		pot(m, 0.7, 18.8, 2.6, 1.9, TEAL, "bush", rgb(255, 160, 184))
 		light(m, "PointLight", 17, 6.4, 1, { Color = rgb(255, 200, 134), Brightness = 0.5, Range = 13 })
 		for i = 0, 7 do -- roof
-			P(m, V(13.4, 0.4, 1.1), 20, 10.3 + i * 0.5, -3.2 + i * 0.86, CLAY:Lerp(rgb(206, 104, 74), i % 2 * 0.6), M.Plaster, 30)
-			P(m, V(13.4, 0.4, 1.1), 20, 10.3 + i * 0.5, 8.6 - i * 0.86, CLAY:Lerp(rgb(206, 104, 74), i % 2 * 0.6), M.Plaster, -30)
+			P(m, V(12.5, 0.4, 1.1), 20.4, 10.3 + i * 0.5, -3.2 + i * 0.86, CLAY:Lerp(rgb(206, 104, 74), i % 2 * 0.6), M.Plaster, 30)
+			P(m, V(12.5, 0.4, 1.1), 20.4, 10.3 + i * 0.5, 8.6 - i * 0.86, CLAY:Lerp(rgb(206, 104, 74), i % 2 * 0.6), M.Plaster, -30)
 		end
 		for _, x in { 17.4, 22.6 } do -- windows with shutters, seen from the beach
 			P(m, V(2, 2.6, 0.1), x, 5.6, -3.02, rgb(146, 206, 222), M.SmoothPlastic)
@@ -780,18 +780,17 @@ local function porch()
 		can(m, 0.5, 0.7, 15.4, -3, -23.4, rgb(255, 206, 132), M.Neon)
 		light(m, "PointLight", 15.2, -1.6, -24.6, { Color = rgb(255, 190, 118), Brightness = 0.45, Range = 11 })
 	end))
-	hide(section("DarkSea", function(m) -- stands in front of the shared wall, z 5.95
-		local w = P(m, V(0.05, 15, 0.1), 0, 5.6, 5.95, rgb(20, 44, 88))
-		w.Name = "Water"
-		for s = -1, 1, 2 do for i = 0, 29 do
-			local p = blob(m, V(0.34, 0.72, 0.16), 0, -1.6 + i * 0.5, 6.01, rgb(226, 244, 250))
+	hide(section("DarkSea", function(m) -- stands in front of both homes, z 8.6
+		P(m, V(0.05, 22, 0.1), 0, 4, 8.6, rgb(24, 62, 112)).Name = "Water"
+		for s = -1, 1, 2 do for i = 0, 54 do
+			local p = blob(m, V(rnd(0.16, 0.3), 0.66, 0.1), 0, -6.8 + i * 0.4, 8.64, rgb(168, 196, 214), M.Neon)
 			p.Name = "Foam"
-			p:SetAttribute("K", V(s, i * 0.9 + s, 0))
+			p:SetAttribute("K", V(s, i * 0.5 + math.sin(i * 1.7) * 0.5, 0))
 		end end
-		for i = 0, 27 do
-			local p = blob(m, V(0.05, 0.07, 0.06), 0, -1.6 + i * 0.53, 6.05, i % 3 == 0 and rgb(150, 196, 226) or rgb(48, 86, 142))
+		for i = 0, 43 do
+			local p = blob(m, V(0.05, 0.1, 0.06), 0, -6.6 + i * 0.5, 8.68, i % 3 == 0 and rgb(170, 214, 236) or rgb(62, 116, 172))
 			p.Name = "Wavelet"
-			p:SetAttribute("K", V(rnd(0.7, 1.7), i * 2.4, rnd(-1, 1)))
+			p:SetAttribute("K", V(rnd(0.7, 1.8), i * 2.4, rnd(-1, 1)))
 		end
 	end))
 	return finish("101_Porch", { "Clock", "HourHand", "MinuteHand", "Calendar", "Jar", "Coins1", "Coins6", "BookRow", "Book14", "Chair", "DeskLamp", "Books", "Pile2", "TextbookOpen", "TextbookClosed",

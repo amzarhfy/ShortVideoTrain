@@ -4,7 +4,7 @@
 -- HELD props: weld.Part0, weld.Part1, weld.C0 = model.RightHand, prop.Grip, CFrame.new(0, -0.16, 0)
 --     Made for a forearm that points level and forward: then they stand upright. Their front looks away from the holder, unless it says otherwise.
 --     Umbrella101 (yellow, Nell's) and UmbrellaA101 to UmbrellaH101 in other colours. Any other colour: set .Color of the parts named
---         Canopy1 and Canopy2 (every second panel). Roof 3.4 wide, 2.7 above the hand.
+--         Canopy1 and Canopy2 (every second panel). Roof 3.7 wide, its middle 3.4 and its edge 2.6 above the hand.
 --     TinyUmbrella101 (for a drink, or for the potato), Spoon101 (bowl up, hollow side to the holder), Chopsticks101 (tips forward; the parts
 --         named Noodle hang from them, hidden: set Transparency = 0), Pen101 (tip down and forward), Sparkler101 (part Tip = where sparks start)
 --     Textbook101 (shut, MATH on the front), TextbookOpen101 (open, MATH to the front, pages to the holder; a phone stands in it with
@@ -183,7 +183,7 @@ end
 ---------------------------------------------------------------- umbrellas
 local function umbrella(name, a, b, k, turn)
 	local add, _, tri = prop(name, turn)
-	local top, R = V(0, 2.7, 0.18) * k, 1.7 * k
+	local top, R = V(0, 3.4, 0.18) * k, 1.85 * k
 	rod(add, V(0, -0.72, 0.18) * k, top, 0.07 * k, rgb(120, 84, 66), "Stick")
 	rod(add, top, top + V(0, 0.2, 0) * k, 0.1 * k, rgb(120, 84, 66), "Stick", nil, true)
 	local hook = {}
@@ -234,11 +234,17 @@ do
 	for _, p in props.Chopsticks101:GetChildren() do if p.Name == "Noodle" then p.Transparency = 1 end end
 end
 do
-	local add = prop("NoodleBowl101")
-	disc(add, CF(0, 0.04, 0), 0.62, 0.08, SEA, "Bowl")
-	for i = 0, 7 do -- narrow rings, wider and wider
-		local u = i / 7
-		disc(add, CF(0, 0.11 + u * 0.4, 0), 0.72 + 0.62 * math.sin(u * math.pi / 2), 0.062, if i == 6 then CORAL else CREAM, "Bowl")
+	local add, _, tri = prop("NoodleBowl101")
+	disc(add, CF(0, 0.05, 0), 0.62, 0.1, SEA, "Bowl")
+	local rings = { { 0.3, 0.07 }, { 0.47, 0.18 }, { 0.6, 0.34 }, { 0.645, 0.44 }, { 0.68, 0.55 } } -- { how wide, how high }
+	for j = 1, 4 do
+		for i = 0, 17 do
+			local function on(n, q) local a = (i + n) / 18 * 2 * math.pi return V(math.cos(a) * q[1], q[2], math.sin(a) * q[1]) end
+			local p, q, color = rings[j], rings[j + 1], if j == 3 then CORAL else CREAM
+			tri(on(0, p), on(1, p), on(1, q), 0.04, color, "Bowl") tri(on(0, p), on(1, q), on(0, q), 0.04, color, "Bowl")
+			if j == 4 then rod(add, on(0, q), on(1, q), 0.055, CREAM, "Bowl", nil, true) end
+		end
+		task.wait()
 	end
 	disc(add, CF(0, 0.512, 0), 1.24, 0.06, rgb(226, 148, 72), "Soup")
 	local r = Random.new(5)
@@ -369,7 +375,7 @@ do
 		local y = 420 + q * 235
 		text(tostring(q + 1), 90, y, 90, 90, 70, NAVY)
 		for i = 0, 2 do box(440 + (i % 2) * 20 - q * 8, y - 40 + i * 52, 560 + (i % 2) * 40 - q * 16, 14, rgb(150, 166, 196), 7) end
-		box(868, y + 8, 22, 56, rgb(80, 180, 120), 8, -42) box(908, y - 8, 22, 104, rgb(80, 180, 120), 8, 38) -- a tick
+		if q < 3 then box(868, y + 8, 22, 56, rgb(80, 180, 120), 8, -42) box(908, y - 8, 22, 104, rgb(80, 180, 120), 8, 38) end -- a tick
 	end
 	box(905, 190, 380, 290, rgb(226, 50, 62), 145, -8) box(905, 190, 350, 260, rgb(255, 253, 246), 130, -8)
 	text("99", 905, 186, 400, 260, 220, rgb(226, 50, 62), -8)
