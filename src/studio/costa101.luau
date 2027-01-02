@@ -316,9 +316,7 @@ function Moves.waves(t)
 		local b, u = set.Sea["Breaker" .. n], (t / 9 + n / 3) % 1
 		b:PivotTo(home[b] * CFrame.new(sin(t * 0.3 + n) * 0.6, 0, 24 * u ^ 1.25))
 		local thick = math.clamp(math.min(u * 5, (1 - u) * 4), 0, 1)
-		for _, d in b:GetDescendants() do
-			if d:IsA("Path2D") then d.Thickness = d:GetAttribute("Thick") * thick end
-		end
+		for _, p in b:GetChildren() do p.Size = Vector3.new(p.Size.X, p.Size.Y, math.max(0.05, p:GetAttribute("Wide") * thick)) end
 	end
 	local swash = set.Sea.Swash
 	swash:PivotTo(home[swash] * CFrame.new(0, 0, 1.5 * sin(t * 0.7) + 0.35 * sin(t * 1.63 + 1)))
@@ -423,7 +421,8 @@ local function porch()
 		for i = 0, 6 do
 			for _, z in { 7.6, -6.6 } do P(m, V(0.4, 2.8, 0.4), 0.7 + i * 2.1, -1.8, z, BEAM, M.Wood) end
 		end
-		for i = 0, 26 do -- lattice under the front edge
+		P(m, V(0.9, 3.2, 0.3), 0.05, -1.7, 8.02, PALE) -- closes the gap under the shared wall
+		for i = 1, 25 do -- lattice under the front edge
 			P(m, V(0.1, 2.5, 0.08), 0.6 + i * 0.5, -1.9, 7.75, PALE, nil, 0, 0, 28)
 			P(m, V(0.1, 2.5, 0.08), 0.6 + i * 0.5, -1.9, 7.68, PALE, nil, 0, 0, -28)
 		end
@@ -765,13 +764,14 @@ local function porch()
 		end, m)
 		for n = 1, 3 do -- a line of foam rolling in
 			section("Breaker" .. n, function(b)
-				local p = P(b, V(120, 0.05, 6), 30, -3.55, -58, WHITE)
-				p.Transparency, p.CastShadow = 1, false
-				local g = gui(p, Enum.NormalId.Top, 14)
-				for k, c in { { 46, 5, rgb(150, 232, 226) }, { 52, 9, WHITE }, { 62, 3, WHITE } } do
-					local pts = {}
-					for i = 0, 40 do pts[i + 1] = { i * 42, c[1] + math.noise(i * 0.37, n * 3.3, k < 3 and 0 or 5) * 34 + math.sin(i * 1.3 + n) * 5 } end
-					curve(g, pts, c[2], c[3]):SetAttribute("Thick", c[2])
+				for i = 0, 35 do
+					local x = -24 + i * 3
+					local z = -58 + math.noise(i * 0.31, n * 3.3) * 5 + math.sin(i * 0.9 + n) * 0.5
+					for k, c in { rgb(140, 226, 222), rgb(252, 255, 253) } do -- a pale edge and the white line on it
+						local p = blob(b, V(4.4, 0.1, k == 1 and 1.9 or rnd(0.5, 0.95)), x, -3.6 + k * 0.03, z - (k == 1 and 0.7 or 0), c, nil, 0, rnd(-9, 9))
+						p.CastShadow = false
+						p:SetAttribute("Wide", p.Size.Z)
+					end
 				end
 				b.WorldPivot = O * C(30, -3.55, -58)
 			end, m)
@@ -855,8 +855,9 @@ local function porch()
 				p.CFrame = w.CFrame * C(0, 0, -0.06)
 			end
 		end
-		for i = 1, 170 do -- stars
-			local a, up, s = rng:NextNumber() * 2 * math.pi, rnd(0.12, 1.2), rnd(2, 5.5) * (i % 9 == 0 and 1.7 or 1)
+		for i = 1, 230 do -- stars, most of them over the sea
+			local sea = i > 110
+			local a, up, s = sea and math.pi + rnd(-0.6, 0.6) or rnd(0, 2 * math.pi), sea and rnd(0.06, 0.62) or rnd(0.12, 1.2), rnd(2, 5.5) * (i % 9 == 0 and 1.7 or 1)
 			local star = P(m, V(s, s, s * 0.2), 0, 0, 0, pick({ WHITE, rgb(255, 236, 200), rgb(200, 220, 255) }), M.Neon)
 			star.CFrame = CFrame.lookAt(O * V(math.sin(a) * math.cos(up) * 1250, math.sin(up) * 1250, math.cos(a) * math.cos(up) * 1250), O.Position) * CFrame.Angles(0, 0, math.pi / 4)
 		end

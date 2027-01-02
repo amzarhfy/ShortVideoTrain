@@ -451,9 +451,9 @@ nell("NellTowel", { { 113601411226442, A.Hat } }, function(m)
 end)
 nell("NellFringe", { NECK, TOP, { 81663202728233, A.Hat } }, function(m)
 	waistband(m, CAST.Nell.legs)
-	fit(m, "16", V3(0, 0, 0.14), V3(1.03, 1.02, 1)) -- both moved back until their own fringe is inside the head
-	fit(m, "Accessory (a)", V3(0.42, 0.2, 0), V3(0.95, 1.06, 1.12))
-	fit(m, "Accessory (Short Chop", V3(0, 0.1, -0.04), V3(1.28, 1, 1.05), 9)
+	fit(m, "16", V3(0, 0, -0.1), V3(1.05, 1.02, 0.96)) -- both moved back until their own fringe is inside the head
+	fit(m, "Accessory (a)", V3(0.33, 0.24, 0), V3(1, 1.06, 1.12))
+	fit(m, "Accessory (Short Chop", V3(0.06, 0.1, 0.07), V3(1.5, 1.05, 1.1), 9)
 end)
 nell("NellWinter", { NECK, TOP, FRINGE, { 8091936595, A.Neck }, { 98989254340993, A.Hat } }, function(m)
 	CAST.Nell.extra(m)
