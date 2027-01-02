@@ -10,11 +10,17 @@ local INK, WHITE = rgb(38, 24, 32), rgb(255, 255, 255)
 -- Units: 800 per stud, origin at the centre of the head, y down. Everything gets the next ZIndex, so later is always on top.
 local PX, PLATE = 800, 1.25
 local z = 0
-local function at(x, y) return UDim2.fromOffset(PLATE * PX / 2 + x, PLATE * PX / 2 + y) end
-local function oval(g, x, y, w, h, color, clear, pos)
+-- place() moves and scales whatever is drawn next around the point cx, cy (smaller eyes, a lower mouth); place() without numbers ends it.
+local K, MX, MY0 = 1, 0, 0
+local function place(cx, cy, dx, dy, k)
+	K = k or 1
+	MX, MY0 = (cx or 0) * (1 - K) + (dx or 0), (cy or 0) * (1 - K) + (dy or 0)
+end
+local function at(x, y) return UDim2.fromOffset(PLATE * PX / 2 + x * K + MX, PLATE * PX / 2 + y * K + MY0) end
+local function oval(g, x, y, w, h, color, clear, pos) -- pos = place inside a clip frame
 	z += 1
 	local f = Instance.new("Frame")
-	f.AnchorPoint, f.Position, f.Size = Vector2.new(0.5, 0.5), pos or at(x, y), UDim2.fromOffset(w, h)
+	f.AnchorPoint, f.Position, f.Size = Vector2.new(0.5, 0.5), if pos then UDim2.fromOffset(pos.X.Offset * K, pos.Y.Offset * K) else at(x, y), UDim2.fromOffset(w * K, h * K)
 	f.BackgroundColor3, f.BackgroundTransparency, f.BorderSizePixel, f.ZIndex = color, clear or 0, 0, z
 	local c = Instance.new("UICorner")
 	c.CornerRadius, c.Parent = UDim.new(1, 0), f
@@ -24,16 +30,17 @@ end
 -- Curve through the control point's pull, with round ends. o = clip frame's corner, when drawing inside one.
 local function stroke(g, x0, y0, cx, cy, x1, y1, thick, color, o)
 	z += 1
-	local p, k = Instance.new("Path2D"), 2 / 3
-	local function pos(x, y) return if o then UDim2.fromOffset(x - o.X, y - o.Y) else at(x, y) end
-	p.Thickness, p.Color3, p.ZIndex = thick, color or INK, z
+	local p, k = Instance.new("Path2D"), 2 / 3 * K
+	local function inside(x, y) return if o then UDim2.fromOffset(x - o.X, y - o.Y) else nil end
+	local function pos(x, y) return if o then UDim2.fromOffset((x - o.X) * K, (y - o.Y) * K) else at(x, y) end
+	p.Thickness, p.Color3, p.ZIndex = thick * K, color or INK, z
 	p:SetControlPoints({
 		Path2DControlPoint.new(pos(x0, y0), UDim2.new(), UDim2.fromOffset((cx - x0) * k, (cy - y0) * k)),
 		Path2DControlPoint.new(pos(x1, y1), UDim2.fromOffset((cx - x1) * k, (cy - y1) * k), UDim2.new()),
 	})
 	p.Parent = g
-	oval(g, 0, 0, thick, thick, color or INK, 0, pos(x0, y0))
-	oval(g, 0, 0, thick, thick, color or INK, 0, pos(x1, y1))
+	oval(g, x0, y0, thick, thick, color or INK, 0, inside(x0, y0))
+	oval(g, x1, y1, thick, thick, color or INK, 0, inside(x1, y1))
 end
 -- A line that starts thick and ends in a point.
 local function taper(g, x0, y0, cx, cy, x1, y1, thick, color)
@@ -82,16 +89,6 @@ local function gem(g, o, cx, cy, k, c, dull)
 	put(w * 0.22, h * 0.2, w * 0.13, h * 0.12, WHITE)
 end
 
--- A layer that moves and scales what is drawn on it around the point cx, cy: smaller eyes, a lower mouth.
-local function layer(g, cx, cy, dx, dy, k)
-	if dx == 0 and dy == 0 and k == 1 then return g end
-	local f, u, half = Instance.new("Frame"), Instance.new("UIScale"), PLATE * PX / 2
-	f.BackgroundTransparency, f.Size = 1, UDim2.fromOffset(half * 2, half * 2)
-	f.Position = UDim2.fromOffset((half + cx) * (1 - k) + dx, (half + cy) * (1 - k) + dy)
-	u.Scale, u.Parent, f.Parent = k, f, g
-	return f
-end
-
 -- kind: open, half, wide, aside, down, shut, happy; plain = no wing of lashes
 local function eye(g, s, kind, c, dull, girl, plain)
 	local x, y = s * EX, EY
@@ -111,7 +108,7 @@ local function eye(g, s, kind, c, dull, girl, plain)
 	-- white of the eye and the iris, cut off flat by the lid
 	z += 1
 	local clip = Instance.new("Frame")
-	clip.BackgroundTransparency, clip.ClipsDescendants, clip.Position, clip.Size = 1, true, at(o.X, o.Y), UDim2.fromOffset(half * 2, bottom - top + 8)
+	clip.BackgroundTransparency, clip.ClipsDescendants, clip.Position, clip.Size = 1, true, at(o.X, o.Y), UDim2.fromOffset(half * 2 * K, (bottom - top + 8) * K)
 	clip.Parent = g
 	oval(clip, 0, 0, half * 1.94, EH * (if kind == "wide" then 1.24 else 1.1), rgb(250, 246, 250), 0, UDim2.fromOffset(half, y - o.Y))
 	gem(clip, o, x + (if kind == "aside" then 30 else 0), y + (if kind == "down" then 20 else 0), k, c, dull)
@@ -235,16 +232,20 @@ local function drawFaces(m, o)
 			if f[5] > 0 then soft(g, s * 268, 120, 190, 104, rgb(255, 104, 112), f[5] * 0.8 * (o.blush or 1)) end
 			if not dull then soft(g, s * 282, 96, 74, 34, WHITE, 0.55) end -- shine on the cheek
 			if f[5] >= 0.85 and not o.age then for i = -1, 1 do stroke(g, s * 268 + i * 26 - 7, 134, s * 268 + i * 26, 124, s * 268 + i * 26 + 7, 112, 5, rgb(232, 92, 104)) end end
-			local e = layer(g, s * EX, EY, s * (o.eyeX or 0), eyeY, k)
-			eye(e, s, if o.tired and kind == "open" then "half" else kind, iris, dull, o.girl, o.plain)
+			place(s * EX, EY, s * (o.eyeX or 0), eyeY, k)
+			eye(g, s, if o.tired and kind == "open" then "half" else kind, iris, dull, o.girl, o.plain)
 			if f[6] then -- a tear on the lower lid
 				oval(g, s * (EX + 30), EY + 104, 42, 54, rgb(96, 168, 226))
 				oval(g, s * (EX + 30), EY + 103, 32, 44, rgb(190, 230, 255))
 				oval(g, s * (EX + 30) - 6, EY + 94, 11, 16, WHITE)
 			end
+			place()
 		end
-		brows(layer(g, 0, 0, 0, browY, 1), f[2], o.browColor, o.browThick)
-		mouth(layer(g, 0, 0, 0, mouthY, 1), mth)
+		place(0, 0, 0, browY)
+		brows(g, f[2], o.browColor, o.browThick)
+		place(0, 0, 0, mouthY)
+		mouth(g, mth)
+		place()
 		if f[7] then drop(g, -322, 168, 1) drop(g, 338, 40, 0.8) drop(g, 300, 214, 0.7) end
 		g.Parent = folder
 	end
@@ -359,6 +360,10 @@ CAST.Mother101 = {
 	girl = true, iris = rgb(112, 132, 76), browColor = rgb(122, 112, 112), browThick = 15, browY = 22,
 	eyeSize = 0.8, eyeX = -4, mouthY = 24, age = 2, blush = 0.7,
 	faces = ELDER,
+	extra = function(m)
+		tint(m, "Flower Cardigan", rgb(214, 232, 206))
+		hang(m, "Accessory (ChapeuPalha", m.UpperTorso, CF(0, 0.1, 0.85) * CFrame.Angles(math.rad(-98), 0, 0), 1)
+	end,
 }
 CAST.Teacher101 = {
 	skin = rgb(246, 206, 178), torso = WHITEISH, arms = rgb(246, 206, 178), legs = rgb(84, 62, 56), shoes = rgb(60, 44, 44),

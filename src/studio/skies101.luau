@@ -423,7 +423,7 @@ function FX.firework(folder, o)
 	for _, m in o.mirror or {} do
 		for i = 1, m.count or 14 do
 			local b, a0, a1 = beam(folder, hubOf(folder), 1)
-			b.FaceCamera, b.Segments, b.Brightness = false, 1, 1.4
+			b.FaceCamera, b.Segments, b.Brightness = false, 6, 1.2
 			table.insert(mirrors, { b = b, a0 = a0, a1 = a1, u = (i - 0.5) / (m.count or 14), m = m, seed = r:NextNumber(0, 99) })
 		end
 	end
@@ -517,7 +517,7 @@ function FX.sea(folder, o)
 	local eyeZ = o.eyeZ or 30
 	for i = 1, o.count or 110 do
 		local b, a0, a1 = beam(folder, hubOf(folder), 1)
-		b.Segments, b.Brightness, b.Color = 1, 1, ColorSequence.new(o.color or rgb(120, 150, 255))
+		b.Segments, b.Brightness, b.Color = 6, 1, ColorSequence.new(o.color or rgb(120, 150, 255))
 		b.FaceCamera = false
 		local u = (i - 0.5) / (o.count or 110)
 		local z = o.z0 + (o.z1 - o.z0) * u ^ 2

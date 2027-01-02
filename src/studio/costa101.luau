@@ -332,35 +332,35 @@ local function porch()
 
 	section("Deck", function(m)
 		for i = 0, 22 do -- planks along the porch
-			P(m, V(13.66, 0.3, 0.64), 7.15, -0.15, 7.6 - i * 0.66, WOOD:Lerp(WOOD2, rnd(0, 1)), M.WoodPlanks)
+			P(m, V(13.66, 0.3, 0.64), 7.15, -0.15, 7.6 - i * 0.66, WOOD:Lerp(WOOD2, rnd(0, 1)), M.Wood)
 		end
 		P(m, V(13.6, 0.1, 15), 7.15, -0.32, 0.4, rgb(120, 78, 58))
-		P(m, V(13.9, 0.7, 0.3), 7.2, -0.4, 8.05, PALE, M.Wood)
+		P(m, V(13.9, 0.7, 0.3), 7.2, -0.4, 8.05, PALE, nil)
 		for i = 0, 6 do
 			for _, z in { 7.6, -6.6 } do P(m, V(0.4, 2.8, 0.4), 0.7 + i * 2.1, -1.8, z, BEAM, M.Wood) end
 		end
 		for i = 0, 26 do -- lattice under the front edge
-			P(m, V(0.1, 2.5, 0.08), 0.6 + i * 0.5, -1.9, 7.75, PALE, M.Wood, 0, 0, 28)
-			P(m, V(0.1, 2.5, 0.08), 0.6 + i * 0.5, -1.9, 7.68, PALE, M.Wood, 0, 0, -28)
+			P(m, V(0.1, 2.5, 0.08), 0.6 + i * 0.5, -1.9, 7.75, PALE, nil, 0, 0, 28)
+			P(m, V(0.1, 2.5, 0.08), 0.6 + i * 0.5, -1.9, 7.68, PALE, nil, 0, 0, -28)
 		end
 		P(m, V(13.6, 2.8, 0.1), 7.15, -1.8, 7.2, rgb(110, 88, 92))
 		P(m, V(13.6, 2.8, 0.1), 7.15, -1.8, -6.3, rgb(110, 88, 92))
 	end)
 	section("Rail", function(m)
 		for _, x in { 0.5, 4.9, 9.4, 13.8 } do
-			P(m, V(0.34, 3, 0.34), x, 1.5, -7, PALE, M.Wood)
+			P(m, V(0.34, 3, 0.34), x, 1.5, -7, PALE, nil)
 			blob(m, V(0.44, 0.44, 0.44), x, 3.14, -7, TEAL)
 		end
-		P(m, V(13.4, 0.16, 0.3), 7.15, 2.78, -7, PALE, M.Wood)
-		P(m, V(13.4, 0.1, 0.12), 7.15, 0.4, -7, PALE, M.Wood)
-		for i = 0, 29 do if i % 10 ~= 0 then P(m, V(0.09, 2.3, 0.09), 0.5 + i * 0.443, 1.6, -7, PALE, M.Wood) end end
+		P(m, V(13.4, 0.16, 0.3), 7.15, 2.78, -7, PALE, nil)
+		P(m, V(13.4, 0.1, 0.12), 7.15, 0.4, -7, PALE, nil)
+		for i = 0, 29 do if i % 10 ~= 0 then P(m, V(0.09, 2.3, 0.09), 0.5 + i * 0.443, 1.6, -7, PALE, nil) end end
 	end)
 	section("Roof", function(m) -- open beams with flowers, so that the sun comes in
-		for _, x in { 0.62, 13.72 } do P(m, V(0.4, 9.6, 0.4), x, 4.8, 5.6, PALE, M.Wood) end
-		for _, x in { 0.62, 13.72 } do P(m, V(0.36, 6.6, 0.36), x, 6.3, -7, PALE, M.Wood) end
-		for _, z in { 5.6, -7 } do P(m, V(14.2, 0.5, 0.4), 7.4, 9.7, z, PALE, M.Wood) end
+		for _, x in { 0.62, 13.72 } do P(m, V(0.4, 9.6, 0.4), x, 4.8, 5.6, PALE, nil) end
+		for _, x in { 0.62, 13.72 } do P(m, V(0.36, 6.6, 0.36), x, 6.3, -7, PALE, nil) end
+		for _, z in { 5.6, -7 } do P(m, V(14.2, 0.5, 0.4), 7.4, 9.7, z, PALE, nil) end
 		for i = 0, 10 do
-			local s = P(m, V(0.2, 0.34, 14.6), 0.8 + i * 1.3, 10.05, -0.7, PALE, M.Wood)
+			local s = P(m, V(0.2, 0.34, 14.6), 0.8 + i * 1.3, 10.05, -0.7, PALE, nil)
 			s.CastShadow = false
 		end
 		for i = 0, 15 do P(m, V(13.8, 0.06, 0.34), 7.4, 10.26, -7 + i * 0.5, rgb(240, 208, 150), M.Fabric).CastShadow = false end -- reed mat over the back half
@@ -370,15 +370,18 @@ local function porch()
 			local x = 3.6 + i * 0.68
 			bush(m, rnd(1.8, 2.8), rnd(0.8, 1.5), 1.1, x, front and 9.7 or 9.3, front and 5.6 or -7, i % 3 == 0 and pick(LEAF) or pick(PINK))
 		end
-		for i = 0, 26 do -- hanging trails
-			local x, z, l = rnd(3.4, 13.8), i % 2 == 0 and 5.7 or -6.9, rnd(0.5, 1.9)
-			bar(m, V(x, 9.5, z), V(x + rnd(-0.15, 0.15), 9.5 - l, z), 0.05, LEAF[1])
-			for k = 1, 4 do blob(m, V(0.26, 0.22, 0.16), x + rnd(-0.14, 0.14), 9.5 - l * k / 4, z + 0.05, k == 4 and PINK[2] or pick({ LEAF[1], LEAF[2], PINK[1], PINK[3] }), nil, 0, 0, rnd(0, 90)) end
+		for i = 0, 21 do -- hanging trails: leaves, then flowers
+			local x, z, l = rnd(3.4, 13.8), i % 2 == 0 and 5.7 or -6.9, rnd(0.7, 2)
+			bar(m, V(x, 9.6, z), V(x, 9.6 - l, z), 0.04, LEAF[3])
+			for k = 1, math.floor(l * 5) do
+				local pink, side = k > l * 2.6, k % 2 * 2 - 1
+				blob(m, V(pink and 0.2 or 0.15, pink and 0.24 or 0.32, 0.08), x + side * 0.09, 9.6 - k / 5, z + rnd(-0.06, 0.06), pink and pick(PINK) or pick(LEAF), nil, rnd(-30, 30), 0, side * (pink and 30 or 48))
+			end
 		end
 	end)
 	section("Panel", function(m) -- a bit of white wall for the clock, the calendar and the jar
-		for i = 0, 3 do P(m, V(0.68, 8.9, 0.2), 0.68 + i * 0.7, 4.75, -6.7, rgb(255, 248, 236):Lerp(rgb(238, 226, 206), rnd(0, 1)), M.Wood) end
-		P(m, V(2.9, 0.16, 0.3), 1.73, 9.1, -6.66, TEAL, M.Wood)
+		for i = 0, 3 do P(m, V(0.68, 8.9, 0.2), 0.68 + i * 0.7, 4.75, -6.7, rgb(255, 248, 236):Lerp(rgb(238, 226, 206), rnd(0, 1)), nil) end
+		P(m, V(2.9, 0.16, 0.3), 1.73, 9.1, -6.66, TEAL, nil)
 		P(m, V(1.1, 0.1, 0.62), 2.45, 3.9, -6.3, BEAM, M.Wood) -- shelf for the jar
 		for _, x in { 2.1, 2.8 } do P(m, V(0.08, 0.3, 0.3), x, 3.7, -6.45, BEAM, M.Wood) end
 		for i = 0, 2 do -- shells on a string
@@ -414,10 +417,10 @@ local function porch()
 	end)
 
 	section("Shelf", function(m) -- the long low shelf the row of books stands on
-		P(m, V(7.5, 0.14, 1), 7.35, 1.22, -6.1, TEAL, M.Wood)
-		P(m, V(7.3, 0.1, 0.9), 7.35, 0.3, -6.1, TEAL, M.Wood)
-		for _, x in { 3.7, 7.35, 11 } do P(m, V(0.14, 1.2, 0.9), x, 0.6, -6.1, TEAL:Lerp(WHITE, 0.15), M.Wood) end
-		P(m, V(0.14, 0.9, 0.8), 10.95, 1.74, -6.1, CLAY, M.Wood) -- bookend
+		P(m, V(7.5, 0.14, 1), 7.35, 1.22, -6.1, TEAL, nil)
+		P(m, V(7.3, 0.1, 0.9), 7.35, 0.3, -6.1, TEAL, nil)
+		for _, x in { 3.7, 7.35, 11 } do P(m, V(0.14, 1.2, 0.9), x, 0.6, -6.1, TEAL:Lerp(WHITE, 0.15), nil) end
+		P(m, V(0.14, 0.9, 0.8), 10.95, 1.74, -6.1, CLAY, nil) -- bookend
 		blob(m, V(0.6, 0.5, 0.5), 4.6, 0.6, -6, rgb(255, 214, 196)) -- shells, a conch, a starfish and a boat below
 		blob(m, V(0.34, 0.3, 0.3), 5.05, 0.5, -5.9, rgb(255, 240, 220))
 		P(m, V(1.3, 0.5, 0.7), 6.2, 0.62, -6.1, rgb(236, 200, 140), M.Fabric)
@@ -444,13 +447,13 @@ local function porch()
 		P(m, V(0.8, 0.02, 1), 8.1, 2.71, 0.7, rgb(255, 250, 236), nil, 0, -6)
 	end)
 	section("Chair", function(m)
-		P(m, V(1.7, 0.16, 1.6), 8.3, 1.42, -1.2, CORAL, M.Wood)
+		P(m, V(1.7, 0.16, 1.6), 8.3, 1.42, -1.2, CORAL, nil)
 		P(m, V(1.5, 0.1, 1.4), 8.3, 1.52, -1.2, rgb(255, 236, 200), M.Fabric)
 		for _, x in { 7.58, 9.02 } do
-			P(m, V(0.18, 1.4, 0.18), x, 0.7, -0.5, CORAL, M.Wood)
-			P(m, V(0.18, 3.1, 0.18), x, 1.55, -1.92, CORAL, M.Wood)
+			P(m, V(0.18, 1.4, 0.18), x, 0.7, -0.5, CORAL, nil)
+			P(m, V(0.18, 3.1, 0.18), x, 1.55, -1.92, CORAL, nil)
 		end
-		for i = 0, 2 do P(m, V(1.3, 0.24, 0.1), 8.3, 2.1 + i * 0.42, -1.92, CORAL, M.Wood) end
+		for i = 0, 2 do P(m, V(1.3, 0.24, 0.1), 8.3, 2.1 + i * 0.42, -1.92, CORAL, nil) end
 		m.WorldPivot = O * C(8.3, 0, -2.01)
 	end)
 	section("DeskLamp", function(m)
@@ -463,7 +466,7 @@ local function porch()
 		m.WorldPivot = O * C(10.1, 2.7, 0.5)
 	end)
 	section("Books", function(m)
-		for s, k in { { 6.9, 0.45, 5 }, { 9.4, 1.5, 4 }, { 6.75, 1.45, 0 } } do
+		for s, k in { { 6.9, 0.45, 5 }, { 9.85, 1.5, 4 }, { 6.75, 1.45, 0 } } do
 			if k[3] > 0 then
 				section("Pile" .. s, function(p)
 					for i = 0, k[3] - 1 do
@@ -518,7 +521,7 @@ local function porch()
 		for i = 0, 8 do P(m, V(0.5, 0.04, 4), 2.9 + (i - 4) * 0.5, 0.02, 0.2, i % 2 == 0 and rgb(255, 238, 208) or i % 4 == 1 and TEAL:Lerp(WHITE, 0.3) or rgb(250, 168, 144), M.Fabric) end
 	end)
 	section("Lanterns", function(m)
-		for i, k in { { 2.6, -5.2, 7.9 }, { 5.4, -6.2, 7.3 }, { 8.6, -6.2, 8 }, { 11.6, -5.6, 7.2 }, { 4.2, 4.6, 8.6 }, { 10.4, 4.6, 8.7 } } do
+		for i, k in { { 3.9, -5.4, 8 }, { 6.2, -6.2, 7.2 }, { 8.6, -6.2, 8 }, { 11.6, -5.6, 7.2 }, { 4.2, 4.6, 8.6 }, { 10.4, 4.6, 8.7 } } do
 			local x, z, y = k[1], k[2], k[3]
 			bar(m, V(x, 10, z), V(x, y + 0.5, z), 0.04, INK)
 			blob(m, V(0.9, 1, 0.9), x, y, z, rgb(246, 232, 208)).Name = "Bulb"
@@ -545,12 +548,12 @@ local function porch()
 
 	---------------- the house on the right
 	section("House", function(m)
-		local WALL = rgb(255, 246, 232)
+		local WALL = rgb(255, 230, 196)
 		P(m, V(0.4, 10.2, 1.2), 14.1, 5.1, -2.2, WALL, M.Plaster)
 		P(m, V(0.4, 10.2, 5.4), 14.1, 5.1, 5.3, WALL, M.Plaster)
 		P(m, V(0.4, 3.2, 4.2), 14.1, 8.6, 0.5, WALL, M.Plaster)
-		for _, z in { -1.72, 2.72 } do P(m, V(0.56, 7.3, 0.3), 14.05, 3.65, z, TEAL, M.Wood) end
-		P(m, V(0.56, 0.34, 4.74), 14.05, 7.2, 0.5, TEAL, M.Wood)
+		for _, z in { -1.72, 2.72 } do P(m, V(0.56, 7.3, 0.3), 14.05, 3.65, z, TEAL, nil) end
+		P(m, V(0.56, 0.34, 4.74), 14.05, 7.2, 0.5, TEAL, nil)
 		P(m, V(12, 13.2, 0.4), 20.1, 3.5, -2.8, WALL, M.Plaster) -- towards the sea
 		P(m, V(0.4, 13.2, 10.8), 26, 3.5, 2.6, WALL, M.Plaster)
 		P(m, V(12, 13.2, 0.4), 20.1, 3.5, 8, WALL, M.Plaster)
@@ -569,30 +572,31 @@ local function porch()
 			P(m, V(2, 2.6, 0.1), x, 5.6, -3.02, rgb(146, 206, 222), M.SmoothPlastic)
 			P(m, V(0.12, 2.6, 0.14), x, 5.6, -3.06, WHITE)
 			P(m, V(2, 0.12, 0.14), x, 5.6, -3.06, WHITE)
-			for s = -1, 1, 2 do P(m, V(0.9, 2.8, 0.14), x + s * 1.5, 5.6, -3.08, TEAL, M.Wood) end
+			for s = -1, 1, 2 do P(m, V(0.9, 2.8, 0.14), x + s * 1.5, 5.6, -3.08, TEAL, nil) end
 			P(m, V(2.6, 0.5, 0.6), x, 4, -3.2, CLAY)
 			bush(m, 2.8, 1, 1, x, 4.1, -3.2, pick({ rgb(255, 152, 186), rgb(250, 200, 96) }))
 		end
 		bush(m, 4, 3.4, 1.6, 24.4, 6.8, -3, rgb(248, 122, 168))
 	end)
 	section("HouseDoor", function(m)
-		P(m, V(0.2, 6.96, 4.1), 14.1, 3.52, 0.5, TEAL:Lerp(WHITE, 0.1), M.Wood)
-		for _, y in { 1.7, 5 } do P(m, V(0.26, y < 2 and 2.2 or 3, 3), 14.1, y, 0.5, TEAL:Lerp(WHITE, 0.28), M.Wood) end
+		P(m, V(0.2, 6.96, 4.1), 14.1, 3.52, 0.5, TEAL:Lerp(WHITE, 0.1), nil)
+		for _, y in { 1.7, 5 } do P(m, V(0.26, y < 2 and 2.2 or 3, 3), 14.1, y, 0.5, TEAL:Lerp(WHITE, 0.28)) end
+		for i = -2, 2 do P(m, V(0.28, 2.9, 0.05), 14.1, 5, 0.5 + i * 0.5, TEAL) end
 		for s = -1, 1, 2 do blob(m, V(0.26, 0.26, 0.26), 14.1 + s * 0.24, 3.3, 2.1, rgb(250, 200, 96)) end
 		m.WorldPivot = O * C(14.1, 0, -1.55)
 	end)
 	section("Steps", function(m)
 		P(m, V(4.1, 0.3, 4.2), 16, -0.15, -5.1, WOOD, M.WoodPlanks)
 		for i = 1, 6 do
-			P(m, V(3.8, 0.2, 1.16), 16, -i * 0.5 - 0.1, -6.7 - i * 1.05, WOOD:Lerp(WOOD2, rnd(0, 1)), M.WoodPlanks)
-			P(m, V(3.7, 0.36, 0.1), 16, -i * 0.5 + 0.2, -6.3 - i * 1.05, PALE, M.Wood)
+			P(m, V(3.8, 0.2, 1.16), 16, -i * 0.5 - 0.1, -6.7 - i * 1.05, WOOD:Lerp(WOOD2, rnd(0, 1)), M.Wood)
+			P(m, V(3.7, 0.36, 0.1), 16, -i * 0.5 + 0.2, -6.3 - i * 1.05, PALE, nil)
 		end
 		for s = -1, 1, 2 do
-			bar(m, V(16 + s * 1.95, -0.3, -7), V(16 + s * 1.95, -3.4, -13.4), 0.24, PALE, M.Wood, 0.5)
+			bar(m, V(16 + s * 1.95, -0.3, -7), V(16 + s * 1.95, -3.4, -13.4), 0.24, PALE, nil, 0.5)
 			local last
 			for i = 0, 3 do
 				local y, z = -i * 1.02, -7.2 - i * 2.1
-				P(m, V(0.24, 3, 0.24), 16 + s * 2.06, y + 0.9, z, PALE, M.Wood)
+				P(m, V(0.24, 3, 0.24), 16 + s * 2.06, y + 0.9, z, PALE, nil)
 				blob(m, V(0.34, 0.34, 0.34), 16 + s * 2.06, y + 2.5, z, TEAL)
 				local top = V(16 + s * 2.06, y + 2.1, z)
 				if last then
@@ -603,8 +607,8 @@ local function porch()
 				last = top
 			end
 		end
-		P(m, V(0.24, 3, 0.24), 18, 1.5, -3.3, PALE, M.Wood)
-		P(m, V(0.12, 0.14, 4), 18, 2.8, -5.2, PALE, M.Wood)
+		P(m, V(0.24, 3, 0.24), 18, 1.5, -3.3, PALE, nil)
+		P(m, V(0.12, 0.14, 4), 18, 2.8, -5.2, PALE, nil)
 		pot(m, 0.9, 17.3, 0, -3.5, CLAY, "bush", rgb(255, 152, 186))
 	end)
 
@@ -613,7 +617,7 @@ local function porch()
 		P(m, V(x1 - x0, 1, 86), (x0 + x1) / 2, -3.5, 17.5, SAND, M.Sand)
 		P(m, V(x1 - x0, 1, 22), (x0 + x1) / 2, -4.8, -36.42, SAND, M.Sand, -6.8) -- slopes under the water
 	end
-	local STOPS = { { 24, rgb(176, 240, 224) }, { 38, rgb(118, 226, 216) }, { 62, rgb(64, 200, 214) }, { 120, rgb(38, 162, 214) }, { 300, rgb(38, 128, 206) }, { 900, rgb(66, 138, 212) }, { 2100, rgb(120, 180, 226) } }
+	local STOPS = { { 24, rgb(164, 226, 208) }, { 38, rgb(112, 208, 198) }, { 62, rgb(62, 180, 192) }, { 120, rgb(38, 148, 192) }, { 300, rgb(40, 118, 186) }, { 900, rgb(66, 138, 212) }, { 2100, rgb(120, 180, 226) } }
 	local function water(m, x0, x1) -- bands of colour that get longer with the distance, so that they look equally thin
 		local d = 27
 		while d < 2050 do
@@ -656,13 +660,13 @@ local function porch()
 		for i = 1, 6 do bush(m, 3, 1.9, 2, 1.6 + i * 2.1, -3.1, 9, i % 2 == 0 and rgb(140, 178, 232) or nil) end
 	end)
 	section("Bench", function(m)
-		for i = 0, 3 do P(m, V(5, 0.14, 0.38), 12, -1.57, -23.35 - i * 0.43, rgb(244, 236, 220), M.Wood) end
-		for i = 0, 2 do P(m, V(5, 0.34, 0.12), 12, -0.9 + i * 0.46, -23.06 + i * 0.07, rgb(244, 236, 220), M.Wood) end
+		for i = 0, 3 do P(m, V(5, 0.14, 0.38), 12, -1.57, -23.35 - i * 0.43, rgb(244, 236, 220), nil) end
+		for i = 0, 2 do P(m, V(5, 0.34, 0.12), 12, -0.9 + i * 0.46, -23.06 + i * 0.07, rgb(244, 236, 220), nil) end
 		for s = -1, 1, 2 do
-			P(m, V(0.24, 1.4, 1.7), 12 + s * 2.1, -2.34, -23.95, TEAL, M.Wood)
-			P(m, V(0.24, 1.9, 0.2), 12 + s * 2.1, -0.8, -22.98, TEAL, M.Wood, 6)
-			P(m, V(0.3, 0.14, 1.6), 12 + s * 2.3, -0.7, -23.95, TEAL, M.Wood)
-			P(m, V(0.2, 0.8, 0.2), 12 + s * 2.3, -1.1, -24.6, TEAL, M.Wood)
+			P(m, V(0.24, 1.4, 1.7), 12 + s * 2.1, -2.34, -23.95, TEAL, nil)
+			P(m, V(0.24, 1.9, 0.2), 12 + s * 2.1, -0.8, -22.98, TEAL, nil, 6)
+			P(m, V(0.3, 0.14, 1.6), 12 + s * 2.3, -0.7, -23.95, TEAL, nil)
+			P(m, V(0.2, 0.8, 0.2), 12 + s * 2.3, -1.1, -24.6, TEAL, nil)
 		end
 	end)
 	section("Sea", function(m)

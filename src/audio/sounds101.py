@@ -9,7 +9,7 @@ import wave
 import numpy as np
 
 import sounds005
-from sounds005 import DIR, SR, band, decay, drift, high, knock, loop, low, noise, put, room, t, unit
+from sounds005 import DIR, SR, band, decay, drift, high, loop, low, noise, put, room, t, unit
 
 TONIC = 60       # every sound with a pitch is made of these notes, so that nothing fights the music
 SCALE = (0, 2, 4, 7, 9)
@@ -37,6 +37,12 @@ def kalimba(f, secs=1.2, rate=5.0):
 
 def marimba(f, secs=0.7):
     return sine(f, secs) * decay(secs, 9, 0.003) + 0.35 * sine(3.9 * f, secs) * decay(secs, 30, 0.002) + 0.3 * low(noise(secs), 700) * decay(secs, 90)
+
+
+def thud(f, body=1.0):
+    """Something lands. The overtones and the breath of air are what a phone speaker can play."""
+    d = 0.22
+    return (sum(sine(f * m, d) * g for m, g in ((1, 0.8), (2.1, 0.7), (3.3, 0.45))) * decay(d, 27) + band(noise(d), 220, 1500, 1) * decay(d, 42) * 1.5) * body
 
 
 def tune(notes, secs, voice=kalimba):
@@ -134,7 +140,7 @@ def amb_sea_evening():
 
 def amb_cosy():
     """A small room with soft things in it, and a clock somewhere."""
-    out = air(90, 330, 0.3) * slow(6, 0.7, 1) + air(300, 1200, 0.03)
+    out = air(140, 700, 0.2) * slow(6, 0.7, 1)
     for i in range(LOOP):
         put(out, pan(marimba(520 if i % 2 else 430, 0.12), 0.62), i + 0.2, 0.05)
     return out
@@ -158,7 +164,7 @@ def amb_hall():
     wet = room(x, 1.6, 0.45, 3500)[:int((LOOP + 1.5) * SR)]
     out = loop(wet) + air(100, 500, 0.16)
     for i in range(LOOP):
-        put(out, pan(knock(330, 0.5), 0.5), i + 0.1, 0.10)
+        put(out, pan(thud(330, 0.5), 0.5), i + 0.1, 0.10)
     return out
 
 
@@ -168,11 +174,11 @@ def amb_kitchen():
         d = rng.uniform(0.07, 0.15)
         f = rng.uniform(2300, 3300)
         return glide(f * (1 + 0.18 * np.sin(np.pi * t(d) / d * rng.choice((1, 2))))) * hump(d)
-    out = air(110, 600, 0.10) + drops(lambda: drop_water(170, 420), 420, 0.30)
+    out = air(140, 1500, 0.16) + drops(lambda: drop_water(170, 420), 420, 0.30)
     song = np.zeros((int((LOOP + 1.5) * SR), 2))
     for at in (1.0, 5.2, 9.9, 14.1, 20.4):
         for i in range(int(rng.integers(3, 6))):
-            put(song, pan(bird(), 0.75), at + i * 0.19, 0.05)
+            put(song, pan(bird(), 0.75), at + i * 0.19, 0.11)
     return out + loop(song)
 
 
@@ -206,9 +212,9 @@ def amb_party():
 def burst(size=1.0, dark=2200):
     """One firework opening: a round boom, then air, then sparks."""
     d = 2.4
-    x = np.tanh(1.6 * glide(62 + 90 * np.exp(-t(d) * 14))) * decay(d, 4.5, 0.004) * size
-    x += low(noise(d), dark) * decay(d, 7, 0.004) * 1.1 + band(noise(d), 200, 900) * decay(d, 2.6, 0.03) * 0.5
-    return x
+    fall = np.cumsum(2 * np.pi * (70 + 100 * np.exp(-t(d) * 14)) / SR)
+    x = high(np.tanh(1.5 * (np.sin(fall) + 0.7 * np.sin(2 * fall) + 0.5 * np.sin(3 * fall))), 90) * decay(d, 5.5, 0.004) * size * 0.7
+    return x + band(noise(d), 160, dark, 1) * decay(d, 6, 0.004) * 1.5 + band(noise(d), 250, 1100) * decay(d, 2.6, 0.03) * 0.9
 
 
 def spark():
@@ -275,7 +281,7 @@ def gullmail():
     """The app's own sound, which comes back through the whole film: two warm notes going up, and a hint of a gull."""
     x = tune([(0, 3, 0, 0.8), (0.13, 5, 0, 1.0), (0.13, 5, 1, 0.25)], 1.6)
     put(x, low(gull_small(), 2400), 0.2, 0.07)
-    return room(x, 1.1, 0.22, 5000)
+    return x
 
 
 def buzz():
@@ -314,7 +320,7 @@ def swipe_stop():
     """All those pictures stop dead."""
     x = sweep(0.18, 2600, 500) * 0.8
     x = np.append(x, empty(0.3))
-    put(x, knock(210), 0.15, 1.1)
+    put(x, thud(210), 0.15, 1.1)
     return x
 
 
@@ -339,7 +345,7 @@ def phone_slide():
     d = 0.75
     x = band(noise(d), 300, 1900, 1) * np.linspace(1, 0.35, int(d * SR)) ** 1.5 * (0.7 + 0.3 * drift(d, 0.05, 0, 1)) * np.minimum(1, t(d) / 0.03)
     x = np.append(x, empty(0.25))
-    put(x, knock(160), d - 0.02, 0.9)
+    put(x, thud(160), d - 0.02, 0.9)
     return x
 
 
@@ -370,7 +376,7 @@ def pages():
 
 
 def book_slam():
-    x = knock(105, 1.2)
+    x = thud(105, 1.2)
     return np.append(x + band(noise(0.22), 300, 1800) * decay(0.22, 40) * 0.9, empty(0.15))
 
 
@@ -379,7 +385,7 @@ def books_fall():
     x = empty(1.5)
     put(x, sweep(0.45, 400, 1600), 0, 0.5)
     for at in np.sort(rng.uniform(0.25, 1.05, 9)):
-        put(x, knock(rng.uniform(85, 190)), at, rng.uniform(0.4, 1))
+        put(x, thud(rng.uniform(85, 190)), at, rng.uniform(0.4, 1))
     put(x, page(), 0.9, 0.5)
     return x
 
@@ -388,9 +394,9 @@ def dominoes():
     """A row of books goes down, faster and faster, and the last one lands."""
     x, at, step = empty(2.1), 0.0, 0.17
     for i in range(14):
-        put(x, knock(190 + 14 * i, 0.9) + np.append(marimba(430 + 24 * i, 0.15) * 0.35, empty(0.07)), at, 0.6 + 0.02 * i)
+        put(x, thud(190 + 14 * i, 0.9) + np.append(marimba(430 + 24 * i, 0.15) * 0.35, empty(0.07)), at, 0.6 + 0.02 * i)
         at, step = at + step, step * 0.93
-    put(x, knock(80, 1.3), at + 0.08, 1.1)
+    put(x, thud(80, 1.3), at + 0.08, 1.1)
     return x
 
 
@@ -469,7 +475,7 @@ def springs():
     """She lands on the bed, and bounces twice more."""
     x = empty(1.5)
     for at, g in ((0, 1), (0.42, 0.6), (0.74, 0.35)):
-        put(x, knock(75, 1.1), at, g)
+        put(x, thud(75, 1.1), at, g)
         d = 0.45
         boing = glide(300 + 150 * np.sin(2 * np.pi * 13 * t(d)) * np.exp(-t(d) * 5)) + 0.5 * glide(470 + 190 * np.sin(2 * np.pi * 11 * t(d)) * np.exp(-t(d) * 5))
         put(x, low(boing, 2200) * decay(d, 9, 0.01), at + 0.03, g * 0.32)
@@ -479,7 +485,7 @@ def springs():
 def flop():
     """Somebody sits down against a wall, or falls into a pillow."""
     d = 0.4
-    return glide(72 + 50 * np.exp(-t(d) * 25)) * decay(d, 15, 0.005) + low(noise(d), 800) * decay(d, 17, 0.01) * 1.5
+    return glide(72 + 50 * np.exp(-t(d) * 25)) * decay(d, 15, 0.005) * 0.5 + band(noise(d), 130, 900, 1) * decay(d, 15, 0.01) * 2
 
 
 def tumble():
@@ -487,8 +493,8 @@ def tumble():
     x = empty(1.0)
     put(x, rustle(), 0, 0.7)
     put(x, flop() * 1.1, 0.38)
-    put(x, knock(120), 0.55, 0.5)
-    put(x, knock(150), 0.66, 0.25)
+    put(x, thud(120), 0.55, 0.5)
+    put(x, thud(150), 0.66, 0.25)
     return x
 
 
@@ -497,14 +503,14 @@ def chair_fall():
     d = 0.24
     put(x, band(noise(d), 260, 900) * hump(d) * (0.6 + 0.4 * sine(48, d)), 0, 0.8)
     for at, f, g in ((0.27, 120, 1), (0.38, 210, 0.55), (0.49, 165, 0.3)):
-        put(x, knock(f), at, g)
+        put(x, thud(f), at, g)
     return x
 
 
 def lamp_fall():
     x = empty(1.2)
     for at, g in ((0, 1), (0.16, 0.5), (0.27, 0.25)):
-        put(x, knock(200), at, g * 0.8)
+        put(x, thud(200), at, g * 0.8)
         put(x, sum(sine(f, 0.5) * decay(0.5, r) * k for f, r, k in ((690, 9, 1), (1130, 12, 0.6), (1870, 18, 0.3))), at, g * 0.35)
     return x
 
@@ -553,7 +559,7 @@ def snip_small():
     x = empty(0.75)
     for at in (0, 0.33):
         put(x, sweep(0.12, 1400, 3400), at, 0.5)
-        put(x, high(noise(0.05), 1300) * decay(0.05, 190, 0.001) * 0.35 + marimba(1900, 0.05) * 0.4, at + 0.11, 0.9)
+        put(x, band(noise(0.05), 1300, 4200, 1) * decay(0.05, 150, 0.002) * 0.3 + marimba(1900, 0.05) * 0.3, at + 0.11, 0.9)
     return x
 
 
@@ -582,7 +588,7 @@ def coins_jar():
 def piggy():
     """A china pig gives up everything it has."""
     x = empty(1.3)
-    put(x, knock(140, 1.1), 0)
+    put(x, thud(140, 1.1), 0)
     for at in np.append([0, 0.012, 0.03], rng.exponential(0.11, 22) + 0.03):
         if at < 1.0:
             put(x, bowl(rng.uniform(900, 2600))[:int(0.2 * SR)] * decay(0.2, 14) + high(noise(0.2), 900) * decay(0.2, 90, 0.0008) * 0.35, at, rng.uniform(0.25, 0.7))
@@ -606,7 +612,7 @@ def door_soft():
     rate = 34 + 30 * np.sin(np.pi * t(d) / d) + drift(d, 0.1, -6, 6)
     pulse = (np.diff(np.floor(np.cumsum(rate / SR)), prepend=0) > 0) * rng.uniform(0.4, 1, int(d * SR))
     x = np.append(unit(sum(band(pulse, f * 0.94, f * 1.06) * g for f, g in ((390, 1), (720, 0.7), (1180, 0.35)))) * hump(d, 0.7), empty(0.1))
-    return np.append(knock(300, 0.5), x[int(0.12 * SR):])
+    return np.append(thud(300, 0.5), x[int(0.12 * SR):])
 
 
 def door_burst():
@@ -614,7 +620,7 @@ def door_burst():
     x = empty(1.0)
     put(x, tap(500), 0, 0.8)
     put(x, sweep(0.3, 300, 1500), 0.04, 0.8)
-    put(x, knock(88, 1.3), 0.28)
+    put(x, thud(88, 1.3), 0.28)
     put(x, sum(sine(f, 0.6) * decay(0.6, 9) for f in (196, 311, 523)) * 0.16, 0.28)
     return x
 
@@ -645,7 +651,7 @@ def chimes():
     out = np.zeros((int(9.4 * SR), 2))
     for i in range(12):
         f, d = hz(0, 0), 2.6
-        x = sum(sine(f * m, d) * decay(d, r, 0.006) * g for m, r, g in ((0.5, 1.2, 0.45), (1, 1.6, 1), (2, 2.6, 0.4), (3, 4, 0.16), (4.2, 7, 0.07)))
+        x = sum(sine(f * m, d) * decay(d, r, 0.006) * g for m, r, g in ((0.5, 2, 0.45), (1, 2.6, 1), (2, 3.6, 0.4), (3, 5, 0.16), (4.2, 8, 0.07)))
         put(out, pan(x, 0.38 if i % 2 else 0.62), i * 0.58, 1 - 0.035 * i)
     return out
 
@@ -659,16 +665,16 @@ def feet(step, every, count, tail=0.3):
 
 
 def wet_step(i=0):
-    x = np.append(knock(120 + 15 * (i % 2), 0.6), empty(0.08))
+    x = np.append(thud(120 + 15 * (i % 2), 0.6), empty(0.08))
     put(x, band(noise(0.24), 600, 3000, 1) * decay(0.24, 19, 0.012), 0.01, 0.6)
     return scatter(x, drop_water, 4, 0.05, 0.22, 0.1, 0.3)
 
 
 def run_wet(): return feet(wet_step, 0.29, 6)
-def run_wood(): return feet(lambda i: knock(115 + 22 * (i % 2)) + np.append(marimba(330, 0.12) * 0.25, empty(0.10)), 0.25, 6)
+def run_wood(): return feet(lambda i: thud(115 + 22 * (i % 2)) + np.append(marimba(330, 0.12) * 0.25, empty(0.10)), 0.25, 6)
 def run_sand(): return feet(lambda i: band(noise(0.2), 250, 2000, 1) * hump(0.2, 0.8) * (0.5 + 0.5 * drift(0.2, 0.02, 0, 1)) + np.append(low(noise(0.1), 200) * decay(0.1, 30) * 2, empty(0.1)), 0.29, 6)
-def tiptoe(): return feet(lambda i: knock(170 + 30 * (i % 2), 0.5), 0.42, 4)
-def steps_soft(): return feet(lambda i: knock(100 + 12 * (i % 2), 0.8), 0.46, 4)
+def tiptoe(): return feet(lambda i: thud(170 + 30 * (i % 2), 0.5), 0.42, 4)
+def steps_soft(): return feet(lambda i: thud(100 + 12 * (i % 2), 0.8), 0.46, 4)
 
 
 def puddle():
@@ -685,7 +691,7 @@ def bus():
     near = np.exp(-((t(d) - 1.35) / 0.55) ** 2)
     f = 58 * (1.06 - 0.12 / (1 + np.exp(-(t(d) - 1.35) * 7)))
     engine = low(sum(np.sin(k * np.cumsum(2 * np.pi * f / SR)) / k for k in range(1, 9)), 700) * (0.8 + 0.2 * drift(d, 0.1, 0, 1))
-    x = (engine * 0.8 + band(noise(d), 300, 2600, 1) * 0.9) * (near + 0.06) * np.minimum(1, np.minimum(t(d), d - t(d)) / 0.4)
+    x = (high(engine, 110) * 1.1 + band(noise(d), 300, 2600, 1) * 0.9) * (near + 0.06) * np.minimum(1, np.minimum(t(d), d - t(d)) / 0.4)
     side = 1 / (1 + np.exp(-(t(d) - 1.35) * 4))
     return np.stack([x * (1 - 0.8 * side), x * (0.2 + 0.8 * side)], 1)
 
@@ -709,7 +715,7 @@ def umbrella():
     """Fwoomp."""
     x = empty(0.6)
     put(x, sweep(0.22, 250, 1300), 0, 1)
-    put(x, low(noise(0.3), 620) * decay(0.3, 17, 0.006) * 2 + np.append(knock(130), empty(0.08)), 0.17, 0.9)
+    put(x, low(noise(0.3), 620) * decay(0.3, 17, 0.006) * 2 + np.append(thud(130), empty(0.08)), 0.17, 0.9)
     return x
 
 
@@ -807,7 +813,9 @@ if __name__ == "__main__":
             jump = np.abs(x[0] - x[-1]).max() / (np.abs(np.diff(x, axis=0)).max() + 1e-9)
             assert len(x) == LOOP * SR and jump <= 1, f"{name}: you can hear where it repeats"
         else:
-            x = room(x, 0.5, 0.14, 5000) if x.ndim == 1 else x
+            if x.ndim == 1:
+                x = room(x, 0.5, 0.14, 5000)
+                x = x / x.std(0) * x.std()   # the room is random: put the sound back in the middle
             n = np.arange(len(x))
             x = x * np.minimum(1, np.minimum(n / (0.002 * SR), (len(x) - 1 - n) / (0.04 * SR)))[:, None]
         x = x / np.abs(x).max() * 0.7   # equal peaks, like sounds005.py; mix.py sets the real levels

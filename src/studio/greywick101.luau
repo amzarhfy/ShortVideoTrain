@@ -475,7 +475,7 @@ local function nellRoom(set)
 		blob(m, V(2, 1.8, 2), -5, 9, 2.2, rgb(232, 160, 92), M.Neon)
 		for i = -2, 2 do local d = 2.04 * math.sqrt(1 - (i * 0.36 / 0.92) ^ 2) can(m, d, 0.04, -5, 8.98 + i * 0.36, 2.2, rgb(236, 176, 120)) end
 		for _, p in m:GetChildren() do p.CastShadow = false end
-		light(m, -5, 7.6, 2.2, rgb(255, 206, 150), 17, 0.5, true)
+		light(m, -5, 7.6, 2.2, rgb(255, 206, 150), 17, 0.7, true)
 	end)
 	task.wait()
 
@@ -603,7 +603,437 @@ local function sharedWall(set)
 	P(set, V(0.9, 0.25, 12.6), 0, 11.1, -1.15, CREAM)
 end
 
-local function street(set) end
+---------------------------------------------------------------- 101_Street
+local LIT = { rgb(255, 168, 84), rgb(255, 186, 104), rgb(250, 150, 78) }
+local SLATE = { rgb(78, 84, 122), rgb(92, 86, 124), rgb(70, 92, 118), rgb(104, 88, 112) }
+local HOUSE = { rgb(128, 156, 184), rgb(176, 150, 176), rgb(204, 190, 184), rgb(120, 168, 172), rgb(204, 156, 148), rgb(150, 160, 204), rgb(222, 200, 168) }
+
+-- In these, x runs along the wall, y up, +z out into the street.
+local function pane(m, x, y, w, h, fine, lit, trim)
+	local glass = P(m, V(w, h, 0.12), x, y + h / 2, 0.04, if lit then pick(LIT) else rgb(74, 96, 136), if lit then M.Neon else nil)
+	if not lit then glass.Reflectance = 0.15 end
+	if fine then
+		P(m, V(w + 0.4, 0.24, 0.3), x, y + h + 0.1, 0.1, trim)
+		P(m, V(w + 0.7, 0.24, 0.5), x, y - 0.1, 0.2, trim)
+		for _, s in { -1, 1 } do P(m, V(0.22, h, 0.26), x + s * (w / 2 + 0.08), y + h / 2, 0.1, trim) end
+		P(m, V(0.12, h, 0.2), x, y + h / 2, 0.08, trim)
+		P(m, V(w, 0.12, 0.2), x, y + h * 0.6, 0.08, trim)
+		if lit then for _, s in { -1, 1 } do P(m, V(w * 0.2, h, 0.08), x + s * w * 0.4, y + h / 2, 0.08, rgb(236, 120, 84)) end end
+	else
+		P(m, V(0.14, h, 0.16), x, y + h / 2, 0.06, trim)
+	end
+end
+local function flowers(m, x, y, w)
+	P(m, V(w, 0.45, 0.6), x, y, 0.55, WOOD)
+	local c = pick({ CORAL, LILAC, YELLOW, rgb(255, 176, 196) })
+	for i = 0, math.floor(w / 0.42) do blob(m, V(0.58, 0.52, 0.6), x - w / 2 + 0.2 + i * 0.42, y + 0.36 + rnd(-0.06, 0.1), 0.6, if i % 2 == 0 then c else LEAF[i % 3 + 1]) end
+end
+local function gable(m, w, d, y, h, col, roof) -- pointed end towards the street
+	for s = -1, 1, 2 do
+		P(m, V(d, h, w / 2), s * w / 4, y + h / 2, -d / 2, col, nil, 0, -s * 90, 0, "Wedge")
+		local len = math.sqrt(h * h + w * w / 4) + 0.9
+		local ang = math.deg(math.atan2(h, w / 2))
+		local nx, ny = math.sin(rad(ang)), math.cos(rad(ang))
+		P(m, V(len, 0.45, d + 1.2), s * (w / 4 + nx * 0.22 + math.cos(rad(ang)) * 0.25), y + h / 2 + ny * 0.22 - math.sin(rad(ang)) * 0.25, -d / 2 + 0.2, roof, nil, 0, 0, -s * ang)
+	end
+end
+local function sign(m, s, x, y, w, h, col, ink)
+	P(m, V(w + 0.3, h + 0.3, 0.3), x, y, 0.2, WOOD2)
+	text(gui(P(m, V(w, h, 0.34), x, y, 0.22, col, nil, 0, 180, 0), "Front", 50), s, w * 25, h * 25, w * 46, h * 40, ink or CREAM)
+end
+local function shop(m, w, name, c1, c2, goods)
+	P(m, V(w - 0.6, 7.6, 0.3), 0, 3.8, 0.05, c1)
+	local ww = w - 4.6
+	P(m, V(ww + 0.5, 4.4, 0.2), -1.6, 3.4, 0.2, CREAM)
+	P(m, V(ww, 3.9, 0.2), -1.6, 3.4, 0.27, LIT[2], M.Neon)
+	P(m, V(ww, 0.14, 0.5), -1.6, 2.6, 0.45, WOOD)
+	for i = 0, math.floor(ww / 0.8) - 1 do goods(m, -1.6 - ww / 2 + 0.5 + i * 0.8, 1.5, i) goods(m, -1.6 - ww / 2 + 0.5 + i * 0.8, 2.68, i + 1) end
+	for i = 1, 2 do P(m, V(0.14, 3.9, 0.24), -1.6 - ww / 2 + i * ww / 3, 3.4, 0.33, CREAM) end
+	local dx = w / 2 - 1.9
+	P(m, V(2.6, 6.2, 0.2), dx, 3.1, 0.2, CREAM)
+	P(m, V(2.1, 5.8, 0.24), dx, 2.9, 0.26, c2)
+	P(m, V(1.4, 2.6, 0.2), dx, 4.1, 0.34, LIT[1], M.Neon)
+	P(m, V(0.24, 0.24, 0.24), dx - 0.75, 2.6, 0.45, YELLOW, nil, 0, 0, 0, "Ball")
+	sign(m, name, 0, 7.8, w - 2, 1.1, c2)
+	local n = math.floor(w / 0.9) -- striped awning with round ends
+	for i = 1, n do
+		local x, c = -w / 2 + (i - 0.5) * w / n, if i % 2 == 0 then CREAM else c1:Lerp(CORAL, 0.55)
+		P(m, V(w / n, 0.14, 2.6), x, 6.3, 1.3, c, nil, 24, 0, 0)
+		disk(m, w / n, 0.12, x, 5.72, 2.5, c)
+	end
+end
+local GOODS = {
+	bread = function(m, x, y) blob(m, V(0.62, 0.42, 0.4), x, y + 0.2, 0.5, rgb(206, 128, 66)) end,
+	book = function(m, x, y, i) for k = -1, 1 do P(m, V(0.2, 0.7 - 0.1 * ((i + k) % 2), 0.3), x + k * 0.23, y + 0.35, 0.5, BOOK[(i * 3 + k) % 9 + 1]) end end,
+	tea = function(m, x, y, i) blob(m, V(0.56, 0.5, 0.4), x, y + 0.25, 0.5, BOOK[i % 9 + 1]) P(m, V(0.14, 0.14, 0.14), x, y + 0.54, 0.5, CREAM) end,
+	sock = function(m, x, y, i) P(m, V(0.24, 0.7, 0.2), x, y + 0.45, 0.5, BOOK[i * 2 % 9 + 1]) P(m, V(0.44, 0.24, 0.2), x + 0.1, y + 0.14, 0.5, BOOK[i * 2 % 9 + 1]) end,
+	brolly = function(m, x, y, i) P(m, V(0.34, 0.9, 0.3), x, y + 0.45, 0.5, BOOK[i % 9 + 1], nil, 0, 0, 6) end,
+}
+-- A narrow house with its front at z = 0. o: w, floors, fine, col, roof, shop = {name, c1, c2, goods}
+local function house(m, o)
+	local w, fine, d = o.w, o.fine, 7
+	local base, h = 9, 9 + o.floors * 5.6
+	local trim = CREAM
+	P(m, V(w, h, d), 0, h / 2, -d / 2, o.col)
+	gable(m, w, d, h, w * 0.72, o.col, o.roof)
+	if fine then
+		P(m, V(w + 0.2, 0.3, 0.5), 0, base - 0.2, 0.1, trim)
+		P(m, V(w + 0.2, 0.3, 0.5), 0, h, 0.1, trim)
+	end
+	if o.shop then shop(m, w, table.unpack(o.shop)) else
+		P(m, V(w, 1.2, 0.3), 0, 0.6, 0.05, o.col:Lerp(IRON, 0.35))
+		P(m, V(2.8, 6.4, 0.2), w / 4, 3.2, 0.1, trim)
+		P(m, V(2.2, 5.9, 0.24), w / 4, 2.95, 0.16, pick({ CORAL, TEAL, YELLOW, LILAC }))
+		pane(m, -w / 5, 2.6, 2.6, 3.4, fine, true, trim)
+		if fine then flowers(m, -w / 5, 2.2, 2.8) end
+	end
+	local n = math.max(2, math.floor(w / 3.4))
+	for f = 0, o.floors - 1 do for i = 1, n do
+		local x, y = (i - 0.5) * w / n - w / 2, base + 0.9 + f * 5.6
+		pane(m, x, y, 1.8, 3.1, fine, rnd(0, 1) < 0.72, trim)
+		if fine and rnd(0, 1) < 0.34 then flowers(m, x, y - 0.35, 2.2) end
+	end end
+	disk(m, 1.7, 0.3, 0, h + w * 0.26, 0.05, trim)
+	disk(m, 1.3, 0.3, 0, h + w * 0.26, 0.1, pick(LIT), M.Neon)
+	P(m, V(1.1, 4, 1.1), w * 0.28, h + w * 0.5, -d * 0.6, rgb(150, 104, 112))
+	for _, k in { -0.25, 0.25 } do can(m, 0.4, 0.6, w * 0.28 + k, h + w * 0.5 + 2, -d * 0.6, CORAL) end
+end
+local function lantern(m, x, y, z, s) -- a glass lantern, y = its bottom
+	P(m, V(0.9, 1.2, 0.9) * s, x, y + 0.7 * s, z, rgb(255, 176, 92), M.Neon)
+	P(m, V(1.1, 0.16, 1.1) * s, x, y + 0.06 * s, z, IRON)
+	P(m, V(1.3, 0.18, 1.3) * s, x, y + 1.36 * s, z, IRON)
+	P(m, V(0.8, 0.26, 0.8) * s, x, y + 1.56 * s, z, IRON)
+	for _, a in { -1, 1 } do for _, b in { -1, 1 } do P(m, V(0.1, 1.3, 0.1) * s, x + a * 0.46 * s, y + 0.7 * s, z + b * 0.46 * s, IRON) end end
+end
+local function streetLamp(m, x, z, h)
+	can(m, 1, 0.5, x, 0, z, IRON)
+	can(m, 0.7, 0.5, x, 0.5, z, IRON)
+	can(m, 0.42, h - 1, x, 1, z, IRON)
+	can(m, 0.7, 0.2, x, h * 0.72, z, IRON)
+	lantern(m, x, h, z, 1.1)
+	light(m, x, h - 0.3, z + 0.2, rgb(255, 186, 110), 18, 1.2)
+end
+
+local function street(set)
+	local houses = Instance.new("Model")
+	houses.Name = "Houses"
+	local function row(side, x, z, o) at(C(side * x, 0, z) * A(0, rad(-side * 90), 0), function() house(houses, o) end) task.wait() end
+	local function H(w, floors, col, roof, shp, fine) return { w = w, floors = floors, col = HOUSE[col], roof = SLATE[roof], shop = shp, fine = fine ~= false } end
+	-- the square round the bus stop is wide; behind it the street gets narrow, so that houses show on both sides of an upright picture
+	row(1, 13, -6, H(10, 2, 5, 1, { "THE DRY SOCK", TEAL, rgb(60, 96, 120), GOODS.sock }))
+	row(1, 12, -16.5, H(10, 3, 1, 2, { "PUDDLE BOOKS", rgb(88, 116, 176), rgb(66, 66, 116), GOODS.book }))
+	row(1, 9.5, -27, H(10, 2, 3, 3, { "BUNS & RAIN", CORAL, rgb(150, 76, 84), GOODS.bread }))
+	row(1, 8.6, -37, H(9, 3, 4, 4))
+	row(1, 8, -46, H(9, 2, 2, 1, { "TEA, AGAIN", rgb(126, 176, 130), rgb(70, 110, 96), GOODS.tea }))
+	row(1, 7.6, -55.2, H(9, 3, 7, 2))
+	row(-1, 13, -5.4, H(10, 2, 3, 4, { "UMBRELLAS & SONS", LILAC, rgb(96, 80, 140), GOODS.brolly }))
+	row(-1, 9.4, -28, H(10, 3, 5, 3, { "SOUP OF THE DAY", YELLOW, rgb(150, 92, 60), GOODS.tea }))
+	row(-1, 8.6, -38, H(9, 2, 6, 2))
+	row(-1, 8, -47, H(9, 3, 7, 1, { "DRY CLEANERS", TEAL, rgb(60, 96, 120), GOODS.sock }))
+	row(-1, 7.6, -56, H(9, 2, 1, 4))
+	for i, z in { 5.2, 15.6, 26 } do -- beside and behind the camera
+		row(1, 13, z, H(10, 2 + i % 2, i + 1, i, nil, i == 1))
+		row(-1, 13, z, H(10, 2 + (i + 1) % 2, 7 - i, i + 1, nil, i == 1))
+	end
+	at(C(0, 0, 33) * A(0, math.pi, 0), function() for i = -1, 1 do at(C(i * 9, 0, 0), function() house(houses, H(9, 2 + i % 2, i + 4, 2, nil, false)) end) end end)
+
+	-- the end of the street: a house with an arch to drive through, and the clock tower behind it
+	at(C(0, 0, -61), function()
+		local col = HOUSE[1]
+		for _, s in { -1, 1 } do P(houses, V(4.5, 13, 5), 0.4 + s * 6.2, 6.5, -2.5, rgb(168, 150, 160)) end
+		for i = 0, 8 do -- arch
+			local a = math.pi * (i + 0.5) / 9
+			P(houses, V(0.9, 1.6, 5.3), 0.4 + math.cos(a) * 4.3, 8.6 + math.sin(a) * 4.3, -2.5, if i % 2 == 0 then CREAM else rgb(206, 190, 184), nil, 0, 0, math.deg(a))
+		end
+		P(houses, V(17, 7.5, 5), 0.4, 16.8, -2.5, col)
+		at(C(0.4, 0, 0), function() gable(houses, 11, 5, 20.4, 7.5, col, SLATE[1]) end)
+		for i = -2, 2 do pane(houses, 0.4 + i * 3, 15, 1.8, 3.2, true, true, CREAM) end
+		flowers(houses, 0.4, 14.5, 9)
+		sign(houses, "MIND YOUR HEAD", 0.4, 13.6, 6.4, 0.9, rgb(66, 66, 116))
+		disk(houses, 2, 0.3, 0.4, 23.6, 0.05, CREAM)
+		disk(houses, 1.6, 0.3, 0.4, 23.6, 0.1, LIT[2], M.Neon)
+	end)
+	at(C(-3.2, 0, -96), function()
+		P(houses, V(9, 40, 9), 0, 20, 0, rgb(150, 150, 184))
+		P(houses, V(10, 0.8, 10), 0, 30, 0, CREAM)
+		P(houses, V(10, 0.8, 10), 0, 40, 0, CREAM)
+		disk(houses, 7, 0.4, 0, 35, 4.5, IRON)
+		disk(houses, 6.2, 0.5, 0, 35, 4.55, rgb(255, 196, 120), M.Neon)
+		bar(houses, V(0, 35, 4.95), V(0, 37.4, 4.95), 0.35, IRON, nil, 0.1)
+		bar(houses, V(0, 35, 4.95), V(1.5, 34.2, 4.95), 0.4, IRON, nil, 0.1)
+		for i = 0, 3 do P(houses, V(10 - i * 2.4, 3, 10 - i * 2.4), 0, 41.9 + i * 3, 0, SLATE[1]) end
+		rod(houses, V(0, 52, 0), V(0, 57, 0), 0.3, IRON)
+	end)
+
+	-- Nell's house leans out over the pavement on posts, her window looking up the street to the camera
+	at(C(-10, 0, -12), function()
+		local col, w, d, y0, y1 = rgb(214, 176, 186), 11, 10, 10.4, 22
+		P(houses, V(w, 2.2, d), 0, y0 + 1.1, -d / 2, col)
+		for _, s in { -1, 1 } do P(houses, V(0.5, y1 - y0, d), s * (w / 2 - 0.25), (y0 + y1) / 2, -d / 2, col) end
+		P(houses, V(w, y1 - y0, 0.5), 0, (y0 + y1) / 2, -d + 0.25, col)
+		P(houses, V(w, 0.6, d), 0, y1 - 0.2, -d / 2, col)
+		for _, s in { -1, 1 } do P(houses, V(w / 2 - 2.5, 9.6, 0.5), s * (w / 4 + 1.25), 17.2, -0.25, col) end
+		P(houses, V(5, 1.6, 0.5), 0, 13.4, -0.25, col)
+		P(houses, V(5, 2.6, 0.5), 0, 20.7, -0.25, col)
+		gable(houses, w, d, y1, 8.4, col, SLATE[2])
+		for _, b in { { -5.3, 10.6, -5.3, 22 }, { 5.3, 10.6, 5.3, 22 }, { -5.5, 12.3, 5.5, 12.3 }, { -5.5, 21.8, 5.5, 21.8 }, { -5.2, 12.5, -2.9, 15.4 }, { 5.2, 12.5, 2.9, 15.4 } } do bar(houses, V(b[1], b[2], 0.06), V(b[3], b[4], 0.06), 0.4, WOOD) end
+		disk(houses, 2, 0.3, 0, 25, 0.05, CREAM)
+		disk(houses, 1.6, 0.3, 0, 25, 0.1, LIT[2], M.Neon)
+		flowers(houses, 0, 13.8, 5.4)
+		P(houses, V(5.8, 0.3, 0.9), 0, 14.1, 0.2, CREAM)
+		P(houses, V(5.8, 0.4, 0.5), 0, 19.6, 0.1, CREAM)
+		for _, s in { -1, 1 } do
+			P(houses, V(0.4, 5.3, 0.5), s * 2.65, 16.8, 0.1, CREAM)
+			P(houses, V(1.5, 5, 0.2), s * 3.7, 16.8, 0.15, TEAL)
+			for k = 0, 6 do P(houses, V(1.2, 0.2, 0.1), s * 3.7, 14.9 + k * 0.62, 0.28, TEAL:Lerp(WHITE, 0.25)) end
+		end
+		for _, x in { -5, 5 } do can(houses, 0.7, 10.4, x, 0, -0.6, WOOD) bar(houses, V(x, 8.4, -0.6), V(x - math.sign(x) * 2, 10.4, -0.6), 0.4, WOOD) end
+		P(houses, V(3, 10.4, d), -4, 5.2, -d / 2 - 1, HOUSE[4])
+		P(houses, V(8, 10.4, 3), 1.4, 5.2, -d + 1.5, HOUSE[4])
+		at(C(1.5, 0, -7), function() shop(houses, 7.6, "LOST & FOUND", rgb(150, 160, 204), rgb(96, 80, 140), GOODS.brolly) end)
+		P(houses, V(1.2, 4.5, 1.2), -2.6, 28, -6, rgb(150, 104, 112))
+		gull(houses, 0, 30.6, -0.3, 1, -30)
+	end)
+	named(set, "NellWindow", -10, 12.6, -14.6, function(m) -- the room behind it, like 101_NellRoom
+		P(m, V(10, 0.2, 9.2), -10, 12.5, -17, WOOD)
+		P(m, V(10, 9, 0.2), -10, 17, -21.3, WALLPAPER)
+		for _, s in { -1, 1 } do P(m, V(0.2, 9, 9.2), -10 + s * 4.8, 17, -17, WALLPAPER) end
+		P(m, V(10, 0.2, 9.2), -10, 21.4, -17, CREAM)
+		P(m, V(2.6, 0.16, 0.9), -11.6, 17, -20.8, WOOD2)
+		books(m, -12.8, -10.6, 17.08, -20.8, 0.8, 1)
+		P(m, V(1.5, 2, 0.06), -8, 17.6, -21.15, CORAL, nil, 0, 0, 4)
+		blob(m, V(0.9, 0.7, 0.06), -8, 17.9, -21.1, WHITE)
+		plant(m, -13.4, 12.6, -19.5, 1.5, TEAL, true)
+		can(m, 1.2, 2.2, -7, 12.6, -18.5, WOOD)
+		duck(m, -7, 14.8, -18.5, 0.8, 10)
+		swag(m, V(-14.5, 20.6, -20.9), V(-10, 20.9, -20.9), 0.4, 6, 0.26, LIT)
+		swag(m, V(-10, 20.9, -20.9), V(-5.5, 20.6, -20.9), 0.4, 6, 0.26, LIT)
+		for _, s in { -1, 1 } do for i = 0, 2 do P(m, V(5.2, 0.34, 0.34), -10 + s * (2.5 - i * 0.28), 17, -12.75 + 0.06 * (i % 2), if i % 2 == 0 then rgb(255, 212, 124) else rgb(248, 196, 104), nil, 0, 0, 90, "Cylinder") end end
+		blob(m, V(1.5, 1.4, 1.5), -7.6, 19.9, -16.5, rgb(255, 176, 100), M.Neon)
+		light(m, -9.4, 19.4, -14.6, rgb(255, 196, 130), 12, 1)
+		local g = P(m, V(5, 5.2, 0.05), -10, 16.8, -12.1, rgb(190, 214, 240), nil, 0, 180, 0)
+		g.Name, g.Transparency, g.CastShadow = "Glass", 0.88, false
+		P(m, V(0.14, 5.2, 0.14), -10, 16.8, -12.3, CREAM).Name = "Bar"
+	end)
+	named(set, "PotatoReflection", -8.7, 17, -12.02, function(m) -- what her phone shows, mirrored faintly in the glass
+		local p = P(m, V(1.5, 1.9, 0.02), -8.7, 17, -12.02, WHITE, nil, 0, 180, 0)
+		p.Transparency, p.CastShadow = 1, false
+		local g = gui(p, "Front", 100, 0)
+		box(g, 75, 98, 104, 142, rgb(222, 176, 112), true, 0.35)
+		box(g, 62, 66, 44, 46, rgb(250, 214, 156), true, 0.5)
+		for _, k in { { 44, 130 }, { 104, 120 }, { 86, 148 } } do box(g, k[1], k[2], 8, 6, rgb(150, 100, 60), true, 0.35) end
+		for _, s in { -1, 1 } do box(g, 75 + s * 25, 82, 44, 32, rgb(24, 22, 40), 12, 0.12) box(g, 68 + s * 25, 76, 12, 7, WHITE, true, 0.3, -20) end
+		box(g, 75, 74, 20, 6, rgb(24, 22, 40), nil, 0.12)
+		box(g, 77, 120, 30, 5, rgb(110, 62, 48), true, 0.2, -6)
+	end, true)
+	task.wait()
+
+	-- wet ground: the road is half clear, and under it stands the street upside down
+	group(set, "Ground", function(m)
+		local stone = rgb(104, 116, 142)
+		for z = 27.5, -100, -7.5 do
+			local road = P(m, V(7, 0.3, 7.5), 0.5, -0.15, z, rgb(52, 62, 90))
+			road.Transparency, road.Reflectance, road.CastShadow = 0.34, 0.06, false
+			for _, s in { -1, 1 } do
+				local p = P(m, V(10, 0.3, 7.46), 0.5 + s * 8.5, -0.15, z, stone:Lerp(rgb(84, 98, 128), rnd(0, 0.6)))
+				p.Transparency, p.Reflectance, p.CastShadow = 0.16, 0.05, false
+				for k = 0, 2 do P(m, V(9.8, 0.02, 0.06), 0.5 + s * 8.6, 0, z - 2.5 + k * 2.5, rgb(74, 84, 112)) end
+				P(m, V(0.5, 0.24, 7.4), 0.5 + s * 3.7, -0.02, z, rgb(146, 156, 178))
+			end
+		end
+		for z = 30, -60, -5 do P(m, V(0.24, 0.02, 1.8), 0.5, 0.01, z, rgb(226, 228, 236)) end
+		P(m, V(60, 1, 150), 0, -46, -35, rgb(40, 48, 74))
+		for _, s in { -1, 1 } do P(m, V(1, 46, 150), s * 20, -23, -35, rgb(48, 56, 84)) end
+		P(m, V(60, 46, 1), 0, -23, -106, rgb(60, 68, 100))
+		for _, p in houses:GetDescendants() do -- the mirrored street
+			if p:IsA("BasePart") and p.Name ~= "LightHolder" and p.Position.Z > -70 and (p.Material == M.Neon or p.Size.X * p.Size.Y * p.Size.Z > 30) then
+				local q = p:Clone()
+				for _, d in q:GetChildren() do if d:IsA("SurfaceGui") then d:Destroy() end end
+				local x, y, z, a, b, c, d, e, f, g, h, i = p.CFrame:GetComponents()
+				q.CFrame = C(x, -y - 0.3, z, a, -b, c, -d, e, -f, g, -h, i) * (if p:IsA("WedgePart") then A(0, 0, math.pi) else C())
+				q.CastShadow, q.Parent = false, m
+			end
+		end
+	end)
+	task.wait()
+	group(set, "Puddles", function(m)
+		for i, p in { { 1.2, 1.4, 4.6, 3.2 }, { -6.2, 2.4, 3.6, 2.6 }, { 6.6, 2, 3.4, 2.4 }, { -1.2, -9, 4, 2.8 }, { 2.2, -19, 4.4, 2.6 }, { -6.4, -24, 3, 2.2 }, { 0.2, -33, 4, 2.4 }, { -0.6, 9, 4, 3 } } do
+			for k, o in { { 0, 0, 1 }, { 0.3, 0.24, 0.66 }, { -0.34, -0.2, 0.6 } } do
+				local q = P(m, V(0.03, p[4] * o[3], p[3] * o[3]), p[1] + o[1] * p[3], 0.02 + k * 0.004, p[2] + o[2] * p[4], rgb(186, 206, 236), nil, 0, 0, 90)
+				local mesh = Instance.new("SpecialMesh")
+				mesh.MeshType, mesh.Parent = Enum.MeshType.Cylinder, q
+				q.Transparency, q.Reflectance, q.CastShadow, q.Name = 0.55, 0.35, false, "Puddle" .. i
+			end
+		end
+	end)
+	houses.Parent = set
+
+	group(set, "BusStop", function(m)
+		-- shelter, open to the camera
+		for _, x in { 4.9, 11.3 } do for _, z in { -6.8, -2.6 } do can(m, 0.26, 8, x, 0, z, TEAL) end end
+		for i, r in { { 7.4, 5.4, 0.3 }, { 7, 5, 0.3 }, { 6.2, 4.2, 0.26 } } do P(m, V(r[1], r[3], r[2]), 8.1, 7.9 + i * 0.24, -4.7, if i == 1 then CREAM else TEAL) end
+		local back = P(m, V(6.2, 5.6, 0.1), 8.1, 4.2, -6.8, rgb(196, 222, 240))
+		back.Transparency, back.CastShadow = 0.7, false
+		local side = P(m, V(0.1, 5.6, 4), 11.3, 4.2, -4.7, rgb(196, 222, 240))
+		side.Transparency, side.CastShadow = 0.7, false
+		for _, y in { 1.4, 7 } do P(m, V(6.4, 0.2, 0.2), 8.1, y, -6.8, TEAL) P(m, V(0.2, 0.2, 4.2), 11.3, y, -4.7, TEAL) end
+		-- bench
+		for k = 0, 2 do P(m, V(4.6, 0.16, 0.46), 8.7, 1.42, -6 + k * 0.5, WOOD2) end
+		P(m, V(4.6, 0.6, 0.16), 8.7, 2.7, -6.4, WOOD2)
+		for _, x in { 6.8, 10.6 } do P(m, V(0.2, 1.4, 1.3), x, 0.7, -5.6, IRON) P(m, V(0.16, 1.6, 0.16), x, 2.1, -6.45, IRON) end
+		-- the poster of a place where it never rains
+		P(m, V(2.5, 3.5, 0.14), 9.4, 4.9, -6.66, CREAM)
+		local g = gui(P(m, V(2.2, 3.2, 0.1), 9.4, 4.9, -6.6, WHITE, nil, 0, 180, 0), "Front", 60)
+		fade(box(g, 66, 96, 132, 192, WHITE), rgb(120, 206, 240), rgb(196, 236, 244), rgb(255, 226, 170))
+		box(g, 92, 46, 44, 44, rgb(255, 220, 90), true)
+		box(g, 66, 128, 132, 50, rgb(40, 166, 190))
+		box(g, 40, 168, 150, 54, rgb(255, 222, 158), true)
+		for i = 0, 4 do box(g, 36 + math.cos(i * 0.9) * 16, 84 + math.sin(i * 0.9) * 8, 40, 10, rgb(70, 150, 96), true, 0, i * 52) end
+		box(g, 40, 116, 7, 62, rgb(150, 100, 70), 3, 0, 6)
+		text(g, "COSTA LUME", 66, 20, 118, 26, CORAL)
+		text(g, "where it never rains", 66, 178, 112, 16, rgb(120, 84, 70))
+		-- the sign
+		can(m, 0.3, 10.6, 4.1, 0, -3.1, IRON)
+		can(m, 0.9, 0.4, 4.1, 0, -3.1, IRON)
+		disk(m, 3.1, 0.2, 4.1, 9.9, -2.95, WHITE)
+		disk(m, 2.8, 0.24, 4.1, 9.9, -2.93, CORAL)
+		disk(m, 2, 0.28, 4.1, 9.9, -2.91, CREAM)
+		for _, f in { 1, -1 } do
+			local b = P(m, V(3.7, 0.9, 0.36), 4.1, 9.9, -2.95 + f * 0.04, rgb(60, 72, 130), nil, 0, if f == 1 then 180 else 0, 0)
+			text(gui(b, "Front", 60), "GREYWICK", 111, 27, 200, 44, WHITE)
+		end
+		disk(m, 3.1, 0.2, 4.1, 9.9, -3.1, WHITE)
+		P(m, V(1.2, 0.7, 0.14), 4.1, 7.6, -2.95, CREAM)
+		text(gui(P(m, V(1.1, 0.6, 0.1), 4.1, 7.6, -2.9, CREAM, nil, 0, 180, 0), "Front", 80), "LATE", 44, 24, 76, 38, IRON)
+		P(m, V(4, 0.14, 0.3), 8.1, 7.7, -5.4, rgb(255, 196, 130), M.Neon)
+		light(m, 8, 7.2, -3.6, rgb(255, 200, 140), 11, 0.9)
+		can(m, 1.1, 1.8, 11.9, 0, -1.6, TEAL) -- bin
+		can(m, 1.2, 0.2, 11.9, 1.8, -1.6, IRON)
+	end)
+	named(set, "LampPost", -4, 0, -2, function(m)
+		streetLamp(m, -4, -2, 9.4)
+		for _, s in { -1, 1 } do
+			bar(m, V(-4, 7.4, -2), V(-4 + s * 1.3, 7.4, -2), 0.12, IRON)
+			blob(m, V(1, 0.7, 1), -4 + s * 1.3, 6.6, -2, WOOD)
+			for i = 0, 6 do blob(m, V(0.5, 0.5, 0.5), -4 + s * 1.3 + math.cos(i) * 0.36, 6.95 - (i % 3) * 0.16, -2 + math.sin(i) * 0.36, if i % 2 == 0 then LEAF[i % 3 + 1] else CORAL) end
+		end
+	end)
+	group(set, "Lamps", function(m)
+		for _, p in { { 5.4, -20 }, { -4.6, -30 }, { 5, -41 }, { -4.6, -52 }, { -9, 10 }, { 9.6, 12 } } do streetLamp(m, p[1], p[2], 9) end
+		can(m, 1, 2.4, -10.6, 0, 0.8, CORAL) -- letter box
+		blob(m, V(1, 0.6, 1), -10.6, 2.4, 0.8, CORAL)
+		P(m, V(0.6, 0.1, 0.1), -10.6, 1.95, 1.28, IRON)
+		for _, p in { { -11.6, -2.6 }, { 11.8, -11.4 }, { 7.6, -32 } } do plant(m, p[1], 0, p[2], 1.8, pick({ CORAL, LILAC, YELLOW }), true) end
+	end)
+	task.wait()
+
+	named(set, "Bus", 0.4, 0, -80, function(m)
+		local c1, c2 = rgb(255, 196, 76), CREAM
+		at(C(0.4, 0, -80), function()
+			P(m, V(5.2, 2.7, 10.6), 0, 2, 0, c1)
+			P(m, V(5.3, 0.3, 10.7), 0, 2.9, 0, c2)
+			P(m, V(5, 0.3, 10.4), 0, 0.7, 0, IRON)
+			for _, s in { -1, 1 } do
+				for _, z in { -5.1, -1.9, 1.5, 5.1 } do P(m, V(0.3, 3.4, 0.4), s * 2.42, 5, z, c1) end
+				for _, z in { -3.3, 3.4 } do
+					P(m, V(0.5, 2, 2), s * 2.45, 1, z, IRON, nil, 0, 0, 0, "Cylinder")
+					P(m, V(0.56, 1.1, 1.1), s * 2.46, 1, z, c2, nil, 0, 0, 0, "Cylinder")
+				end
+				for _, z in { -3.6, 0, 3.6 } do -- upper windows
+					P(m, V(0.1, 1.7, 2.9), s * 2.6, 8.6, z, c2)
+					P(m, V(0.14, 1.4, 2.6), s * 2.61, 8.6, z, LIT[2], M.Neon)
+				end
+				local ad = P(m, V(7.6, 0.8, 0.1), s * 2.62, 7.1, 0, c2, nil, 0, -s * 90, 0)
+				text(gui(ad, "Front", 50), "TRY SMILING. IT MIGHT STOP.", 190, 20, 360, 34, rgb(60, 72, 130))
+				disk(m, 1, 0.2, s * 1.7, 2.1, 5.34, c2) -- eyes for headlights
+				disk(m, 0.72, 0.24, s * 1.7, 2.1, 5.36, rgb(255, 236, 190), M.Neon)
+				P(m, V(0.24, 1, 0.6), s * 3, 5.2, 5.2, IRON)
+				bar(m, V(s * 2.4, 5.6, 5.1), V(s * 3, 5.6, 5.2), 0.1, IRON)
+			end
+			P(m, V(5.2, 1.5, 10.6), 0, 7.1, 0, c1)
+			P(m, V(5.1, 2.2, 10.5), 0, 8.8, 0, c1)
+			for _, e in { { 5.2, 0.3, 10.7, 10 }, { 4.6, 0.3, 10.1, 10.25 } } do P(m, V(e[1], e[2], e[3]), 0, e[4], 0, c2) end
+			P(m, V(4.5, 1.4, 0.1), 0, 8.7, 5.28, LIT[2], M.Neon)
+			P(m, V(0.3, 3.4, 0.3), -2.42, 5, 5.15, c1)
+			for _, k in { -1, 1 } do bar(m, V(k * 1.4, 3.5, 5.36), V(k * 0.4, 4.9, 5.36), 0.08, IRON) end
+			P(m, V(2.6, 0.16, 0.2), 0, 1.5, 5.36, IRON) -- a smile of a bumper
+			for _, k in { -1, 1 } do P(m, V(0.7, 0.16, 0.2), k * 1.55, 1.3 + 0.36, 5.36, IRON, nil, 0, 0, k * 32) end
+			P(m, V(5.4, 0.4, 0.4), 0, 0.8, 5.3, c2)
+			P(m, V(3.6, 0.9, 0.2), 0, 7.1, 5.34, IRON)
+			text(gui(P(m, V(3.4, 0.8, 0.1), 0, 7.1, 5.42, IRON, nil, 0, 180, 0), "Front", 60, 0), "99 LATE", 102, 24, 180, 42, rgb(255, 206, 110))
+			for _, z in { -3.8, -1.4, 1 } do P(m, V(3.4, 2, 0.4), 0.2, 4.2, z, CORAL) P(m, V(3.4, 0.3, 0.5), 0.2, 5.2, z, c2) end
+			P(m, V(0.6, 0.12, 9), 0, 6.3, 0, rgb(255, 206, 140), M.Neon)
+			light(m, 0, 5.9, 2, rgb(255, 206, 150), 9, 0.9)
+		end)
+	end)
+
+	local crowd = Instance.new("Model")
+	crowd.Name = "Umbrellas"
+	local spots = {}
+	for try = 1, 900 do
+		if #spots == 24 then break end
+		local x, z = rnd(-11, 11), rnd(-25, 9)
+		local ok = not (x > 2.6 and z < 0.4 and z > -8) and not (x < 7 and x > -5 and z < -26) and math.abs(x) < (if z < -20 then 6.5 else 11) and not (x < -2 and z < -9 and z > -23) and (V(x, 0, z) - V(-4, 0, -2)).Magnitude > 2.8
+		for _, s in spots do if (s - V(x, 0, z)).Magnitude < 3.9 then ok = false break end end
+		if ok then table.insert(spots, V(x, 0, z)) end
+	end
+	local UMB = { CORAL, YELLOW, TEAL, LILAC, rgb(98, 130, 206), rgb(255, 176, 196), rgb(240, 236, 226), rgb(126, 190, 140), rgb(226, 92, 108) }
+	local COAT = { rgb(74, 82, 124), rgb(120, 96, 120), rgb(170, 130, 100), rgb(84, 116, 128), rgb(140, 84, 96) }
+	for i, s in spots do
+		local walk = if i % 3 == 0 then 180 else 0
+		at(C(s.X, 0, s.Z) * A(0, rad(walk + rnd(-25, 25)), 0), function()
+			named(crowd, "U" .. i, 0, 0, 0, function(m)
+				local c, coat = UMB[i % 9 + 1], COAT[i % 5 + 1]
+				P(m, V(1.9, 1.5, 0.95), 0, 0.75, 0, IRON)
+				P(m, V(2.1, 2.9, 1.1), 0, 2.7, 0, coat)
+				P(m, V(3.9, 1.7, 0.95), 0, 3.25, 0, coat:Lerp(BLACK, 0.12))
+				P(m, V(1.2, 1.1, 1.2), 0, 4.75, 0, rgb(244, 204, 180))
+				blob(m, V(1.5, 1.2, 1.5), 0, 5.1, -0.08, pick({ rgb(70, 48, 44), rgb(40, 34, 44), rgb(190, 140, 90) }))
+				at(C(0.3, 5.3, 0.35) * A(rad(rnd(-6, 8)), rad(rnd(0, 45)), rad(rnd(-7, 7))), function()
+					rod(m, V(0, -2, 0), V(0, 1.9, 0), 0.12, IRON)
+					local r, c2 = 2.35, if i % 2 == 0 then c:Lerp(WHITE, 0.3) else c:Lerp(BLACK, 0.08)
+					for k = 0, 7 do
+						local a, b = rad(k * 45), rad(k * 45 + 45)
+						local p, q = V(math.cos(a) * r * 0.62, 1.15, math.sin(a) * r * 0.62), V(math.cos(b) * r * 0.62, 1.15, math.sin(b) * r * 0.62)
+						local col = if k % 2 == 0 then c else c2
+						tri(m, V(0, 1.6, 0), p, q, 0.06, col)
+						local e = P(m, V(2 * r * math.sin(math.pi / 8) * 0.99, 0.06, 0.98), 0, 0, 0, col) -- the lower, steeper ring
+						e.CFrame = O * A(0, -(a + b) / 2, 0) * C(r * 0.76, 0.84, 0) * A(0, math.pi / 2, 0) * A(rad(38), 0, 0)
+					end
+				end)
+			end)
+		end)
+		if i % 6 == 0 then task.wait() end
+	end
+	crowd.Parent = set
+
+	named(set, "NewYear", 0, 0, -20, function(m)
+		local cols = { rgb(255, 176, 84), rgb(255, 120, 110), rgb(255, 206, 110), rgb(150, 190, 255), rgb(200, 150, 255) }
+		for i, l in { { -13, 11.6, 4, 13, 12.6, 2 }, { -4.6, 13, -11.8, 13, 12, -8 }, { -4.6, 14, -14, 12, 13, -17 }, { -9.4, 13, -26, 9.5, 12.4, -27 }, { -9.2, 12, -33, 8.6, 13.4, -35 }, { -8.4, 13, -42, 8, 12, -44 }, { -8, 12.4, -51, 7.6, 13, -52 } } do
+			swag(m, V(l[1], l[2], l[3]), V(l[4], l[5], l[6]), 1, 14, 0.42, cols)
+		end
+		for _, l in { { -13, 10, 6, 13, 10.6, -1 }, { -4.6, 11.6, -13, 13, 10.4, -12 }, { -9.4, 10.6, -24, 9.5, 11, -23 }, { -8.6, 10.6, -37, 8.4, 11, -38 } } do -- bunting
+			local pts = swag(m, V(l[1], l[2], l[3]), V(l[4], l[5], l[6]), 1.1, 13, 0, cols)
+			for k = 0, 12 do
+				local a, b = pts[k], pts[k + 1]
+				local u = (b - a) * 0.12
+				tri(m, (a + b) / 2 - V(0, 1.25, 0), a + u, b - u, 0.05, UMB[(k * 2) % 9 + 1])
+			end
+		end
+		for i, p in { { 7, 10.8, -14 }, { -2, 11.2, -17 }, { 3, 11, -29 }, { -4, 11.4, -35 }, { 4.6, 10.8, -40 }, { 0, 11, -47 }, { 1, 10.9, 2.5 }, { -7.6, 10.6, 3 } } do -- paper lanterns
+			rod(m, V(p[1], p[2], p[3]), V(p[1], p[2] + 1.9, p[3]), 0.05, IRON)
+			blob(m, V(1.7, 1.5, 1.7), p[1], p[2], p[3], cols[i % 5 + 1], M.Neon)
+			can(m, 0.7, 0.14, p[1], p[2] + 0.7, p[3], IRON)
+			can(m, 0.7, 0.14, p[1], p[2] - 0.84, p[3], IRON)
+		end
+		light(m, 1, 9.6, 2.5, rgb(255, 176, 110), 16, 0.8)
+		light(m, 2, 9.6, -15, rgb(255, 176, 110), 18, 0.9)
+		light(m, 0, 9.6, -32, rgb(255, 176, 110), 18, 0.9)
+		local b = P(m, V(7.4, 1.5, 0.16), 0.4, 11.4, -20.6, rgb(60, 72, 130), nil, 0, 180, 0)
+		text(gui(b, "Front", 50), "HAPPY NEW YEAR", 185, 37, 340, 60, rgb(255, 222, 140))
+		for _, s in { -1, 1 } do rod(m, V(0.4 + s * 3.6, 12, -20.6), V(0.4 + s * 11, 14, -20.6), 0.06, IRON) end
+	end, true)
+end
 local function nellRoof(set) end
 
 ---------------------------------------------------------------- build
