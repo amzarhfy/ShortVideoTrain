@@ -555,7 +555,7 @@ scene[81].fx = function(f, m) -- a needle on glowing thread sews her mouth shut
 		tail.Size, tail.CFrame = V(0.02, 0.02, (off - tip).Magnitude), CFrame.lookAt((off + tip) / 2, off)
 	end
 end
-scene[82] = wed({ from = V(0.24, 5.24, -10.5), to = V(0.2, 5.22, -10.9), look = V(0.16, 5.18, -13), fov = 22 }, { { who = "Seamstress", at = { 0, -13.6 }, y = 0.66, face = "wide-eyed" } }, { look = "storm", lamp = 1.1 })
+scene[82] = wed({ from = V(0.3, 5.24, -10.5), to = V(0.26, 5.22, -10.9), look = V(0.23, 5.18, -13), fov = 22 }, { { who = "Seamstress", at = { 0, -13.6 }, y = 0.66, face = "wide-eyed" } }, { look = "storm", lamp = 1.1 })
 scene[82].fx = function(f) -- two dark lids part over one red eye
 	local up, down = block(f, V(4, 2, 0.02), rgb(6, 0, 2), Enum.Material.Neon), block(f, V(4, 2, 0.02), rgb(6, 0, 2), Enum.Material.Neon)
 	return function(t)
@@ -585,7 +585,11 @@ scene[83].fx = function(f, m) -- the reveal: a red flash, then she hangs over th
 	end
 end
 scene[84] = wed({ from = V(1.5, 7.2, -10.6), to = V(1.3, 7.6, -11.2), look = V(0.1, 3.7, -6), fov = 40 }, { edmund({ 0.2, -6.8, 180 }, { pose = "step_back", pose2 = "plead", when = 0.5, y = -0.9, face = "shocked", talk = true, to = { 0.1, -5.8 }, walk = 1.4, pace = 5 }) }, { look = "storm", lamp = 0.2 })
-scene[84].fx = function() return noGarlands end
+scene[84].fx = function(f) -- seen through a dark red haze: the storm's own light is warm here
+	local haze = block(f, V(8, 8, 0.02), rgb(70, 0, 10), Enum.Material.Neon)
+	haze.Transparency, haze.CFrame = 0.45, CFrame.lookAt(V(1.1, 6.6, -10), V(1.4, 7.4, -10.9))
+	return noGarlands
+end
 scene[85] = wed({ from = V(0.9, 4.5, -8.3), to = V(0.6, 4.5, -9), look = V(0, 5.15, -13.6), fov = 38 }, { { who = "Seamstress", at = { 0, -13.6 }, y = 0.66, pose = "sulk", pose2 = "idle", when = 0.2, face = "cold", talk = true } }, { look = "storm", lamp = 1.1 })
 scene[85].fx = function() return noGarlands end
 scene[86] = wed({ from = V(0, 5.2, -8.4), to = V(0, 5.2, -9.3), look = V(0, 5.12, -13.6), fov = 40 }, { { who = "Seamstress", at = { 0, -13.6 }, y = 0.66, pose = "snip", face = "smile" } }, { look = "storm", lamp = 1.1 })
