@@ -162,6 +162,108 @@ if EPISODE == "005":
         (79, 2.9, "snip", 0), (79, 2.92, "hit", -3), (79, 3.55, "whisper_hold", 4),
     ]
 
+if EPISODE == "101":
+    DUCK, FX_DUCK = -5, -3
+    # Nearly all of it is in C, like the notes in sounds101.py. Simple Duet belongs to the two of them, Investigations to his father.
+    MUSIC = [
+        (1, 5, "Monkeys Spinning Monkeys", 0, -5),
+        (6, 8, "Memory Lane", 0.95, -7),                # his grey world: one tired piano
+        (9, 18, "Crinoline Dreams", 0, -4),             # she writes, and there is a band
+        (19, 22, "Simple Duet", 0, -4),
+        (23, 25, "Rainbows", 0, -4),
+        (26, 27, "Simple Duet", 74, -4),
+        (28, 29, "Investigations", 0, -5),
+        (30, 31, "Avec Soin", 0.5, -7),
+        # shot 32, his father's no, has no music
+        (33, 37, "Promises to Keep", 0.45, -6),
+        (38, 41, "Autumn Day", 0, -4),
+        (42, 43, "Investigations", 15.4, -7),
+        (44, 47, "Autumn Day", 159.97, -3),             # the same tune, now with everybody playing
+        # shot 48, just before midnight, has no music
+        (49, 52, "Reunited", 40.47, -1),                # a downbeat of its big part, on the first firework; about 10.5 s later it is home in C
+    ]
+    BEDS = [
+        (1, 2, "amb_rain_street", 0, -12), (3, 5, "amb_rain_window", 0, -15), (3, 5, "amb_cosy", 0, -19),
+        (6, 6, "amb_hall", 0, -10), (7, 8, "amb_sea", 0, -14),
+        (9, 10, "amb_rain_window", 6, -14), (9, 10, "amb_cosy", 6, -19), (11, 12, "amb_sea", 6, -13),
+        (13, 13, "amb_rain_window", 3, -13), (14, 14, "amb_rain_street", 8, -12), (15, 16, "amb_rain_window", 10, -14), (15, 16, "amb_cosy", 10, -19),
+        (17, 17, "amb_sea", 12, -13), (18, 18, "amb_hall", 9, -13),
+        (19, 20, "amb_both", 0, -10), (21, 22, "amb_rain_window", 15, -13), (21, 22, "amb_cosy", 15, -18),
+        (23, 23, "amb_rain_street", 3, -11), (24, 24, "amb_rain_window", 2, -14), (25, 25, "amb_sea", 2, -13),
+        (26, 27, "amb_both", 8, -10), (28, 29, "amb_sea_evening", 0, -12),
+        (30, 32, "amb_kitchen", 0, -10), (30, 32, "amb_sea", 9, -19),
+        (33, 37, "amb_sea", 0, -8), (36, 36, "amb_rain_window", 5, -14),   # the sea stays between them
+        (38, 41, "amb_both", 3, -11), (42, 44, "amb_sea_evening", 9, -11),
+        (45, 46, "amb_party", 0, -10), (47, 47, "amb_sea_evening", 1, -8), (48, 48, "amb_sea_evening", 15, -11), (48, 48, "amb_party", 8, -20),
+        (49, 52, "amb_fireworks", 0, -8), (49, 52, "amb_sea", 0, -13),
+    ]
+    spoken = {s["n"]: [w["start"] - s["start"] for w in s["words"]] for s in load()[0]} if (OUT / "timeline.json").exists() else {}
+    word = lambda n, i, name, level: (n, spoken[n][i] if n in spoken else 0, name, level)   # on the i-th word of the line, from 0
+    last = lambda n, before, name, level: (n + 1, -before, name, level)                      # that many seconds before the end of shot n
+    CUES = [
+        # 1 the potato
+        (1, 0.0, "umbrella", -9), (1, 0.3, "whoosh", -15), (1, 0.5, "puddle", -16), last(1, 0.8, "potato", -6),
+        last(2, 2.7, "bus", -6), last(2, 1.35, "bus_splash", -4), last(2, 0.6, "drips", -12),
+        (3, 0.0, "run_wood", -10), (3, 1.0, "springs", -5), last(3, 0.7, "gullmail", -8), last(3, 0.4, "gull_small", -15),
+        *((4, 0.05 + i * 0.36, "swipe", -8) for i in range(4)),
+        (5, 0.0, "swipe_stop", -4), word(5, 3, "potato", -4), last(5, 0.6, "gliss_up", -13),
+        (6, 0.0, "whoosh", -14), (6, 0.1, "pen", -9), (6, 1.0, "pen", -13), last(6, 0.95, "pen_down", -6), last(6, 0.5, "glasses", -10),
+        *((7, 0.1 + i * 0.42, "medal", -8 - i) for i in range(4)), (7, 0.2, "applause", -10), last(7, 1.0, "steps_soft", -13),
+        word(8, 0, "book_slam", -6), word(8, 0, "page", -11), word(8, 1, "flop", -6), word(8, 2, "book_slam", -6), word(8, 3, "page", -12), last(8, 0.5, "pen", -14),
+        (9, 0.1, "knuckles", -8), last(9, 1.15, "type_slow", -6),
+        (10, 0.1, "send", -7), (10, 0.8, "whoosh", -14), (10, 1.15, "flop", -7), last(10, 1.3, "rustle", -9), last(10, 0.9, "flop", -8),
+        (11, 0.0, "gullmail", -4), (11, 0.25, "shimmer", -8), last(11, 0.9, "typing", -13),
+        (12, 0.1, "gulls", -19), last(12, 1.0, "gliss_up", -13),
+        (13, 0.0, "clock_spin", -11), *((13, 0.1 + i * 0.6, "whoosh", -12) for i in range(3)),
+        (14, 0.0, "bus", -17), (14, 0.2, "tap", -7), (14, 1.0, "whoosh", -16), (14, 1.1, "puddle", -11), (14, 1.3, "tap", -7),
+        last(14, 1.6, "run_wet", -14), last(14, 0.75, "bonk", -3), last(14, 0.25, "gull_small", -17),
+        # 2 closer
+        *((15, 0.1 + i * 0.42, "swipe", -9) for i in range(4)), last(15, 0.8, "potato", -6),
+        *((16, x, "send", -11) for x in (0.05, 0.4, 0.68, 0.9, 1.08, 1.22)), last(16, 1.0, "rustle", -7), last(16, 0.65, "flop", -9),
+        (17, 0.25, "books_fall", -3), (17, 1.5, "page", -13), last(17, 1.0, "tap", -12), last(17, 0.6, "gulls", -20),
+        (18, 0.0, "shimmer", -8), (18, 0.2, "page", -10), last(18, 1.1, "gasp_small", -6), last(18, 0.7, "potato", -8),
+        (19, 0.0, "whoosh", -15), last(19, 0.55, "flop", -5), last(19, 0.35, "rustle", -14),
+        (20, 0.05, "typing", -11), last(20, 1.05, "send", -9), last(20, 0.75, "gullmail", -6), last(20, 0.75, "shimmer", -13),
+        (21, 0.05, "voicenote", -6), (21, 0.65, "tumble", -3),
+        (22, 0.0, "tap", -8), (22, 0.3, "rustle", -16), last(22, 0.6, "gliss_up", -15),
+        *((23, 0.05 + i * 0.545, "puddle", -7 - i % 2 * 2) for i in range(4)), (23, 0.3, "umbrella", -14), (23, 1.15, "puddle", -11), (23, 1.5, "puddle", -11),
+        (24, 0.0, "gullmail", -8), (24, 0.25, "photo_load", -6), last(24, 1.0, "gliss_up", -10), last(24, 0.9, "heartbeat", -8),
+        (25, 0.0, "gullmail", -8), (25, 0.7, "chair_fall", -4), (25, 1.15, "lamp_fall", -6), last(25, 2.0, "dominoes", -3),
+        (26, 0.0, "ring", -13), (26, 0.45, "connect", -6), (26, 1.0, "rustle", -14), last(26, 0.7, "rustle", -15),
+        (27, 0.4, "clock_spin", -8), last(27, 0.9, "flop", -14), last(27, 0.8, "rustle", -15),
+        (28, 0.0, "buzz", -5), (28, 0.1, "ring", -6), (28, 1.1, "steps_soft", -10), last(28, 0.7, "book_slam", -2), last(28, 0.4, "flop", -6),
+        (29, 0.1, "door_soft", -15), (29, 0.6, "rustle", -14), last(29, 1.75, "tiptoe", -8),
+        # 3 the hard part
+        (30, 0.0, "gulls", -20), *((30, 0.2 + i * 0.45, "tick_right", -18) for i in range(4)), last(30, 0.65, "pen_down", -10),
+        last(31, 2.45, "spoons", -6), last(31, 2.45, "murmur", -17), last(31, 0.35, "spoon_stop", -5),
+        *((32, 0.5 + i, "tick_right", -11) for i in range(3)), last(32, 0.7, "spoon_stop", -15),
+        (33, 0.3, "piggy", -3), (33, 0.65, "coins_roll", -7), last(33, 1.6, "big_wave", -2),
+        (34, 0.1, "typing", -9), (34, 0.95, "deleting", -8), (34, 1.75, "typing", -10), last(34, 0.95, "deleting", -9),
+        (35, 0.4, "rustle", -18), last(35, 1.2, "rustle", -17),
+        (36, 0.1, "rustle", -17), last(36, 0.7, "gliss_up", -17),
+        (37, 0.1, "glasses", -9), (37, 0.45, "sniff", -10), (37, 0.8, "rustle", -14), last(37, 1.1, "shimmer", -11),
+        # 4 every tomorrow
+        (38, 0.0, "pages", -5), (38, 0.0, "coins_jar", -8),
+        (39, 0.0, "slurp", -3), (39, 0.05, "spoon_stop", -18), (39, 0.45, "steam", -9), (39, 0.8, "flop", -7),
+        (40, 0.05, "snip_small", -4), (40, 0.45, "gliss_down", -8), (40, 0.8, "page", -7),
+        (41, 0.0, "rustle", -13), (41, 0.05, "door_soft", -7), (41, 0.45, "light_switch", -4), (41, 1.4, "light_switch", -4),
+        (42, 0.0, "door_burst", -7), (42, 0.5, "run_wood", -12), last(42, 1.7, "tumble", -5), last(42, 1.35, "phone_slide", -3),
+        (43, 0.0, "rustle", -12), (43, 0.15, "spoon_stop", -16), last(43, 0.5, "glasses", -12),
+        (44, 0.0, "steps_soft", -9), (44, 0.9, "door_soft", -14), last(44, 0.55, "gliss_up", -6), last(44, 0.6, "shimmer", -12),
+        # 5 New Year's Eve
+        (45, 0.0, "run_wet", -9), (45, 0.1, "sparkler", -9), (45, 0.4, "party_horn", -17), (45, 1.1, "cheer", -16), last(45, 0.6, "sparkler", -13),
+        (46, -0.3, "run_wood", -8), (46, 0.15, "door_burst", -3), (46, 0.7, "whoosh", -11), (46, 0.8, "cheer", -18),
+        (47, 0.0, "run_wood", -8), (47, 0.75, "run_sand", -6), last(47, 1.6, "big_wave", -7),
+        # her clock and his come together, stop, and then there is only the thin line of a rocket
+        *((49, -1.0 - i * 0.36 - 0.045 * i, "tick_left", -6) for i in range(4)), *((49, -1.0 - i * 0.36, "tick_right", -6) for i in range(4)),
+        (49, -0.8, "fw_launch", -12),
+        (49, 0.0, "fw_burst", 1), (49, 0.0, "chimes", -9), (49, 0.3, "fw_crackle", -7), (49, 0.35, "cheer", -14), (49, 1.1, "fw_burst", -6), (49, 1.5, "fw_crackle", -11),
+        (50, 0.3, "fw_far", -6), (50, 0.7, "fw_crackle", -14), last(50, 1.0, "fw_far", -8), last(50, 0.7, "shimmer", -13),
+        (51, 0.3, "fw_far", -8), (51, 1.0, "fw_crackle", -14), last(51, 1.1, "fw_far", -6),
+        (52, 0.0, "fw_burst", -2), (52, 0.35, "fw_crackle", -7), (52, 0.5, "cheer", -16), (52, 0.8, "fw_burst", -6), (52, 1.3, "fw_burst", -4), (52, 1.6, "fw_crackle", -8),
+        (52, 1.9, "gullmail", -7),                      # and the app's two notes have the last word
+    ]
+
 
 def db(x):
     return 10 ** (x / 20)

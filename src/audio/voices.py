@@ -61,6 +61,14 @@ SAMPLE = {
     "boy": "My mom said I have to go home now. But can I see the big scissors first?",
 }
 SEED = {"narrator": 7, "baker": 7, "doctor": 7, "edmund": 7, "boy": 7, "whisper": 51, "juno": 41, "mayor": 7, "mom": 7, "dad": 7, "seamstress": 7}
+# Episode 101: everybody is an adult in their twenties, except the father
+STYLE |= {"nell": (1.0, 0), "tavi": (1.0, 0), "tavi_father": (1.0, 0)}
+SAMPLE |= {
+    "nell": "So, I fell off the bed again. It's fine. I was smiling the whole way down.",
+    "tavi": "I had a whole sentence ready. Then you said hello, and now I can't remember any of it.",
+    "tavi_father": "Sit. Eat your soup. You can look at that telephone when the bowl is empty.",
+}
+SEED |= {"nell": 7, "tavi": 7, "tavi_father": 7}
 
 def parse_shots(text, count):
     a, _, b = (text or f"1-{count}").partition("-")

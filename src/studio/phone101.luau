@@ -99,6 +99,10 @@ local function pen(parent, ox, oy, k, turn)
 	function P.text(str, x, y, w, h, size, color, font, align)
 		local f = put("TextLabel", x, y, w, h)
 		f.Text, f.TextSize, f.TextColor3, f.FontFace, f.TextWrapped = str, size * k, color or NAVY, font or BODY, true
+		if size * k > 100 then -- letters stop growing at 100, so blow the label up
+			local big, u = size * k / 100, Instance.new("UIScale")
+			f.Size, u.Scale, u.Parent = off(w * k / big, h * k / big), big, f
+		end
 		f.TextXAlignment = align or Enum.TextXAlignment.Center
 		return f
 	end
@@ -231,13 +235,13 @@ function PICTURES.potato(P, w, h)
 	P.rect(0, h * 0.25, w, 16, WHITE)
 	for i = -4, 4 do P.rect(i * w * 0.088, h * 0.395, w * 0.09, h * 0.13, if i % 2 == 0 then CORAL else CREAM) end -- its own towel
 	for i = -7, 7 do P.rect(i * w * 0.056, h * 0.469, 10, 26, CREAM, 5) end
-	P.oval(20, h * 0.37, w * 0.5, 54, rgb(150, 70, 60), 0.5)
+	P.oval(0, h * 0.385, w * 0.5, 54, rgb(150, 70, 60), 0.5)
 	local glass = P.sub(w * 0.37, h * 0.3, 1.5) -- and its own drink
 	glass.line(-6, 10, 20, -76, 7, CORAL)
 	glass.blob({ { -34, -40 }, { 34, -40 }, { 20, 50 }, { -20, 50 } }, { top = rgb(255, 206, 110), bottom = rgb(255, 130, 110), line = rgb(120, 70, 70), thick = 4 })
 	glass.blob({ { -62, -66 }, { -24, -96 }, { 14, -70 }, { -24, -66 } }, { top = SEA, bottom = SEA, line = rgb(40, 90, 120), thick = 4 })
 	glass.line(-24, -70, -12, -36, 4, rgb(140, 90, 60))
-	potato(P.sub(-14, -h * 0.035, h * 0.0039, 4))
+	potato(P.sub(-26, h * 0.035, h * 0.0034, 4))
 end
 function PICTURES.arm(P, w, h)
 	P.fade(0, 0, w, h, rgb(255, 196, 92), rgb(246, 110, 84))
@@ -436,6 +440,7 @@ local function person(P, who, x, y, S, box, names, night)
 		local eye = head + V3((x - box.X / 2) / S, (y - box.Y / 2) / S, -far)
 		c.CFrame = CFrame.lookAt(eye, eye + V3(0, 0, 1))
 		c.Parent, v.CurrentCamera = v, c
+		if _G.SKYTEST then local sky = RS.Skies.SkyAnime:Clone() sky.Parent = v end
 	end
 	layer(false)
 	local plate, k, faces = model.FacePlate.Size.X * S, 0, {}
@@ -907,7 +912,7 @@ function SCREENS.call(P, o)
 	local names = {}
 	for _, q in faces do names[q[2]] = true end
 	placeOf(who, o.place)(P, W, H, o.day)
-	local show, holder = person(P, who, W / 2, 860, 500, V2(W, H), names, not o.day)
+	local show, holder = person(P, who, W / 2, 850, 450, V2(W, H), names, not o.day)
 	P.fade(W / 2, 110, W, 220, rgb(20, 20, 50), rgb(20, 20, 50)).UIGradient.Transparency = NumberSequence.new(0.45, 1)
 	P.fade(W / 2, H - 190, W, 380, rgb(20, 20, 50), rgb(20, 20, 50)).UIGradient.Transparency = NumberSequence.new(1, 0.35)
 	P.text(who:match("^Nell") and "Nell" or who:match("^Tavi") and "Tavi" or who, W / 2, 150, 700, 100, 84, WHITE, TITLE)
@@ -993,6 +998,7 @@ local function draw(part, name, o)
 	z = 0
 	local g = Instance.new("SurfaceGui")
 	g.Name, g.Face, g.SizingMode, g.CanvasSize, g.LightInfluence, g.ZIndexBehavior = NAME, Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.FixedSize, V2(W, H), 0, Enum.ZIndexBehavior.Sibling
+	g.Brightness = o.bright or 1
 	if people then
 		g.Archivable, g.ResetOnSpawn, g.Adornee, g.Parent = false, false, part, home()
 		part.Destroying:Connect(function() g:Destroy() end)

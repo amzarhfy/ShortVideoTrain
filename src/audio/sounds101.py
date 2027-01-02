@@ -793,7 +793,7 @@ def gliss_down(): return tune([(i * 0.06, 9 - i, 0, 0.9 - 0.05 * i) for i in ran
 
 
 MAKE = [amb_rain_window, amb_rain_street, amb_sea, amb_sea_evening, amb_cosy, amb_hall, amb_kitchen, amb_both, amb_party, amb_fireworks,
-        type_slow, typing, deleting, send, gull_small, gullmail, buzz, ring, connect, voicenote, swipe, swipe_stop, potato, photo_load, phone_slide,
+        tap, type_slow, typing, deleting, send, gull_small, gullmail, buzz, ring, connect, voicenote, swipe, swipe_stop, potato, photo_load, phone_slide,
         pen, pen_down, page, pages, book_slam, books_fall, dominoes, medal, applause, gasp_small, cheer, knuckles, glasses, rustle, sniff,
         springs, flop, tumble, chair_fall, lamp_fall, bonk, spoons, spoon_stop, slurp, steam, snip_small, coin_jar, coins_jar, piggy, coins_roll,
         door_soft, door_burst, light_switch, tick_left, tick_right, clock_spin, chimes, run_wet, run_wood, run_sand, tiptoe, steps_soft, puddle,

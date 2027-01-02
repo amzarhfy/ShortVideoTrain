@@ -147,7 +147,7 @@ local function wrinkles(g, age, k, eyeY, browY, mouthY, color)
 		for i = -1, 1 do taper(g, x + s * (150 * k + 14), y + 14 + i * 20, x + s * (150 * k + 34), y + 16 + i * 30, x + s * (150 * k + 60), y + 12 + i * 44, 8, color) end
 		if age > 1 then taper(g, s * 92, 104 + mouthY * 0.5, s * 142, 130 + mouthY * 0.6, s * 150, 218 + mouthY, 9, color) end
 	end
-	if age > 1 then for i = 0, 1 do stroke(g, -130 + i * 26, -268 + browY - i * 42, 0, -284 + browY - i * 42, 130 - i * 26, -268 + browY - i * 42, 6, color) end end
+	if age > 1 then for i = 0, 1 do stroke(g, -130 + i * 26, -242 + browY - i * 32, 0, -256 + browY - i * 32, 130 - i * 26, -242 + browY - i * 32, 6, color) end end
 end
 
 local function drop(g, x, y, k) -- sweat
@@ -214,7 +214,8 @@ local function addPlate(head, name, depth)
 end
 
 -- Of o, only these change the drawing, and Nell and Tavi have none of them: eyeSize, eyeX, eyeY, plain, tired (half shut when others are open),
--- browThick, browY, mouthY, age (see wrinkles), blush (how much of it).
+-- browThick, browY, mouthY, age (see wrinkles), blush (how much of it),
+-- bare (no fringe over the forehead).
 local function drawFaces(m, o)
 	for _, d in m.Head:GetChildren() do if d:IsA("Decal") or d:IsA("FaceControls") or d:IsA("SurfaceAppearance") then d:Destroy() end end
 	m.Head.TextureID = "" -- the plain head has a mouth printed on it
@@ -227,6 +228,9 @@ local function drawFaces(m, o)
 		g.Name, g.Face, g.Adornee, g.Enabled = name, Enum.NormalId.Front, plate, name == o.faces[1]
 		g.SizingMode, g.CanvasSize, g.LightInfluence, g.ZIndexBehavior = Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(PLATE * PX, PLATE * PX), 1, Enum.ZIndexBehavior.Global
 		local k, eyeY, browY, mouthY = o.eyeSize or 1, o.eyeY or 0, o.browY or 0, o.mouthY or 0
+		if o.bare then -- the plain head has two eyes pressed into its forehead; a fringe hides them, and otherwise this does
+			for _, s in { -1, 1 } do for i = 0, 3 do oval(g, s * 98, -239, 120 - i * 12, 230 - i * 22, o.skin, 0.6 - i * 0.2) end end
+		end
 		if o.age then wrinkles(g, o.age, k, eyeY, browY, mouthY, o.skin:Lerp(rgb(112, 52, 44), 0.42)) end
 		for _, s in { -1, 1 } do
 			if f[5] > 0 then soft(g, s * 268, 120, 190, 104, rgb(255, 104, 112), f[5] * 0.8 * (o.blush or 1)) end
@@ -320,6 +324,7 @@ local CAST = {
 		girl = true, iris = rgb(46, 186, 158), browColor = rgb(92, 58, 46),
 		faces = { "neutral", "smile", "happy", "shy", "shocked", "sad", "worried", "tear", "sleepy" },
 		extra = function(m)
+			m["Body Colors"]:Destroy() -- it painted the hips white again in the world, a white strip under the jumper
 			m.LowerTorso.Color = rgb(66, 72, 104)
 			fit(m, "16", V3(0, 0, 0), V3(1.03, 1.02, 1))
 			fit(m, "Accessory (a)", V3(0.2, 0.12, 0), V3(1.06, 1.06, 1.12)) -- this mesh is turned a quarter: X is front to back, Z is side to side
@@ -349,27 +354,28 @@ CAST.Father101 = {
 	wear = { { 75585791051000, A.Hair }, { 131393381149939, A.Face } },
 	layers = { { 17306373809, A.TShirt }, { 119211450077021, A.Jacket } },
 	iris = rgb(150, 98, 52), browColor = rgb(112, 108, 112), browThick = 44, browY = 34,
-	eyeSize = 0.68, eyeX = -8, tired = true, plain = true, mouthY = 82, age = 2, blush = 0.5,
+	eyeSize = 0.68, eyeX = -8, tired = true, plain = true, mouthY = 82, age = 2, blush = 0.5, bare = true,
 	faces = ELDER,
+	extra = function(m) fit(m, "Accessory (Father Jean", V3(0, -0.27, -0.04), V3(1.2, 1.25, 1.2)) end,
 }
 CAST.Mother101 = {
 	build = { 1.1, 0.86, 0.9 },
 	skin = rgb(238, 190, 154), torso = WHITEISH, arms = rgb(238, 190, 154), legs = rgb(238, 190, 154), shoes = rgb(150, 104, 72),
 	wear = { { 103925609081132, A.Hair }, { 93134151271890, A.Hat } },
-	layers = { { 12788750272, A.DressSkirt }, { 9097194640, A.Jacket } },
+	layers = { { 9240776381, A.DressSkirt }, { 9097194640, A.Jacket } },
 	girl = true, iris = rgb(112, 132, 76), browColor = rgb(122, 112, 112), browThick = 15, browY = 22,
-	eyeSize = 0.8, eyeX = -4, mouthY = 24, age = 2, blush = 0.7,
+	eyeSize = 0.8, eyeX = -4, mouthY = 24, age = 1, blush = 0.7, bare = true,
 	faces = ELDER,
 	extra = function(m)
 		tint(m, "Flower Cardigan", rgb(214, 232, 206))
-		hang(m, "Accessory (ChapeuPalha", m.UpperTorso, CF(0, 0.1, 0.85) * CFrame.Angles(math.rad(-98), 0, 0), 1)
+		hang(m, "Accessory (ChapeuPalha", m.UpperTorso, CF(0, 0.1, 0.85) * CFrame.Angles(math.rad(98), 0, 0), 1)
 	end,
 }
 CAST.Teacher101 = {
 	skin = rgb(246, 206, 178), torso = WHITEISH, arms = rgb(246, 206, 178), legs = rgb(84, 62, 56), shoes = rgb(60, 44, 44),
 	wear = { { 5680319449, A.Hair }, { 16811597073, A.Face } },
 	layers = { { 12788744268, A.DressSkirt }, { 9130866293, A.Jacket } },
-	girl = true, iris = rgb(98, 82, 132), browColor = rgb(104, 72, 50), browThick = 15, browY = 16, eyeSize = 0.84, mouthY = 14, age = 1, blush = 0.7,
+	girl = true, iris = rgb(98, 82, 132), browColor = rgb(104, 72, 50), browThick = 15, browY = 16, eyeSize = 0.84, mouthY = 14, age = 1, blush = 0.7, bare = true,
 	faces = { "neutral", "smile", "happy", "shocked", "sweating", "stern", "proud" },
 }
 
@@ -395,7 +401,10 @@ local function build(name, o)
 	m.Humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	m.Humanoid.EvaluateStateMachine = false
 	motors(m)
-	if o.shoes then m.LowerTorso.Color, m.LeftFoot.Color, m.RightFoot.Color = o.legs, o.shoes, o.shoes end
+	if o.shoes then
+		m["Body Colors"]:Destroy() -- it would paint the feet and hips over again in the world
+		m.LowerTorso.Color, m.LeftFoot.Color, m.RightFoot.Color = o.legs, o.shoes, o.shoes
+	end
 	for _, side in { "Left", "Right" } do if o.sleeves then m[side .. "UpperArm"].Color, m[side .. "LowerArm"].Color = o.sleeves, o.sleeves end end
 	drawFaces(m, o)
 	if o.extra then o.extra(m) end

@@ -798,9 +798,401 @@ local function porch()
 		"Cushion", "LowTable", "Futon", "Pillow", "Lanterns", "WallGlow", "HouseDoor", "Bench", "Sea", "SeaLeft", "Village", "Night", "DarkSea", "Gulls" })
 end
 
+---------------------------------------------------------------- 101_Exam: the front row stands at z 2, the camera at z 8
+local function exam()
+	rng, O, root = Random.new(33), C(2450, 0, 0), Instance.new("Model")
+	local WALL, GREEN, TRIM, WOOD = rgb(255, 240, 210), rgb(116, 176, 160), rgb(250, 250, 240), rgb(214, 154, 100)
+	local BACK, FRONT = -26, 19
+	section("Hall", function(m)
+		for i = 0, 29 do P(m, V(24, 0.3, 1.48), 0, -0.15, BACK + 0.75 + i * 1.5, WOOD:Lerp(rgb(196, 134, 84), rnd(0, 1)), M.Wood) end
+		P(m, V(24, 16, 0.5), 0, 8, BACK - 0.25, WALL)
+		P(m, V(24, 4, 0.14), 0, 2, BACK + 0.07, GREEN)
+		P(m, V(24, 0.24, 0.3), 0, 4.1, BACK + 0.15, TRIM)
+		P(m, V(24, 0.5, 0.2), 0, 0.25, BACK + 0.16, TRIM)
+		P(m, V(24, 16, 0.5), 0, 8, FRONT + 0.25, WALL).CastShadow = false
+		P(m, V(25, 0.4, 46), 0, 16.2, -3.5, rgb(255, 250, 236)).CastShadow = false
+		for s = -1, 1, 2 do
+			local x = s * 12.25
+			P(m, V(0.5, 3.6, 45), x, 1.8, -3.5, WALL)
+			P(m, V(0.5, 3, 45), x, 14.5, -3.5, WALL)
+			P(m, V(0.14, 3.4, 45), x - s * 0.3, 1.7, -3.5, GREEN)
+			P(m, V(0.9, 0.24, 45), x - s * 0.2, 3.6, -3.5, TRIM)
+			for i = 0, 6 do -- piers, and tall windows between them
+				local z = BACK + 1.3 + i * 7
+				P(m, V(0.5, 9.6, 2.6), x, 8.3, z, WALL)
+				P(m, V(0.36, 12, 0.6), x - s * 0.36, 9.6, z, TRIM)
+				if i < 6 then
+					local c = z + 3.5
+					for k = -1, 1, 2 do P(m, V(0.3, 9.6, 0.22), x, 8.3, c + k * 2.1, TRIM) end
+					P(m, V(0.2, 9.4, 0.14), x, 8.3, c, TRIM)
+					for k = 0, 3 do P(m, V(0.2, 0.14, 4.3), x, 5.6 + k * 2.2, c, TRIM) end
+					for k = -1, 1, 2 do -- arch corners
+						P(m, V(0.4, 1.5, 1.2), x, 12.3, c + k * 1.6, WALL, nil, k > 0 and 180 or 180, k > 0 and 180 or 0, 0, "WedgePart")
+					end
+					bush(m, 5, 5, 4, s * 16, 1.5 + i % 2, c, pick(LEAF))
+				end
+			end
+		end
+		for i = 0, 5 do -- roof beams with lamps
+			local z = BACK + 4.8 + i * 7
+			P(m, V(24, 0.6, 0.5), 0, 14.4, z, WOOD, M.Wood).CastShadow = false
+			for s = -1, 1, 2 do
+				P(m, V(5, 0.4, 0.4), s * 9.8, 13, z, WOOD, M.Wood, 0, 0, s * -38).CastShadow = false
+				P(m, V(0.05, 2.2, 0.05), s * 4.5, 13.2, z, INK)
+				blob(m, V(1.2, 1.2, 1.2), s * 4.5, 11.8, z, rgb(255, 250, 232))
+				can(m, 0.7, 0.16, s * 4.5, 12.3, z, GREEN)
+			end
+		end
+		-- back wall: notice, boards with names, portraits, doors
+		local g = gui(P(m, V(6.4, 1.3, 0.1), 0, 7.4, BACK + 0.1, GREEN), nil, 60)
+		text(g, 192, 40, 360, 62, "SILENCE, PLEASE", WHITE)
+		for s = -1, 1, 2 do
+			P(m, V(3.3, 4.9, 0.12), s * 8.6, 7.9, BACK + 0.08, WOOD, M.Wood)
+			local b = gui(P(m, V(2.9, 4.5, 0.1), s * 8.6, 7.9, BACK + 0.14, rgb(92, 62, 50)), nil, 60)
+			text(b, 87, 26, 150, 32, "TOP STUDENT", rgb(255, 212, 120))
+			for i = 0, 8 do -- the last names are all the same one
+				if s == 1 and i > 4 then text(b, 87, 62 + i * 23, 120, 20, "TAVI", rgb(255, 226, 160)) else box(b, 87, 62 + i * 23, rnd(70, 120), 7, rgb(214, 172, 110), 1) end
+			end
+			P(m, V(3.5, 6.9, 0.14), s * 3.4 + 0, 3.45, BACK + 0.16, TRIM)
+			for k = -1, 1, 2 do
+				P(m, V(1.5, 6.5, 0.14), s * 3.4 + k * 0.78, 3.25, BACK + 0.22, WOOD, M.Wood)
+				P(m, V(1, 2.2, 0.1), s * 3.4 + k * 0.78, 4.8, BACK + 0.28, rgb(214, 240, 244))
+				blob(m, V(0.2, 0.2, 0.2), s * 3.4 + k * 0.2, 3.2, BACK + 0.4, rgb(250, 200, 96))
+			end
+			pot(m, 1.5, s * 10.6, 0, BACK + 1.4, rgb(226, 128, 90), 3.4)
+		end
+		-- front wall, behind the camera
+		P(m, V(13, 6, 0.2), 0, 6, FRONT - 0.1, WOOD, M.Wood)
+		local b = gui(P(m, V(12.4, 5.4, 0.1), 0, 6, FRONT - 0.24, rgb(62, 112, 96)), Enum.NormalId.Front, 50)
+		text(b, 310, 66, 420, 74, "MATH EXAM", WHITE, Enum.Font.PatrickHand)
+		text(b, 200, 160, 300, 50, "x\u{00B2} + y\u{00B2} = z\u{00B2}", rgb(255, 232, 150), Enum.Font.PatrickHand)
+		text(b, 430, 200, 220, 46, "3 hours", WHITE, Enum.Font.PatrickHand)
+	end)
+	clock(root, 0, 11, BACK + 0.2, 4, rgb(226, 128, 90), rgb(255, 252, 242), INK)
+	section("Desks", function(m)
+		for r = 0, 5 do for c = 0, 3 do
+			section("Desk" .. r + 1 .. "_" .. c + 1, function(d)
+				local x, z = -7.5 + c * 5, 2 - r * 4.6
+				P(d, V(3, 0.16, 1.7), x, 2.62, z, rgb(238, 190, 132), M.Wood)
+				P(d, V(2.7, 0.5, 0.1), x, 2.3, z + 0.7, WOOD, M.Wood)
+				P(d, V(2.8, 0.1, 1.4), x, 2.05, z, WOOD, M.Wood)
+				for k = -1, 1, 2 do
+					for j = -1, 1, 2 do P(d, V(0.16, 2.6, 0.16), x + k * 1.34, 1.3, z + j * 0.66, GREEN) end
+					P(d, V(0.12, 0.12, 1.3), x + k * 1.34, 0.3, z, GREEN)
+				end
+				P(d, V(1.6, 0.16, 1.5), x, 1.42, z - 1.9, WOOD, M.Wood) -- seat
+				for k = -1, 1, 2 do for j = -1, 1, 2 do P(d, V(0.14, 1.36, 0.14), x + k * 0.66, 0.68, z - 1.9 + j * 0.6, GREEN) end end
+				if not (r == 0 and c == 1) then
+					local p = P(d, V(0.8, 0.02, 1.05), x + rnd(-0.15, 0.15), 2.72, z + 0.05, WHITE, nil, 0, rnd(-10, 10))
+					local g = gui(p, Enum.NormalId.Top, 60)
+					for i = 0, 5 do box(g, 24, 8 + i * 9, rnd(20, 36), 2, rgb(150, 160, 190)) end
+					P(d, V(0.06, 0.06, 0.6), x + 0.7, 2.74, z + rnd(-0.2, 0.2), rgb(250, 196, 92), nil, 0, rnd(-40, 40))
+				end
+				P(d, V(0.3, 0.16, 0.5), x - 1.1, 2.78, z + 0.45, pick(BOOKS), nil, 0, rnd(-20, 20))
+			end, m)
+		end end
+	end)
+	section("RoomLight", function(m) -- soft daylight from the windows and from the front, without shadows
+		for i = 0, 3 do for s = -1, 1, 2 do
+			light(m, "PointLight", s * 9, 8.5, 9 - i * 10, { Color = rgb(255, 244, 220), Brightness = 0.9, Range = 26 })
+		end end
+		light(m, "PointLight", 0, 7.5, 11, { Color = rgb(255, 238, 214), Brightness = 0.8, Range = 24 })
+	end)
+	hide(section("Prize", function(m) -- the medals of shot 7
+		P(m, V(3.6, 0.9, 2.2), 0, 0.45, 4.9, rgb(214, 74, 78), M.Fabric)
+		P(m, V(3.7, 0.12, 2.3), 0, 0.92, 4.9, rgb(255, 206, 104))
+		local one = gui(P(m, V(1, 0.7, 0.04), 0, 0.45, 6.02, rgb(214, 74, 78)), nil, 80)
+		text(one, 40, 28, 60, 56, "1", rgb(255, 232, 160))
+		P(m, V(2.2, 0.05, 8), 0, 0.03, 10, rgb(214, 74, 78), M.Fabric)
+		local b = gui(P(m, V(7, 1.5, 0.08), 0, 8.3, 2.6, rgb(255, 250, 236)), nil, 60)
+		box(b, 210, 45, 420, 90, rgb(244, 132, 106))
+		box(b, 210, 45, 404, 74, rgb(255, 250, 236), 6)
+		text(b, 180, 34, 330, 46, "STUDENT OF THE YEAR", rgb(206, 84, 72))
+		text(b, 206, 68, 200, 22, "once again", INK)
+		for s = -1, 1, 2 do bar(m, V(s * 3.3, 9, 2.6), V(s * 4.5, 14.2, 2.6), 0.05, TRIM) end
+	end))
+	return finish("101_Exam", { "Clock", "HourHand", "MinuteHand", "Desk1_2", "Desk6_4", "Prize", "RoomLight" })
+end
+
+---------------------------------------------------------------- 101_Kitchen: photos on the left of the back wall, table and cooker on the right
+-- A wedding photo, 250 x 300. Every couple wears the same two hats: these two functions are the only ones that draw them.
+local function groomHat(g, x, y, t) -- y = the brim
+	box(g, x + 27, y - 42, 9, 46, t(rgb(255, 206, 70)), 1, 24)
+	box(g, x, y - 29, 56, 54, t(rgb(52, 46, 66)), 6)
+	box(g, x, y - 11, 56, 13, t(rgb(222, 64, 72)))
+	box(g, x, y, 90, 12, t(rgb(52, 46, 66)), 1)
+end
+local function brideHat(g, x, y, t)
+	box(g, x, y - 14, 62, 44, t(rgb(250, 212, 130)), 22)
+	box(g, x, y - 5, 64, 11, t(rgb(246, 120, 160)))
+	box(g, x, y + 2, 122, 17, t(rgb(250, 212, 130)), 1)
+	for i = -1, 1 do box(g, x - 26 + i * 15, y - 9 - (i == 0 and 7 or 0), 21, 21, t(i == 0 and rgb(255, 250, 244) or rgb(246, 120, 160)), 1) end
+	box(g, x - 26, y - 15, 7, 7, t(rgb(255, 206, 70)), 1)
+end
+local function person(g, x, tall, o, bride, t)
+	local top = 300 - tall -- top of the head
+	local cloth = bride and rgb(255, 252, 248) or o.suit or rgb(78, 92, 140)
+	if o.long then box(g, x, top + 44, 74, 78, t(o.hair), 14) end
+	box(g, x, top + 52 + tall / 2, 64, tall, t(cloth), 8)
+	for s = -1, 1, 2 do box(g, x + s * 41, top + 90, 19, 74, t(cloth:Lerp(INK, 0.08)), 7) end
+	if bride then
+		for i = 0, 2 do box(g, x, top + 70 + i * 16, 9, 9, t(rgb(246, 176, 196)), 1) end
+	else
+		box(g, x, top + 84, 22, 62, t(WHITE), 3)
+		box(g, x, top + 62, 26, 12, t(rgb(222, 64, 72)), 4)
+	end
+	box(g, x, top + 27, 60, 56, t(o.skin), 11)
+	box(g, x, top + 5, 66, 20, t(o.hair), 8)
+	for s = -1, 1, 2 do
+		box(g, x + s * 30, top + 20, 9, 32, t(o.hair), 4)
+		if o.face == "shut" then curve(g, { { x + s * 14 - 6, top + 28 }, { x + s * 14, top + 31 }, { x + s * 14 + 6, top + 28 } }, 3, t(INK))
+		elseif o.face == "cool" then box(g, x + s * 14, top + 27, 24, 15, t(INK), 5)
+		else box(g, x + s * 14, top + 27, 8, 12, t(INK), 1) end
+		if o.glasses then
+			local ring = box(g, x + s * 14, top + 27, 20, 20, WHITE, 1)
+			ring.BackgroundTransparency = 1
+			local line = Instance.new("UIStroke")
+			line.Thickness, line.Color, line.Parent = 2, t(INK), ring
+		end
+		box(g, x + s * 21, top + 38, 11, 6, t(rgb(246, 150, 140)), 1)
+		if o.face == "tears" then box(g, x + s * 17, top + 43, 7, 16, t(rgb(120, 196, 236)), 1) end
+	end
+	if o.face == "cool" then box(g, x, top + 23, 14, 4, t(INK)) end
+	local dip = o.face == "stern" and -3 or o.face == "tears" and 9 or 6
+	curve(g, { { x - 9, top + 42 }, { x, top + 42 + dip }, { x + 9, top + 42 } }, 3, t(rgb(130, 50, 56)))
+	if o.beard then box(g, x, top + 54, 50, 26, t(o.hair), 10) end
+	if o.tache then
+		for s = -1, 1, 2 do box(g, x + s * 10, top + 39, 25, 11, t(o.tache), 1, s * 14) end
+	end
+	return top + 2
+end
+local LIGHT, TAN, BROWN, DEEP = rgb(255, 222, 190), rgb(240, 192, 148), rgb(190, 132, 96), rgb(134, 90, 70)
+local BLACK, CHEST, GREY, RED = rgb(48, 40, 46), rgb(122, 76, 52), rgb(176, 172, 176), rgb(206, 96, 58)
+local COUPLES = { -- groom, bride; h = height in the picture, drop = how far the hat slips down
+	{ { skin = TAN, hair = BLACK, h = 176, face = "stern", tache = BLACK }, { skin = TAN, hair = BLACK, h = 164, face = "stern" } },
+	{ { skin = BROWN, hair = BLACK, h = 202 }, { skin = BROWN, hair = BLACK, h = 112, long = true } },
+	{ { skin = LIGHT, hair = CHEST, h = 116, drop = 26 }, { skin = TAN, hair = CHEST, h = 196, long = true } },
+	{ { skin = DEEP, hair = BLACK, h = 180, beard = true }, { skin = BROWN, hair = BLACK, h = 160, face = "shut" } },
+	{ { skin = TAN, hair = BLACK, h = 176 }, { skin = TAN, hair = CHEST, h = 168, long = true }, swap = true },
+	{ { skin = LIGHT, hair = RED, h = 184, glasses = true }, { skin = LIGHT, hair = RED, h = 170, glasses = true, long = true } },
+	{ { skin = TAN, hair = BLACK, h = 186, suit = rgb(120, 156, 120) }, { skin = BROWN, hair = BLACK, h = 168 }, dog = true },
+	{ { skin = BROWN, hair = GREY, h = 168, beard = true, suit = rgb(140, 104, 140) }, { skin = TAN, hair = GREY, h = 158 } },
+	{ { skin = TAN, hair = CHEST, h = 180, face = "cool", suit = rgb(240, 170, 80) }, { skin = TAN, hair = BLACK, h = 168, face = "cool", long = true } },
+	{ { skin = DEEP, hair = BLACK, h = 174, face = "tears" }, { skin = DEEP, hair = BLACK, h = 172 } },
+	{ { skin = LIGHT, hair = BLACK, h = 130, suit = rgb(90, 160, 170) }, { skin = LIGHT, hair = BLACK, h = 126, long = true }, sheep = true },
+	{ { skin = BROWN, hair = CHEST, h = 196, face = "shut", suit = rgb(206, 96, 96) }, { skin = TAN, hair = RED, h = 160, face = "shut", long = true } },
+	{ { skin = TAN, hair = BLACK, h = 178, beard = true, glasses = true }, { skin = BROWN, hair = BLACK, h = 174, long = true } },
+	{ { skin = TAN, hair = rgb(120, 116, 122), h = 184, tache = rgb(150, 146, 152), suit = rgb(70, 120, 140) }, { skin = TAN, hair = CHEST, h = 164, long = true }, spoon = true }, -- his parents
+}
+local function photo(g, i)
+	local k, age = COUPLES[i], math.clamp(1.15 - i * 0.13, 0, 1) -- old ones are brown, then the colour comes
+	local function t(c)
+		local l = c.R * 0.3 + c.G * 0.59 + c.B * 0.11
+		return c:Lerp(rgb(74, 48, 36):Lerp(rgb(255, 238, 206), l), age)
+	end
+	box(g, 125, 150, 250, 300, t(({ rgb(150, 214, 236), rgb(255, 214, 180), rgb(190, 226, 200), rgb(252, 200, 206) })[i % 4 + 1]))
+	box(g, 125, 250, 250, 100, t(i % 2 == 0 and rgb(70, 174, 196) or rgb(240, 212, 160)))
+	if i % 2 == 0 then box(g, 125, 290, 250, 40, t(rgb(246, 222, 170))) end
+	for _ = 1, 12 do box(g, rnd(10, 240), rnd(8, 90), 7, 7, t(pick({ WHITE, rgb(250, 160, 180), rgb(255, 222, 130) })), 1) end
+	local a, b = k[1], k[2]
+	local ya, yb = person(g, 78, a.h, a, false, t), person(g, 172, b.h, b, true, t)
+	local one, two = k.swap and brideHat or groomHat, k.swap and groomHat or brideHat
+	one(g, 78, ya + 2 + (a.drop or 0), t)
+	two(g, 172, yb + 2 + (b.drop or 0), t)
+	box(g, 125, 300 - math.min(a.h, b.h) + 128, 30, 16, t(a.skin), 1) -- holding hands
+	if k.dog or k.sheep then
+		local c = t(k.dog and rgb(190, 126, 80) or WHITE)
+		box(g, 125, 284, k.dog and 40 or 62, 40, c, 16)
+		box(g, 125, 258, 34, 30, k.dog and c or t(rgb(70, 60, 66)), 10)
+		for s = -1, 1, 2 do
+			box(g, 125 + s * 18, 256, 10, 22, k.dog and t(CHEST) or t(rgb(70, 60, 66)), 1, s * 16)
+			box(g, 125 + s * 7, 255, 5, 7, t(k.dog and INK or WHITE), 1)
+		end
+		if k.dog then box(g, 125, 264, 10, 7, t(INK), 1) end
+	end
+	if k.spoon then
+		box(g, 29, 196, 7, 70, t(rgb(214, 220, 230)), 1)
+		box(g, 29, 158, 22, 30, t(rgb(214, 220, 230)), 1)
+	end
+end
+
+local function kitchen()
+	rng, O, root = Random.new(44), C(2550, 0, 0), Instance.new("Model")
+	local WALL, TEAL, CORAL, WOOD, CREAM = rgb(252, 204, 158), rgb(92, 184, 190), rgb(244, 132, 106), rgb(214, 154, 100), rgb(255, 246, 226)
+	local L, R, BACK = -15, 10.4, -7
+	local wx, wy, ww, wh = 5.6, 6.7, 4.4, 3.8 -- the window
+	section("Room", function(m)
+		local function wall(x0, x1, y0, y1) P(m, V(x1 - x0, y1 - y0, 0.5), (x0 + x1) / 2, (y0 + y1) / 2, BACK - 0.25, WALL) end
+		wall(L, wx - ww / 2, 0, 11)
+		wall(wx + ww / 2, R, 0, 11)
+		wall(wx - ww / 2, wx + ww / 2, 0, wy - wh / 2)
+		wall(wx - ww / 2, wx + ww / 2, wy + wh / 2, 11)
+		P(m, V(0.5, 11, 15), R + 0.25, 5.5, 0.25, WALL)
+		P(m, V(0.5, 11, 15), L - 0.25, 5.5, 0.25, WALL)
+		P(m, V(R - L + 1, 0.3, 15), (L + R) / 2, 11.1, 0.25, CREAM).CastShadow = false
+		for i = 0, 6 do P(m, V(0.5, 0.5, 14.6), L + 2 + i * 3.7, 10.7, 0.2, WOOD, M.Wood).CastShadow = false end
+		for ix = 0, 16 do for iz = 0, 9 do -- floor tiles
+			P(m, V(1.47, 0.3, 1.47), L + 0.75 + ix * 1.5, -0.15, BACK + 0.75 + iz * 1.5, (ix + iz) % 2 == 0 and rgb(236, 148, 108) or rgb(255, 224, 184))
+		end end
+		P(m, V(R - L, 0.2, 15), (L + R) / 2, -0.28, 0.2, rgb(214, 180, 150))
+		local function tiles(x0, x1, y0, rows, face)
+			local w = x1 - x0
+			local p = P(m, V(w, rows, 0.08), (x0 + x1) / 2, y0 + rows / 2, BACK + 0.05, CREAM)
+			local g = gui(p, nil, 40)
+			for c = 0, math.ceil(w) - 1 do for r = 0, rows - 1 do
+				local x, y = c * 40 + 20, r * 40 + 20
+				box(g, x, y, 37, 37, (c + r) % 2 == 0 and rgb(255, 252, 244) or rgb(206, 236, 238), 3)
+				box(g, x, y, 13, 13, (c + r) % 2 == 0 and TEAL or CORAL, 2, 45)
+			end end
+		end
+		tiles(L, 1.4, 0, 2)
+		tiles(1.4, R, 0, 4)
+		P(m, V(16.4, 0.16, 0.24), L + 8.2, 2.06, BACK + 0.1, TEAL)
+		tiles(8, R, 4, 2)
+	end)
+	section("Photos", function(m)
+		for i = 1, 14 do
+			section("Photo" .. i, function(f)
+				local low = i % 2 == 0
+				local x, y = -13.9 + (i - 1) * 0.88, low and 4.05 or 6.15
+				local tilt = ({ 0, 1.5, -1, 0, 2, 0, -2, 1, 0, -1.5, 0, 1, 0, 0 })[i]
+				P(f, V(1.5, 1.75, 0.14), x, y, BACK + 0.07, pick({ rgb(222, 168, 82), rgb(150, 94, 62), rgb(196, 128, 76), TEAL }), nil, 0, 0, tilt)
+				P(f, V(1.34, 1.59, 0.02), x, y, BACK + 0.15, CREAM, nil, 0, 0, tilt)
+				local p = P(f, V(1.25, 1.5, 0.02), x, y, BACK + 0.17, WHITE, nil, 0, 0, tilt)
+				local g = gui(p, nil, 200)
+				g.LightInfluence = 0.6
+				photo(g, i)
+				P(f, V(0.6, 0.14, 0.04), x, y - 1, BACK + 0.03, rgb(236, 190, 96))
+			end, m)
+		end
+	end)
+	section("EmptyPlace", function(m) -- where the next photo should hang, and the two hats that wait for it
+		local x, y = -0.65, 5.5
+		P(m, V(1.62, 1.87, 0.02), x, y, BACK + 0.01, rgb(226, 172, 130))
+		P(m, V(1.5, 1.75, 0.02), x, y, BACK + 0.02, rgb(255, 234, 208))
+		P(m, V(0.6, 0.14, 0.04), x, y - 1.1, BACK + 0.03, rgb(236, 190, 96))
+		P(m, V(2.1, 0.12, 0.8), x, 3.2, BACK + 0.42, WOOD, M.Wood)
+		for s = -1, 1, 2 do P(m, V(0.1, 0.34, 0.5), x + s * 0.8, 3, BACK + 0.27, WOOD, M.Wood) end
+		local a, b, z = x - 0.52, x + 0.48, BACK + 0.5
+		can(m, 0.84, 0.06, a, 3.26, z, rgb(52, 46, 66))
+		can(m, 0.54, 0.56, a, 3.3, z, rgb(52, 46, 66))
+		can(m, 0.56, 0.13, a, 3.34, z, rgb(222, 64, 72))
+		blob(m, V(0.09, 0.5, 0.05), a + 0.27, 3.76, z + 0.12, rgb(255, 206, 70), nil, 0, 0, -24)
+		can(m, 1.06, 0.06, b, 3.26, z, rgb(250, 212, 130))
+		blob(m, V(0.62, 0.68, 0.62), b, 3.5, z, rgb(250, 212, 130))
+		can(m, 0.66, 0.1, b, 3.31, z, rgb(246, 120, 160))
+		for i = -1, 1 do blob(m, V(0.2, 0.2, 0.14), b - 0.16 + i * 0.15, 3.42 + (i == 0 and 0.07 or 0), z + 0.32, i == 0 and WHITE or rgb(246, 120, 160)) end
+	end)
+	section("Nail", function(m)
+		P(m, V(0.34, 0.08, 0.08), -0.65, 6.12, BACK + 0.17, rgb(96, 88, 100), M.Metal, 0, 90, 0, "Part", Enum.PartType.Cylinder)
+		disk(m, 0.16, 0.05, -0.65, 6.12, BACK + 0.35, rgb(126, 118, 130), M.Metal)
+	end)
+	section("Window", function(m)
+		local function bars(z, d)
+			for s = -1, 1, 2 do P(m, V(0.24, wh + 0.3, d), wx + s * ww / 2, wy, z, TEAL) P(m, V(ww + 0.4, 0.24, d), wx, wy + s * wh / 2, z, TEAL) end
+		end
+		bars(BACK - 0.1, 0.7)
+		P(m, V(0.12, wh, 0.14), wx, wy, BACK - 0.2, TEAL)
+		P(m, V(ww, 0.12, 0.14), wx, wy + 0.5, BACK - 0.2, TEAL)
+		P(m, V(ww + 0.9, 0.16, 0.8), wx, wy - wh / 2 - 0.1, BACK + 0.25, CREAM)
+		for s = -1, 1, 2 do for i = 0, 4 do -- curtains
+			P(m, V(0.24, wh + 0.5 - i * 0.05, 0.16), wx + s * (ww / 2 + 0.25 - i * 0.2), wy + 0.05, BACK + 0.24 + i % 2 * 0.07, i % 2 == 0 and WHITE or rgb(255, 226, 206), M.Fabric)
+		end end
+		for i = 0, 11 do P(m, V(0.42, 0.7 + i % 2 * 0.12, 0.1), wx - 2.4 + i * 0.436, wy + wh / 2 - 0.1, BACK + 0.42, i % 2 == 0 and CORAL or WHITE, M.Fabric) end
+		pot(m, 0.56, wx - 1.5, wy - wh / 2, BACK + 0.35, CORAL, "bush", rgb(122, 184, 98))
+		pot(m, 0.5, wx + 1.5, wy - wh / 2, BACK + 0.35, CREAM, 1)
+		P(m, V(240, 0.5, 200), wx, 1.5, -170, rgb(64, 172, 204)).CastShadow = false -- the sea outside
+		blob(m, V(90, 30, 30), wx - 40, 1, -250, rgb(146, 200, 204))
+		blob(m, V(60, 18, 30), wx + 34, 1, -240, rgb(166, 210, 216))
+		for i = 1, 14 do blob(m, V(rnd(6, 16), 0.1, 1.4), wx + rnd(-40, 40), 1.8, -rnd(80, 200), WHITE).CastShadow = false end
+	end)
+	section("Counter", function(m)
+		P(m, V(6, 2.5, 1.9), 4.9, 1.25, BACK + 1, TEAL)
+		P(m, V(6.2, 0.2, 2.1), 4.9, 2.6, BACK + 1.05, CREAM)
+		for i = 0, 3 do
+			P(m, V(1.3, 1.9, 0.08), 2.75 + i * 1.45, 1.3, BACK + 1.97, TEAL:Lerp(WHITE, 0.3))
+			blob(m, V(0.16, 0.16, 0.16), 3.2 + i * 1.45, 1.9, BACK + 2.05, rgb(250, 200, 96))
+		end
+		for i, k in { { 2.5, 0.5, 0.7, CORAL }, { 3.1, 0.44, 0.5, CREAM }, { 3.6, 0.36, 0.36, rgb(250, 200, 96) } } do -- tins
+			can(m, k[2], k[3], k[1], 2.7, BACK + 0.6, k[4])
+			can(m, k[2] + 0.06, 0.08, k[1], 2.7 + k[3], BACK + 0.6, WOOD)
+		end
+		blob(m, V(1.5, 0.5, 1.1), 6.6, 2.9, BACK + 1, rgb(120, 176, 190)) -- bowl of lemons
+		for i = 0, 4 do blob(m, V(0.4, 0.34, 0.34), 6.3 + i * 0.16, 3.1 + i % 2 * 0.1, BACK + 0.85 + i % 3 * 0.16, rgb(255, 216, 84), nil, 0, i * 50) end
+		-- cooker
+		P(m, V(2.3, 2.6, 2), 9.15, 1.3, BACK + 1.05, CREAM)
+		P(m, V(2.4, 0.14, 2.1), 9.15, 2.66, BACK + 1.08, rgb(96, 92, 108))
+		P(m, V(1.7, 1.2, 0.08), 9.15, 1.1, BACK + 2.08, rgb(88, 82, 98))
+		P(m, V(1.8, 0.1, 0.12), 9.15, 1.9, BACK + 2.14, CORAL)
+		for i = 0, 3 do disk(m, 0.22, 0.1, 8.4 + i * 0.5, 2.3, BACK + 2.1, CORAL) end
+		can(m, 0.9, 0.6, 8.7, 2.74, BACK + 0.8, CORAL)
+		can(m, 0.96, 0.08, 8.7, 3.34, BACK + 0.8, CORAL:Lerp(WHITE, 0.2))
+		can(m, 0.8, 0.14, 9.7, 2.74, BACK + 1.3, rgb(80, 74, 88))
+		-- shelves above it
+		for k = 0, 1 do
+			P(m, V(2.1, 0.12, 0.8), 9.3, 6.4 + k * 1.7, BACK + 0.45, WOOD, M.Wood)
+			for i = 0, 3 do
+				local c = pick({ CORAL, TEAL, CREAM, rgb(250, 200, 96), rgb(255, 170, 190) })
+				if k == 0 then can(m, 0.38, rnd(0.5, 0.9), 8.5 + i * 0.52, 6.46, BACK + 0.45, c) else disk(m, 0.9, 0.06, 8.6 + i * 0.42, 8.6, BACK + 0.3 + i * 0.06, c) end
+			end
+		end
+		P(m, V(2, 0.08, 0.08), 9.3, 6.2, BACK + 0.8, rgb(250, 200, 96))
+		for i = 0, 2 do
+			P(m, V(0.06, 0.9, 0.06), 8.7 + i * 0.6, 5.75, BACK + 0.8, rgb(96, 92, 108))
+			disk(m, 0.46 - i * 0.06, 0.1, 8.7 + i * 0.6, 5.2, BACK + 0.8, i == 1 and CORAL or rgb(236, 170, 110))
+		end
+		for i = 0, 7 do blob(m, V(0.2, 0.32, 0.2), 1.9, 7.9 - i * 0.2, BACK + 0.2, i % 2 == 0 and rgb(255, 246, 232) or rgb(222, 64, 72), nil, 0, 0, i * 40) end -- garlic and peppers
+		P(m, V(0.05, 1.9, 0.05), 1.9, 7.4, BACK + 0.12, WOOD)
+	end)
+	section("Table", function(m)
+		can(m, 3.7, 0.16, 5.6, 2.54, 0.4, rgb(238, 190, 132), M.Wood)
+		can(m, 2.5, 0.03, 5.6, 2.7, 0.4, rgb(255, 250, 240), M.Fabric)
+		can(m, 2.2, 0.03, 5.6, 2.71, 0.4, rgb(250, 168, 144), M.Fabric)
+		can(m, 0.5, 2.4, 5.6, 0.1, 0.4, WOOD, M.Wood)
+		can(m, 1.8, 0.2, 5.6, 0, 0.4, WOOD, M.Wood)
+	end)
+	for i, k in { { 5.6, -2.2 }, { 2.9, 0.6 }, { 8.3, 0.6 } } do
+		section("Stool" .. i, function(m)
+			can(m, 1.6, 0.18, k[1], 1.32, k[2], ({ TEAL, CORAL, rgb(250, 200, 96) })[i])
+			for a = 45, 315, 90 do bar(m, V(k[1] + math.cos(rad(a)) * 0.4, 1.34, k[2] + math.sin(rad(a)) * 0.4), V(k[1] + math.cos(rad(a)) * 0.72, 0, k[2] + math.sin(rad(a)) * 0.72), 0.15, WOOD, M.Wood) end
+			m.WorldPivot = O * C(k[1], 0, k[2])
+		end)
+	end
+	section("SoupPot", function(m)
+		can(m, 1.1, 0.66, 5.6, 2.74, 0.4, CORAL)
+		can(m, 1.2, 0.1, 5.6, 3.36, 0.4, CORAL:Lerp(WHITE, 0.25))
+		can(m, 1, 0.04, 5.6, 3.43, 0.4, rgb(255, 186, 92))
+		for s = -1, 1, 2 do P(m, V(0.3, 0.1, 0.4), 5.6 + s * 0.68, 3.2, 0.4, CORAL:Lerp(WHITE, 0.25)) end
+		bar(m, V(5.7, 3.3, 0.5), V(6.15, 4.1, 0.1), 0.07, WOOD, M.Wood)
+		for i = 0, 3 do blob(m, V(0.2, 0.06, 0.16), 5.35 + i * 0.17, 3.47, 0.3 + i % 2 * 0.25, i % 2 == 0 and rgb(122, 184, 98) or rgb(246, 120, 84)) end
+	end)
+	for i, k in { { 5.6, -0.95 }, { 4.35, 0.7 }, { 6.85, 0.7 } } do
+		section("Soup" .. i, function(m)
+			can(m, 0.5, 0.1, k[1], 2.74, k[2], CREAM)
+			can(m, 0.84, 0.16, k[1], 2.82, k[2], CREAM)
+			can(m, 0.98, 0.14, k[1], 2.96, k[2], TEAL)
+			can(m, 0.84, 0.03, k[1], 3.085, k[2], rgb(255, 186, 92))
+			for j = 0, 2 do blob(m, V(0.14, 0.05, 0.12), k[1] - 0.18 + j * 0.17, 3.12, k[2] + (j % 2 - 0.5) * 0.24, j == 1 and rgb(246, 120, 84) or rgb(122, 184, 98)) end
+			m.WorldPivot = O * C(k[1], 2.74, k[2])
+		end)
+	end
+	section("Lamp", function(m)
+		P(m, V(0.06, 1.8, 0.06), 5.6, 10, 0.4, INK)
+		blob(m, V(2, 1.5, 2), 5.6, 8.9, 0.4, CORAL)
+		can(m, 2.06, 0.14, 5.6, 8.66, 0.4, CREAM)
+		blob(m, V(0.9, 0.8, 0.9), 5.6, 8.5, 0.4, rgb(255, 236, 190), M.Neon)
+		light(m, "PointLight", 5.6, 7.4, 1, { Color = rgb(255, 214, 160), Brightness = 0.5, Range = 12 })
+	end)
+	section("RoomLight", function(m)
+		for i = 0, 3 do light(m, "PointLight", -12.6 + i * 4, 6.4, -0.6, { Color = rgb(255, 236, 206), Brightness = 0.95, Range = 13 }) end
+		light(m, "PointLight", 5.6, 6.5, 6, { Color = rgb(255, 232, 200), Brightness = 1, Range = 17 })
+	end)
+	return finish("101_Kitchen", { "RoomLight", "Photos", "Photo14", "Nail", "EmptyPlace", "Soup1", "Soup3", "SoupPot", "Stool1", "Stool3", "Lamp" })
+end
+
 ---------------------------------------------------------------- run
 local out = {}
-for name, fn in { Porch = porch } do
+for name, fn in { Porch = porch, Exam = exam, Kitchen = kitchen } do
 	if not ONLY or ONLY[name] then table.insert(out, fn()) end
 end
 assert(not workspace:FindFirstChild("101_Porch"))

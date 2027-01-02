@@ -71,7 +71,8 @@ local function buildSet()
 		end
 		if r:NextNumber() < 0.6 then box(parent, V3(0.8, tall + 0.9, 0.8), V3(x + w * 0.28, y1 + tall / 2 + 0.5, z), shade(roof, -0.15)) end
 		local cols = math.max(1, math.floor(w / 1.7))
-		for row = 0, math.floor((y1 - math.max(y0, -2)) / 2.3) - 1 do
+		box(parent, V3(0.7, 0.9, 0.12), V3(x, y1 + tall * 0.3, z + side * (d / 2 + 0.3)), rgb(226, 112, 34), M.Neon)
+		for row = 0, math.floor((y1 - y0) / 2.3) - 1 do
 			for c = 1, cols do
 				if r:NextNumber() < 0.62 then
 					local glow = ({ rgb(226, 112, 34), rgb(214, 92, 30), rgb(236, 138, 58), rgb(196, 76, 44) })[r:NextInteger(1, 4)]
@@ -235,13 +236,13 @@ local function buildSet()
 	sea.Name, sea.Reflectance, sea.CastShadow = "Sea", 0.04, false
 	box(far, V3(900, 1, 800), V3(0, -14, -110), rgb(8, 8, 26)) -- the dark under everything
 	-- the town of Greywick runs out into the sea on the left
-	for i = 1, 34 do
-		local u = (i - 1) / 33
+	for i = 1, 17 do
+		local u = (i - 1) / 16
 		local z = -13 - 92 * u ^ 1.25
 		local edge = -7.5 - (28 - z - 41) * 0.055
 		for row = 0, 1 do
 			local w = r:NextNumber(3.2, 5.4)
-			house(far, edge - w / 2 - row * 5.6 - r:NextNumber(0, 2), z - row * 1.5, w, r:NextNumber(3, 4), -3.4, -2.2 + row * 2 + u * 6.5 + r:NextNumber(0, 2.6), 1)
+			house(far, edge - w / 2 - row * 5.6 - r:NextNumber(0, 2), z - row * 1.5, w, r:NextNumber(3, 4), -3.4, -1.6 + row * 2.6 + u * 7.5 + r:NextNumber(0, 2.4), 1)
 		end
 	end
 	local tower = V3(-22, 0, -84) -- church tower
@@ -387,8 +388,8 @@ local function lamp(folder, color, range)
 	p.Transparency = 1
 	local l = Instance.new("PointLight")
 	l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = color, range, 0, false, p
-	return function(pos, power)
-		p.Position, l.Brightness, l.Enabled = pos, power, power > 0.001
+	return function(pos, power, c)
+		p.Position, l.Brightness, l.Enabled, l.Color = pos, power, power > 0.001, c or color
 	end, l
 end
 local function around(i, n, r) -- n directions spread evenly over a ball, a little untidy
@@ -398,17 +399,16 @@ local function around(i, n, r) -- n directions spread evenly over a ball, a litt
 end
 
 function FX.firework(folder, o)
-	local at, when, size, color, r = o.at, o.when or 0, o.size or 14, o.color or rgb(255, 176, 64), Random.new(o.seed or 1)
+	local when, size, r = o.when or 0, o.size or 14, Random.new(o.seed or 1)
+	local at, color, pale, from -- set at the start of every step, as `again` can change them
 	local willow = o.style == "willow"
 	local n, rise, life = o.stars or 80, o.rise or 1.1, o.life or (willow and 4.2 or 2.8)
-	local from, second = o.from or at - V3(size * 0.25, size * 2.6, 0), o.color2 or color
-	local pale = color:Lerp(WHITE, 0.45)
 	local k, drop, long = willow and 1.5 or 2.4, size * (willow and 0.085 or 0.05), willow and 1.3 or 0.75
 	local fine = size / 14
 	local stars, glitter, mirrors = {}, {}, {}
 	for i = 1, n do
 		local inner = i % 4 == 0 -- a smaller flower inside the big one
-		local s = { dir = around(i, n, r), reach = size * (inner and 0.5 or 1) * r:NextNumber(0.86, 1.06), late = r:NextNumber(0.8, 1), seed = r:NextNumber(0, 99), c = inner and second or color }
+		local s = { dir = around(i, n, r), reach = size * (inner and 0.5 or 1) * r:NextNumber(0.86, 1.06), late = r:NextNumber(0.8, 1), seed = r:NextNumber(0, 99), inner = inner }
 		s.set, s.beam = streak(folder, 1, 6)
 		s.beam.Brightness = o.bright or 1.3
 		stars[i] = s
@@ -419,12 +419,12 @@ function FX.firework(folder, o)
 	local halo, heart, head = sprite(folder, SOFT, 1), sprite(folder, SOFT, 1), sprite(folder, GLINT, 1)
 	local tail, tailBeam = streak(folder, 1, 8)
 	tailBeam.Color, tailBeam.Transparency, tailBeam.Brightness = ColorSequence.new(rgb(255, 170, 80)), NumberSequence.new(1, 0.1), 1.5
-	local light = o.light and lamp(folder, color:Lerp(WHITE, 0.15), o.range or 50)
+	local light = o.light and lamp(folder, WHITE, o.range or 50)
 	for _, m in o.mirror or {} do
-		for i = 1, m.count or 14 do
+		for i = 1, m.count or 20 do
 			local b, a0, a1 = beam(folder, hubOf(folder), 1)
 			b.FaceCamera, b.Segments, b.Brightness = false, 6, 1.2
-			table.insert(mirrors, { b = b, a0 = a0, a1 = a1, u = (i - 0.5) / (m.count or 14), m = m, seed = r:NextNumber(0, 99) })
+			table.insert(mirrors, { b = b, a0 = a0, a1 = a1, u = (i - 0.5) / (m.count or 20), m = m, seed = r:NextNumber(0, 99) })
 		end
 	end
 	local function spot(s, age) -- where a star is `age` seconds after the burst
@@ -436,7 +436,11 @@ function FX.firework(folder, o)
 		return from:Lerp(at, 1 - (1 - u) ^ 2) + V3(sin(u * 9) * 0.02 * size * (1 - u), 0, 0)
 	end
 	return function(t)
-		local age = t - when
+		local round = o.again and floor((t - when + rise) / o.again) or 0
+		local age = t - when - round * (o.again or 0)
+		at, color = value(o.at, round), value(o.color or rgb(255, 140, 40), round)
+		from, pale = o.from or at - V3(size * 0.25, size * 2.6, 0), color:Lerp(WHITE, 0.45)
+		local second = value(o.color2 or color, round)
 		-- going up
 		local u = age / rise + 1
 		local up = u > 0 and u < 1
@@ -460,7 +464,8 @@ function FX.firework(folder, o)
 				local flick = age > life * 0.45 and 0.55 + 0.45 * sin(t * 38 + s.seed) or 1
 				s.set(p, speed(s, back), q, speed(s, age), 0.05 * fine, (willow and 0.3 or 0.4) * fine * (0.5 + 0.5 * left))
 				s.beam.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.6, 1 - 0.55 * left), NumberSequenceKeypoint.new(1, 1 - left * flick) })
-				s.beam.Color = ColorSequence.new(s.c, s.c:Lerp(WHITE, 0.5 * exp(-age * 2.5) + 0.06))
+				local c = s.inner and second or color
+				s.beam.Color = ColorSequence.new(c, c:Lerp(WHITE, 0.5 * exp(-age * 3)))
 			else
 				s.set()
 			end
@@ -470,7 +475,7 @@ function FX.firework(folder, o)
 			local v = on and a > 0 and a < 1.3 and (1 - a / 1.3) * math.max(0, sin(a * 24 + g.seed)) or 0
 			g.set(on and a > 0 and spot(g.star, g.age) - UP * (a * size * 0.06) or at, fine * (1 + rnd(g.seed)), v, pale)
 		end
-		if light then light(o.light, level * (o.power or 1)) end
+		if light then light(o.light, level * (o.power or 1), color:Lerp(WHITE, 0.15)) end
 		-- its light lies broken on the water
 		for _, d in mirrors do
 			local m = d.m
@@ -479,14 +484,14 @@ function FX.firework(folder, o)
 			local x = eye.X + (at.X - eye.X) * (z - eye.Z) / (at.Z - eye.Z)
 			local far = math.abs(z - eye.Z)
 			local wave = noise(t * 1.1, d.seed, d.u * 5)
-			local w = far * 0.11 * (m.wide or 1) * (0.45 + 0.9 * math.abs(noise(t * 1.7, d.seed + 7)) + 0.3 * sin(d.u * pi))
+			local w = far * 0.06 * (m.wide or 1) * (0.45 + 0.9 * math.abs(noise(t * 1.7, d.seed + 7)) + 0.3 * sin(d.u * pi))
 			x += wave * far * 0.05
 			local x0, x1 = math.max(x - w, m.x0 or -1e9), math.min(x + w, m.x1 or 1e9)
-			local v = level * (m.power or 0.75) * clamp(0.65 + 0.9 * noise(t * 2.3, d.seed + 3), 0.1, 1)
+			local v = math.min(1, level * (m.power or 1.5) * clamp(0.65 + 0.9 * noise(t * 2.3, d.seed + 3), 0.1, 1))
 			d.b.Enabled = x1 - x0 > 0.05 and v > 0.01
 			if d.b.Enabled then
 				d.a0.CFrame, d.a1.CFrame = CFrame.fromMatrix(V3(x0, m.y, z), V3(1, 0, 0), V3(0, 0, -1)), CFrame.fromMatrix(V3(x1, m.y, z), V3(1, 0, 0), V3(0, 0, -1))
-				local wide = far * far * 0.0009 * (m.thick or 1) -- a flat line far away needs more depth to be seen
+				local wide = far * far * 0.0006 * (m.thick or 1) -- a flat line far away needs more depth to be seen
 				d.b.Width0, d.b.Width1 = wide, wide
 				d.b.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 1 - v), NumberSequenceKeypoint.new(1, 1) })
 				d.b.Color = ColorSequence.new(color)
@@ -535,6 +540,386 @@ function FX.sea(folder, o)
 				d.b.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 1 - v), NumberSequenceKeypoint.new(1, 1) })
 			end
 		end
+	end
+end
+
+function FX.finale(folder, o)
+	o = o or {}
+	local mid, seam, side = o.at or V3(3700, 0, 0), o.seam or 3700, o.front and 1 or -1
+	local eye = o.eye or V3(3699.6, 8, 28)
+	local sea, wet = { y = -2.9, z0 = -16, z1 = -150 }, { y = 0.07, z0 = 14, z1 = -6, x0 = 3680, x1 = seam, count = 9, power = 0.9, bend = 1, thick = 1.5, wide = 1.3 }
+	local GOLD, ROSE, BLUE, VIOLET, MINT, CORAL = rgb(255, 128, 24), rgb(255, 44, 110), rgb(56, 110, 255), rgb(150, 60, 255), rgb(30, 210, 170), rgb(255, 74, 44)
+	local turn = { GOLD, ROSE, BLUE, GOLD, VIOLET, MINT, GOLD, CORAL }
+	local slots = { -- x, y, how far away, size, style, seconds into the round
+		{ -10, 36, 78, 20, nil, -0.5 }, { 14, 31, 88, 14, nil, 0.3 }, { -18, 61, 96, 16, nil, 2.2 }, { 12, 58, 96, 23, "willow", -1.3 },
+		{ -19, 23, 92, 11, nil, 1.5 }, { 19, 45, 92, 15, nil, 2.9 }, { -5, 55, 100, 21, "willow", 0.9 }, { 4, 24, 90, 12, nil, 1.9 }, { 1, 43, 104, 15, nil, 3.1 } }
+	local steps = {}
+	for i, k in slots do
+		steps[i] = FX.firework(folder, {
+			at = function(n) return mid + V3(k[1] + 7 * (rnd(i, n) - 0.5), k[2] + 7 * (rnd(i, n, 2) - 0.5), side * k[3]) end,
+			color = function(n) return k[5] and GOLD or turn[(i * 3 + n * 5) % 8 + 1] end,
+			color2 = function(n) return turn[(i + n * 3) % 8 + 1] end,
+			when = k[6], again = 4, size = k[4], style = k[5], life = k[5] and 3.6 or 2.7, stars = k[4] > 14 and 72 or 52, glitter = 14, seed = i, eye = eye, bright = o.bright,
+			light = mid + V3(k[1] * 0.35, 12, i % 3 == 0 and 9 or side * 9), power = (o.power or 1) * k[4] / 26,
+			mirror = not o.front and { sea, k[4] > 11 and wet or nil } or nil })
+	end
+	return function(t)
+		for _, step in steps do step(t) end
+	end
+end
+
+function FX.rain(folder, o)
+	local r, size, mid = Random.new(o.seed or 1), o.size, o.at
+	local count, wind, all = o.count or 220, o.wind or V3(-0.12, 0, 0.04), {}
+	local H = size.Y
+	local layers = {}
+	for k = 1, 3 do -- three layers at their own speed; each one moves as a whole, so a step costs next to nothing
+		local hub = part(folder, V3(0.05, 0.05, 0.05), WHITE)
+		hub.Transparency = 1
+		layers[k] = { hub = hub, speed = (o.speed or 34) * (0.85 + k * 0.12), list = {} }
+	end
+	local dir = (wind - UP)
+	for i = 1, count do
+		local near = r:NextNumber()
+		local y0 = r:NextNumber() * H
+		local p = V3((r:NextNumber() - 0.5) * size.X, 0, (r:NextNumber() - 0.5) * size.Z)
+		local long, thin = (o.long or 1.5) * (0.6 + 0.7 * near), (o.thin or 0.045) * (0.7 + 0.6 * near)
+		local clear = 1 - (o.strength or 0.55) * (0.45 + 0.55 * near)
+		for copy = 0, 1 do -- the second copy follows one box height behind
+			local b, a0, a1 = beam(folder, layers[i % 3 + 1].hub, 0.3)
+			local top = p + dir * (H - y0 - copy * H) + UP * 0
+			a0.Position, a1.Position = top - dir.Unit * long, top
+			b.Width0, b.Width1, b.Segments, b.Color = thin * 0.5, thin, 2, ColorSequence.new(o.color or rgb(214, 228, 250))
+			b.Transparency = NumberSequence.new(1, clear)
+			table.insert(layers[i % 3 + 1].list, { b = b, down = H - y0 - copy * H })
+		end
+	end
+	return function(t)
+		for _, l in layers do
+			local fallen = (t * l.speed) % H
+			l.hub.CFrame = CF(mid + UP * H / 2 + dir * fallen)
+			for _, d in l.list do
+				local y = d.down + fallen
+				d.b.Enabled = y >= 0 and y <= H
+			end
+		end
+	end
+end
+
+-- A flat ring lying on the ground: set(centre, radius, width, strength)
+local function ring(folder, color)
+	local hub, halves = hubOf(folder), {}
+	for s = -1, 1, 2 do
+		local b, a0, a1 = beam(folder, hub, 0.5)
+		b.FaceCamera, b.Segments, b.Color = false, 14, ColorSequence.new(color)
+		halves[s] = { b, a0, a1 }
+	end
+	return function(c, radius, width, strength)
+		for s, h in halves do
+			h[1].Enabled = strength > 0.01
+			if h[1].Enabled then
+				h[2].CFrame = CFrame.fromMatrix(c - V3(radius, 0, 0), V3(0, 0, s), V3(s, 0, 0))
+				h[3].CFrame = CFrame.fromMatrix(c + V3(radius, 0, 0), V3(0, 0, -s), V3(-s, 0, 0))
+				h[1].CurveSize0, h[1].CurveSize1, h[1].Width0, h[1].Width1 = radius * 4 / 3, radius * 4 / 3, width, width
+				h[1].Transparency = NumberSequence.new(1 - strength)
+			end
+		end
+	end
+end
+
+function FX.ripples(folder, o)
+	local all = {}
+	for i = 1, o.count or 16 do
+		all[i] = { set = ring(folder, o.color or rgb(206, 224, 248)), drop = sprite(folder, GLINT, 0.6), period = 0.8 + 0.5 * rnd(i, 3), late = rnd(i, 4) }
+	end
+	return function(t)
+		for i, k in all do
+			local x = t / k.period + k.late
+			local n, u = floor(x), x % 1
+			local s = o.spots[floor(rnd(i, n, 1) * #o.spots) + 1]
+			local a, far, big = rnd(i, n, 2) * 2 * pi, math.sqrt(rnd(i, n, 3)) * 0.75, 0.5 + 0.5 * rnd(i, n, 5)
+			local c = s[1] + V3(cos(a) * far * s[2], 0.03, sin(a) * far * s[2] * (s[3] or 1))
+			k.set(c, 0.06 + (o.size or 0.7) * big * (1 - (1 - u) ^ 2), 0.05 * (1 - u) + 0.015, 0.75 * (1 - u) ^ 1.3)
+			k.drop(c + UP * (0.05 + 0.5 * u), 0.22 * big, u < 0.35 and 0.8 * (1 - u / 0.35) or 0, WHITE)
+		end
+	end
+end
+
+function FX.splash(folder, o)
+	local r, when, high = Random.new(o.seed or 1), o.when or 0, o.high or 3.2
+	local way = (o.to - o.at) * V3(1, 0, 1)
+	local side = way.Unit:Cross(UP) * (o.width or 5)
+	local hit, G = o.reach or 0.5, 26 -- seconds until the water reaches them
+	local base = o.at.Y
+	local function throw(j, top, spread) -- start and speed of one bit of water
+		local p = o.at + side * (j - 0.5)
+		local q = o.to + side * ((j - 0.5) * 0.45) + V3(0, top, 0) + way.Unit * spread
+		return p, (q - p) / hit + UP * G * hit / 2
+	end
+	local sheets, drops, mist = {}, {}, {}
+	for i = 1, 16 do
+		local j = (i - 0.5) / 16
+		local p, v = throw(j + r:NextNumber(-0.03, 0.03), high * (0.55 + 0.45 * sin(j * pi)) * r:NextNumber(0.75, 1.1), r:NextNumber(-0.4, 0.5))
+		local set, b = streak(folder, 0.25, 8)
+		b.Color = ColorSequence.new(WATER, WHITE)
+		sheets[i] = { set = set, b = b, p = p, v = v, late = r:NextNumber(0, 0.07), wide = (o.width or 5) / 16 * r:NextNumber(1.6, 2.6) }
+	end
+	for i = 1, o.count or 90 do
+		local p, v = throw(r:NextNumber(), high * r:NextNumber(0.15, 1.35), r:NextNumber(-1.6, 1.2))
+		local d = r:NextNumber(0.07, 0.24)
+		local b = part(folder, V3(d, d, d), i % 3 == 0 and WHITE or WATER, nil, Enum.MeshType.Sphere)
+		drops[i] = { b = b, p = p, v = v * r:NextNumber(0.85, 1.1), late = r:NextNumber(0, 0.16) }
+	end
+	for i = 1, 7 do mist[i] = { set = sprite(folder, SMOKE, 0.3), v = throw((i - 0.5) / 7, high * 0.6, 0), seed = i } end
+	local function fly(p, v, a) -- slowed down once it has hit somebody
+		local after = math.max(0, a - hit)
+		local flat = math.min(a, hit) + 0.25 * (1 - exp(-4 * after))
+		return V3(p.X + v.X * flat, p.Y + v.Y * a - G * a * a / 2, p.Z + v.Z * flat)
+	end
+	return function(t)
+		local age = t - when
+		for _, s in sheets do
+			local a = age - s.late
+			local v = a > 0 and 1 - smooth((a - hit * 0.75) / 0.4) or 0
+			if v > 0.01 then
+				local back = math.max(0, a - 0.3)
+				local p, q = fly(s.p, s.v, back), fly(s.p, s.v, a)
+				if q.Y < base then q = V3(q.X, base, q.Z) end
+				s.set(p, fly(s.p, s.v, back + 0.02) - p, q, fly(s.p, s.v, a + 0.02) - fly(s.p, s.v, a), s.wide * 0.9, s.wide * (0.5 + a))
+				s.b.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1 - 0.35 * v), NumberSequenceKeypoint.new(0.7, 1 - 0.6 * v), NumberSequenceKeypoint.new(1, 1) })
+			else
+				s.set()
+			end
+		end
+		for _, d in drops do
+			local a = age - d.late
+			local p = fly(d.p, d.v, math.max(a, 0))
+			local seen = a > 0 and p.Y > base
+			d.b.Transparency = seen and 0.1 or 1
+			d.b.Position = seen and p or d.p
+		end
+		for i, m in mist do
+			local a = math.max(0, age)
+			local p = o.at + side * ((i - 0.5) / 7 - 0.5)
+			m.set(p:Lerp(o.to + UP * high * 0.5, 0.75 * (1 - exp(-a * 5))) + UP * (0.5 + 0.6 * a), 1.4 + 2.6 * (1 - exp(-a * 3)), age > 0 and 0.34 * smooth(a / 0.1) * (1 - smooth((a - 0.3) / 0.8)) or 0, WHITE)
+		end
+	end
+end
+
+function FX.steam(folder, o)
+	local all, n = {}, o.count or 9
+	for i = 1, n do all[i] = sprite(folder, SMOKE, 0.35) end
+	return function(t)
+		local at, on = value(o.at, t), value(o.on or 1, t)
+		for i, set in all do
+			local x = t / (o.slow or 2.6) + i / n
+			local k, u = floor(x), x % 1
+			local w = o.width or 0.5
+			local p = at + V3((rnd(i, k) - 0.5) * w + noise(t * 0.5, i) * w * 1.4 * u, u * (o.height or 2), (rnd(i, k, 2) - 0.5) * w * 0.6)
+			set(p, w * (0.7 + 1.5 * u), on * (o.strength or 0.3) * smooth(u / 0.2) * (1 - u) ^ 1.2, o.color or WHITE)
+		end
+	end
+end
+
+function FX.puff(folder, o)
+	local all, when, size = {}, o.when or 0, o.size or 1.5
+	for i = 1, o.count or 10 do all[i] = { set = sprite(folder, SMOKE, 0.1), a = i * 2.39996, out = 0.5 + 0.5 * rnd(i, 1), up = rnd(i, 2) } end
+	return function(t)
+		local a = math.max(0, t - when)
+		local u = a / (o.life or 0.9)
+		for _, k in all do
+			local far = size * k.out * (1 - exp(-5 * a))
+			local p = o.at + V3(cos(k.a) * far, size * (0.15 + 0.35 * k.up * (1 - exp(-3 * a))), sin(k.a) * far * 0.7)
+			k.set(p, size * (0.35 + 0.6 * (1 - exp(-4 * a))), t > when and u < 1 and 0.6 * (1 - u) ^ 1.5 or 0, o.color or rgb(226, 212, 198))
+		end
+	end
+end
+
+-- Small flat drawings that face the camera. Shapes are { x, y, width, height, turn, rounded } in a square of 1 x 1.
+local SHAPES = {
+	heart = { { 0.34, 0.37, 0.44, 0.44, 0, 1 }, { 0.66, 0.37, 0.44, 0.44, 0, 1 }, { 0.5, 0.525, 0.44, 0.44, 45, 0 } },
+	note = { { 0.34, 0.76, 0.36, 0.26, -20, 1 }, { 0.48, 0.45, 0.07, 0.62, 0, 0 }, { 0.58, 0.22, 0.26, 0.1, 35, 0 } },
+	notes = { { 0.22, 0.78, 0.3, 0.22, -20, 1 }, { 0.72, 0.7, 0.3, 0.22, -20, 1 }, { 0.335, 0.48, 0.07, 0.62, 0, 0 }, { 0.835, 0.4, 0.07, 0.62, 0, 0 }, { 0.585, 0.15, 0.57, 0.13, -9, 0 } },
+}
+local function drawing(folder, shape, color)
+	local p = part(folder, V3(0.05, 0.05, 0.05), WHITE)
+	p.Transparency = 1
+	local g = Instance.new("BillboardGui")
+	g.LightInfluence, g.Brightness = 0, 1
+	local all = Instance.new("Frame")
+	all.Size, all.BackgroundTransparency, all.AnchorPoint, all.Position = UDim2.fromScale(1, 1), 1, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+	for _, s in SHAPES[shape] do
+		local f = Instance.new("Frame")
+		f.AnchorPoint, f.Position, f.Size, f.Rotation = Vector2.new(0.5, 0.5), UDim2.fromScale(s[1], s[2]), UDim2.fromScale(s[3], s[4]), s[5]
+		f.BackgroundColor3, f.BorderSizePixel = color, 0
+		local c = Instance.new("UICorner")
+		c.CornerRadius, c.Parent = UDim.new(s[6] == 1 and 0.5 or 0.12, 0), f
+		f.Parent = all
+	end
+	all.Parent, g.Parent = g, p
+	return function(pos, size, tilt)
+		g.Enabled = size > 0.01
+		p.Position, g.Size, all.Rotation = pos, UDim2.fromScale(math.max(size, 0.01), math.max(size, 0.01)), tilt or 0
+	end
+end
+local function risers(folder, o, shapes, colors, count, size, every) -- drawings that float up one after another
+	local all, life = {}, o.life or 1.8
+	local slots = math.ceil(life / every) + 1
+	for i = 1, slots * #shapes do all[i] = drawing(folder, shapes[(i - 1) % #shapes + 1], colors[(i - 1) % #colors + 1]) end
+	return function(t)
+		local newest = floor((t - (o.when or 0)) / every)
+		for i, set in all do
+			local n = newest - (newest - i) % #all -- the latest turn of this drawing
+			local a = t - (o.when or 0) - n * every
+			local seen = n >= 0 and a >= 0 and a < life and n < (o.total or 1e9)
+			local u = seen and a / life or 0
+			local from = value(o.at, t - a)
+			local w = o.width or 1
+			set(from + V3((rnd(n, 1) - 0.5) * w + sin(a * 2.6 + n) * 0.16 * w, u * (o.height or 2.2) * (1.3 - 0.3 * u), (rnd(n, 2) - 0.5) * w * 0.4),
+				seen and size * (0.8 + 0.4 * rnd(n, 3)) * pop(a / 0.35) * (1 - smooth((u - 0.72) / 0.28)) or 0, sin(a * 3.1 + n * 2) * 13)
+		end
+	end
+end
+function FX.notes(folder, o)
+	local colors = o.colors or { rgb(255, 150, 170), rgb(255, 200, 90), rgb(130, 190, 255), rgb(170, 150, 255) }
+	return risers(folder, o, { "note", "notes" }, colors, o.count, o.size or 0.55, o.every or 0.4)
+end
+function FX.hearts(folder, o)
+	return risers(folder, o, { "heart" }, { o.color or rgb(255, 92, 128), rgb(255, 140, 160) }, o.count, o.size or 0.4, o.every or 0.7)
+end
+
+function FX.pages(folder, o)
+	local count, every, size, all = o.count or 10, o.every or 0.22, o.size or Vector2.new(1.5, 1.8), {}
+	local wind, life = o.wind, o.life or 1.5
+	for i = 1, count do
+		local p = part(folder, V3(size.X, size.Y, 0.03), rgb(252, 248, 240))
+		p.CastShadow = true
+		for _, face in { Enum.NormalId.Front, Enum.NormalId.Back } do
+			local g = Instance.new("SurfaceGui")
+			g.Face, g.SizingMode, g.PixelsPerStud, g.LightInfluence = face, Enum.SurfaceGuiSizingMode.PixelsPerStud, 100, 1
+			if face == Enum.NormalId.Front then
+				local top = Instance.new("Frame")
+				top.Size, top.BackgroundColor3, top.BorderSizePixel, top.Parent = UDim2.fromScale(1, 0.24), o.color or rgb(236, 98, 96), 0, g
+				local n = Instance.new("TextLabel")
+				n.Size, n.Position, n.BackgroundTransparency, n.TextScaled = UDim2.fromScale(0.8, 0.6), UDim2.fromScale(0.1, 0.32), 1, true
+				n.Font, n.TextColor3, n.Text, n.Parent = Enum.Font.FredokaOne, rgb(70, 60, 84), tostring(((o.first or 1) + i - 2) % 31 + 1), g
+			end
+			g.Parent = p
+		end
+		all[i] = { p = p, a = rnd(i, 1), b = rnd(i, 2) - 0.5, c = rnd(i, 3) - 0.5 }
+	end
+	return function(t)
+		for i, k in all do
+			local a = t - (o.when or 0) - (i - 1) * every
+			local seen = a < life and a > -every - 1e-9 or (i == 1 and a <= 0) -- each one lies there until it goes
+			k.p.Transparency = seen and 0 or 1
+			for _, g in k.p:GetChildren() do g.Enabled = seen end
+			local cf, x = o.at, math.max(a, 0)
+			local go = x * x / (x + 0.25) -- it peels off slowly, then the wind has it
+			local push = wind or o.at.LookVector * 4 + o.at.RightVector * -3 + UP * 2.5
+			local away = push * go * (0.8 + 0.5 * k.a) + UP * (sin(go * 5 + i) * 0.35 + k.b * 2.5 * go) + o.at.RightVector * k.c * 2 * go
+			k.p.CFrame = (cf.Rotation + cf.Position + away) * CF(0, size.Y / 2, 0) * ang(-1.9 * go, k.c * 3 * go, k.b * 4 * go + 0.4 * sin(go * 7)) * CF(0, -size.Y / 2, 0)
+		end
+	end
+end
+
+function FX.sparks(folder, o)
+	local all, n, size = {}, o.count or 34, o.size or 1
+	for i = 1, n do
+		local set, b = streak(folder, 1, 2)
+		b.Color, b.Transparency, b.Brightness = ColorSequence.new(rgb(255, 120, 30), rgb(255, 226, 160)), NumberSequence.new(1, 0), 1.6
+		all[i] = { set = set, glint = i % 3 == 0 and sprite(folder, GLINT, 1), life = 0.22 + 0.3 * rnd(i, 1), late = rnd(i, 2) }
+	end
+	local core, halo = sprite(folder, GLINT, 1), sprite(folder, SOFT, 1)
+	local light = lamp(folder, rgb(255, 180, 100), o.range or 9)
+	return function(t)
+		local on = value(o.on or 1, t)
+		local p = value(o.at, t)
+		for i, k in all do
+			local x = t / k.life + k.late
+			local round, u = floor(x), x % 1
+			local a, y = rnd(i, round, 1) * 2 * pi, rnd(i, round, 2) * 1.7 - 0.7
+			local d = V3(cos(a), y, sin(a)).Unit * size * (0.6 + 0.8 * rnd(i, round, 3))
+			local age = u * k.life
+			local born = value(o.at, t - age) -- a spark starts where the tip was then
+			local function where(s) return born + d * (1 - exp(-7 * s)) - UP * 4 * size * s * s end
+			if on > 0.02 then
+				local q, back = where(age), where(math.max(0, age - 0.07))
+				k.set(back, d, q, q - back + d * 0.01, 0.01 * size, 0.055 * size * (1 - u) * on)
+			else
+				k.set()
+			end
+			if k.glint then k.glint(where(age), 0.42 * size * (1 - 0.5 * u), on * (1 - u), rgb(255, 206, 130)) end
+		end
+		local flick = 0.85 + 0.15 * sin(t * 47) * sin(t * 29)
+		core(p, 1.1 * size * flick, on, rgb(255, 232, 190))
+		halo(p, 2.6 * size * flick, on * 0.45, rgb(255, 150, 60))
+		light(p, on * (o.power or 1) * flick)
+	end
+end
+
+function FX.coins(folder, o)
+	local all, fall = {}, o.fall or 0.5
+	for i = 1, o.count or 5 do
+		local p = part(folder, V3(0.06, 0.42, 0.42) * (o.size or 1), rgb(250, 190, 62))
+		p.Shape, p.Reflectance = Enum.PartType.Cylinder, 0.15
+		all[i] = { p = p, glint = sprite(folder, GLINT, 1), x = rnd(i, 1) - 0.5, z = rnd(i, 2) - 0.5, turn = 6 + 5 * rnd(i, 3) }
+	end
+	return function(t)
+		for i, k in all do
+			local a = t - (o.when or 0) - (i - 1) * (o.every or 0.35)
+			local u = clamp(a / fall, 0, 1)
+			local seen = a >= 0 and a < fall + 0.02
+			local p = o.a:Lerp(o.b, u) + UP * ((o.hop or 0.6) * 4 * u * (1 - u)) + V3(k.x, 0, k.z) * 0.3 * (1 - u)
+			p = V3(p.X, p.Y - (o.a.Y - o.b.Y) * (u * u - u), p.Z)
+			k.p.Transparency = seen and 0 or 1
+			k.p.CFrame = CF(p) * ang(a * k.turn, i + a * k.turn * 0.7, 0)
+			k.glint(o.b + UP * 0.1, 0.9 * (o.size or 1), a > fall and a < fall + 0.25 and 1 - (a - fall) / 0.25 or 0, rgb(255, 220, 130))
+		end
+	end
+end
+
+function FX.confetti(folder, o)
+	local r, all, when = Random.new(o.seed or 1), {}, o.when or 0
+	local colors = o.colors or { rgb(255, 110, 130), rgb(255, 204, 80), rgb(96, 180, 255), rgb(130, 220, 170), rgb(190, 150, 255), rgb(255, 150, 90) }
+	local spread, K = o.spread or V3(5, 1, 3), 2.2
+	for i = 1, o.count or 90 do
+		local k = { p = part(folder, V3(r:NextNumber(0.1, 0.18), 0.015, r:NextNumber(0.18, 0.3)) * (o.size or 1), colors[i % #colors + 1]), slow = r:NextNumber(1.5, 2.6), late = r:NextNumber(0, o.length or 0.15), seed = r:NextNumber(0, 99), turn = r:NextNumber(4, 9) }
+		k.from = o.at + (o.up == 0 and V3(r:NextNumber(-0.5, 0.5), r:NextNumber(-0.5, 0.5), r:NextNumber(-0.5, 0.5)) * spread or V3())
+		k.v = V3(r:NextNumber(-0.5, 0.5) * spread.X, 0, r:NextNumber(-0.5, 0.5) * spread.Z) * (o.up == 0 and 0.2 or 1) * K + UP * (o.up or 13) * r:NextNumber(0.5, 1.1)
+		all[i] = k
+	end
+	local function fly(k, a)
+		local e = (1 - exp(-K * a)) / K
+		return k.from + k.v * e - UP * k.slow * (a - e) + V3(noise(a * 0.9, k.seed), 0, noise(a * 0.8, k.seed + 5)) * math.min(a, 1)
+	end
+	for _, k in all do -- when does it touch the floor?
+		local lo, hi = 0, 60
+		for _ = 1, 24 do
+			local mid = (lo + hi) / 2
+			if fly(k, mid).Y > (o.floor or o.at.Y - 5) + 0.02 then lo = mid else hi = mid end
+		end
+		k.land = hi
+	end
+	return function(t)
+		for _, k in all do
+			local a = clamp(t - when - k.late, 0, k.land)
+			k.p.Transparency = t > when + k.late and 0 or 1
+			local flat = smooth((a - k.land + 0.15) / 0.15)
+			k.p.CFrame = CF(fly(k, a)) * ang(0, k.seed, 0) * ang((a * k.turn % (2 * pi)) * (1 - flat), 0, sin(a * 3 + k.seed) * 0.8 * (1 - flat))
+		end
+	end
+end
+
+function FX.glow(folder, o)
+	local light = lamp(folder, o.color or rgb(196, 214, 255), o.range or 6)
+	local halo = sprite(folder, SOFT, 1)
+	return function(t)
+		local at, face, on = value(o.at, t), value(o.face, t), value(o.on or 1, t)
+		local p = face and at:Lerp(face, 0.25) or at
+		on *= 1 + 0.05 * noise(t * 1.7, 3)
+		light(p, on * (o.power or 0.8))
+		halo(at, o.size or 0, on * 0.25, o.color or rgb(196, 214, 255))
 	end
 end
 
