@@ -22,6 +22,9 @@ local LOOKS = {
 	dusk = { sky = "SkySunset", clock = 9.3, lat = 34, bright = 3.4, exposure = -0.05, ambient = rgb(74, 52, 82), outdoor = rgb(98, 70, 104),
 		top = rgb(255, 150, 78), bottom = rgb(110, 84, 160), env = 0.3, density = 0.4, haze = 2.4, air = rgb(255, 160, 105), decay = rgb(215, 90, 80),
 		sat = 0.14, contrast = 0.2, tint = rgb(255, 236, 218), bloom = 0.5, rays = 0.06 },
+	seadusk = { sky = "SkySunset", clock = 9.3, lat = 34, bright = 3.4, exposure = -0.05, ambient = rgb(74, 52, 82), outdoor = rgb(98, 70, 104),
+		top = rgb(255, 150, 78), bottom = rgb(110, 84, 160), env = 0.3, density = 0.26, haze = 0.6, air = rgb(255, 190, 170), decay = rgb(255, 130, 150),
+		sat = 0.14, contrast = 0.2, tint = rgb(255, 236, 218), bloom = 0.5, rays = 0.06 }, -- dusk with a clean pink sky over the sea
 	gloom = { sky = "SkySunset", clock = 8.5, lat = 34, bright = 2.8, exposure = 0.1, ambient = rgb(70, 50, 84), outdoor = rgb(86, 62, 104),
 		top = rgb(255, 104, 58), bottom = rgb(80, 64, 140), env = 0.2, density = 0.46, haze = 2.8, air = rgb(190, 84, 84), decay = rgb(120, 40, 60),
 		sat = 0.05, contrast = 0.2, tint = rgb(255, 222, 214), bloom = 0.6, rays = 0.03 },

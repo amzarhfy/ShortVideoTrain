@@ -64,6 +64,7 @@ run:BindToRenderStep("Director", Enum.RenderPriority.Camera.Value + 1, function(
 	while i < #job and now >= job[i].stop - job[1].start do i += 1 end
 	if i ~= current then enter(i) end
 	local t = now - (job[i].start - job[1].start)
+	if not workspace:GetAttribute("Go") then t = warm % 1.2 / 1.2 * (job[i].stop - job[i].start) end -- run through it, so the whole camera move has loaded
 	local cf, fov = Stage.step(math.max(0, t))
 	cam.CFrame, cam.FieldOfView = cf, fov
 	slate.Visible = now < 0 or not workspace:GetAttribute("Go")

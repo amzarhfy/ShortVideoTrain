@@ -33,7 +33,8 @@
 --   set(name) the set standing in the world; prop(name) a copy of a prop, anchored, in `folder`; held(i, "R") the prop actor i holds;
 --   hand(i, "R") and head(i) CFrames now; ease(t, a, b) 0 to 1; spring(t, a, dur); lerp(a, b, u);
 --   move(thing, CFrame), turn(thing, pivot CFrame, angles CFrame), show(thing, yes), home(thing): changes to a set that are undone by
---   themselves when the next shot starts. Use these for every change to a set.
+--   themselves when the next shot starts. Any other change to a set (Color, Enabled, Text, its own Moves) is taken back too. So change a set ONLY inside
+--   function(t), never while setting up: what is done there is gone before the first picture.
 local RS, SS = game:GetService("ReplicatedStorage"), game:GetService("ServerStorage")
 local rad, sin, cos, clamp, noise, pi = math.rad, math.sin, math.cos, math.clamp, math.noise, math.pi
 local V3, CF, ANG = Vector3.new, CFrame.new, CFrame.Angles
@@ -190,6 +191,31 @@ function Stage.clear()
 	if old then old:Destroy() end
 	actors = {}
 end
+-- A set is shared by many shots. Whatever a shot did to it (moved, hid, lit, recoloured, wrote on it) is taken back before the next one.
+local SAVED = { BasePart = { "CFrame", "Size", "Color", "Material", "Transparency" }, Light = { "Enabled", "Brightness", "Color" }, SurfaceGui = { "Enabled" },
+	GuiObject = { "Position", "Size", "Rotation", "Visible", "BackgroundTransparency", "BackgroundColor3" }, TextLabel = { "Text", "TextTransparency", "TextColor3" } }
+local asBuilt = {}
+local function remembered(set)
+	local list = {}
+	for _, d in set:GetDescendants() do
+		for class, names in SAVED do
+			if d:IsA(class) then
+				local v = { d, names }
+				for i, n in names do v[i + 2] = d[n] end
+				table.insert(list, v)
+			end
+		end
+		if d:IsA("Model") and not d.PrimaryPart then table.insert(list, { d, { "WorldPivot" }, d.WorldPivot }) end
+	end
+	return list
+end
+local function takeBack(set)
+	for _, v in asBuilt[set] do
+		for i, n in v[2] do if v[1][n] ~= v[i + 2] then v[1][n] = v[i + 2] end end
+	end
+	local m = set:FindFirstChild("Moves")
+	if m then require(m).forget() end
+end
 local function showSets(s)
 	local lib, out = store("Sets"), workspace:FindFirstChild("Sets") or Instance.new("Folder")
 	out.Name, out.Parent = "Sets", workspace
@@ -197,6 +223,7 @@ local function showSets(s)
 	for _, n in s.sets or {} do
 		pieces[n] = pieces[n] or assert(lib:FindFirstChild(n), "no set called " .. n):Clone()
 		pieces[n].Parent = out
+		if asBuilt[pieces[n]] then takeBack(pieces[n]) else asBuilt[pieces[n]] = remembered(pieces[n]) end
 	end
 end
 local STAND = CF(0, 0, -0.52) * ANG(-pi / 2, 0, 0) -- things that stand on a level hand
@@ -278,6 +305,7 @@ function Stage.setup(s)
 		for i, a in actors do models[i] = a.model end
 		s.fxFolder = f
 		s.stepFx = s.fx(f, models, api)
+		for _, n in s.sets or {} do takeBack(pieces[n]) end -- so that a still shows the same as the film, where the set-up runs only once
 	end
 	if Stage.keep then s.built = { actors = actors, folder = folder, key = key, fx = s.fxFolder } end
 end

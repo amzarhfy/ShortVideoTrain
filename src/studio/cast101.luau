@@ -294,13 +294,12 @@ local function worn(m, name) -- an accessory by the start of its shop name
 	error(m.Name .. " has no " .. name)
 end
 -- Moves and resizes something worn on the head: through its attachment, as the Humanoid rebuilds the weld from it when the model is cloned.
-local function fit(m, name, move, scale, tilt) -- tilt in degrees, sideways
+local function fit(m, name, move, scale)
 	local h = worn(m, name)
 	local att, w = h:FindFirstChildWhichIsA("Attachment"), h:FindFirstChild("AccessoryWeld")
 	local k = scale or V3(1, 1, 1)
 	h.Size *= k
 	att.CFrame = CF(att.Position * k - move) * att.CFrame.Rotation
-	if tilt then att.CFrame *= CFrame.Angles(0, 0, math.rad(tilt)) end
 	w.C0 = att.CFrame
 	h.CFrame = m.Head.CFrame * w.C1 * att.CFrame:Inverse()
 end
@@ -454,8 +453,8 @@ nell("NellFringe", { NECK, TOP, { 81663202728233, A.Hat } }, function(m)
 	waistband(m, CAST.Nell.legs)
 	fit(m, "16", V3(0, 0, -0.1), V3(1.05, 1.02, 0.96)) -- both moved back until their own fringe is inside the head
 	fit(m, "Accessory (a)", V3(0.33, 0.24, 0), V3(1, 1.06, 1.12))
-	fit(m, "Accessory (Short Chop", V3(0.06, 0.1, 0.07), V3(1.5, 1.05, 1.5), 9)
-	add(m.Head, V3(1.19, 0.26, 0.6), CF(0, 0.39, -0.288), rgb(98, 58, 40), "HairRoots") -- or the temples are bald
+	local turn = m.Head.CFrame:ToObjectSpace(worn(m, "Accessory (Short Chop").CFrame).Rotation
+	hang(m, "Accessory (Short Chop", m.Head, CF(0, 0.4, -0.48) * CFrame.Angles(0, 0, math.rad(9)) * turn, 1.5)
 end, { "neutral", "smile", "happy", "shy", "shocked", "sad", "worried" })
 nell("NellWinter", { NECK, TOP, FRINGE, { 8091936595, A.Neck }, { 98989254340993, A.Hat } }, function(m)
 	CAST.Nell.extra(m)

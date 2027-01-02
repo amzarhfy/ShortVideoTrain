@@ -220,6 +220,7 @@ for _, d in set:GetDescendants() do
 end
 Moves.home = home -- [thing] = its pivot as built
 local shown = {}
+function Moves.forget() table.clear(shown) end -- the stage calls it when it has put the set back as built
 function Moves.show(name, on)
 	if shown[name] == on then return end
 	shown[name] = on
