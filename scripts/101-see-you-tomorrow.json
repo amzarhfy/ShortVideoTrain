@@ -1,0 +1,366 @@
+{
+ "id": "101",
+ "title": "See you tomorrow",
+ "cast": {
+  "nell": {
+   "look": "woman, 22, chestnut hair in two low buns, round glasses, oversized lilac jumper, yellow rain boots",
+   "voice": "A young woman, twenty-two, clearly adult, soft bright voice, dry sense of humour, light accent, warm and close to the microphone"
+  },
+  "tavi": {
+   "look": "man, 23, curly black hair, tan skin, open coral shirt over a white vest, sandals; a green winter coat far too big for him on the hill",
+   "voice": "A young man, twenty-three, clearly adult, warm low gentle voice, shy, a little hesitant, light accent"
+  },
+  "nell_father": {
+   "look": "man, 55, square shoulders, grey moustache, brown cardigan, always holding a soup spoon",
+   "voice": "A gruff man in his fifties, low gravelly voice, short sentences, secretly kind"
+  },
+  "nell_mother": {
+   "look": "woman, 52, small and round, chestnut bun like Nell's, green apron",
+   "voice": null
+  }
+ },
+ "shots": [
+  {
+   "speaker": "nell",
+   "line": "I fell in love with a potato.",
+   "set": "nell_room",
+   "action": "dark room, rain on the window; Nell's face lit by her phone, and in her glasses the reflection of a potato wearing sunglasses",
+   "camera": "close, slow push in",
+   "hold_s": 0.5,
+   "act": "completely serious, deadpan",
+   "vo": true
+  },
+  {
+   "speaker": "nell",
+   "line": "Let me explain.",
+   "set": "nell_room",
+   "action": "she looks up, straight at us",
+   "camera": "close",
+   "hold_s": 0.3,
+   "act": "small sigh, amused",
+   "vo": true
+  },
+  {
+   "speaker": "nell",
+   "line": "I live in Greywick. It rains. That's the news.",
+   "set": "nell_room",
+   "action": "her view: wet grey roofs all the way to the edge of the world, rain running down the glass, yellow boots drying on the sill",
+   "camera": "past her shoulder, slow drift to the window",
+   "hold_s": 0.3,
+   "act": "dry, flat, fond",
+   "vo": true
+  },
+  {
+   "speaker": "nell",
+   "line": "So I joined Gullmail, to meet a stranger.",
+   "set": "nell_room",
+   "action": "on her bed, under a blanket, she opens an app with a little white gull on it",
+   "camera": "over her shoulder",
+   "hold_s": 0.2,
+   "act": "confiding, a little embarrassed",
+   "vo": true
+  },
+  {
+   "speaker": "nell",
+   "line": "Everyone was showing off.",
+   "set": "phone",
+   "action": "profile pictures swipe past: a flexed arm, a sports car, a man holding a very big fish, a man holding a bigger fish",
+   "camera": "close on the phone, quick swipes",
+   "hold_s": 0.2,
+   "act": "unimpressed",
+   "vo": true
+  },
+  {
+   "speaker": "nell",
+   "line": "Except him.",
+   "set": "phone",
+   "action": "the swiping stops on a potato in sunglasses",
+   "camera": "push in",
+   "hold_s": 0.6,
+   "act": "soft, caught off guard",
+   "vo": true
+  },
+  {
+   "speaker": "nell",
+   "line": "Hello. Why are you a potato?",
+   "set": "nell_room",
+   "action": "she types, one finger ready over the block button",
+   "camera": "medium",
+   "hold_s": 0.5,
+   "act": "careful, curious, reading as she types",
+   "vo": true
+  },
+  {
+   "speaker": "tavi",
+   "line": "It's my best angle.",
+   "set": "tavi_porch",
+   "action": "a blaze of sunlight: Costa Lume, blue sea, a small boat half painted. Tavi, barefoot on the porch, types and winces at his own joke",
+   "camera": "medium, drifting in",
+   "hold_s": 0.5,
+   "act": "shy, proud of the joke, warm",
+   "vo": true
+  },
+  {
+   "speaker": "nell",
+   "line": "Then he disappeared for a whole day.",
+   "set": "nell_room",
+   "action": "the phone lies face up on the pillow; the light in the window goes from day to night",
+   "camera": "high angle, still",
+   "hold_s": 0.3,
+   "act": "matter of fact",
+   "vo": true
+  },
+  {
+   "speaker": "nell",
+   "line": "I wasn't angry. I only checked forty times.",
+   "set": "nell_room",
+   "action": "she pokes the phone with a pencil",
+   "camera": "close",
+   "hold_s": 0.4,
+   "act": "dignified, then giving herself away",
+   "vo": true
+  },
+  {
+   "speaker": "nell",
+   "line": "He came back with clouds. He was bad with words.",
+   "set": "phone",
+   "action": "photo after photo of clouds over the sea; the last one is shaped like a potato",
+   "camera": "close on the phone, slow swipes",
+   "hold_s": 0.3,
+   "act": "fond, smiling",
+   "vo": true
+  },
+  {
+   "speaker": "nell",
+   "line": "And my face started smiling without asking me.",
+   "set": "nell_room",
+   "action": "she catches her smile in the dark window and covers it with her sleeve",
+   "camera": "close, slow push in",
+   "hold_s": 0.5,
+   "act": "surprised, tender",
+   "vo": true
+  },
+  {
+   "speaker": "nell",
+   "line": "Sorry. I talk too much.",
+   "set": "nell_room",
+   "action": "a wall of her own messages on the screen; she pulls the blanket over her head",
+   "camera": "medium",
+   "hold_s": 0.4,
+   "act": "small, worried",
+   "vo": true
+  },
+  {
+   "speaker": "tavi",
+   "line": "Keep going.",
+   "set": "tavi_porch",
+   "action": "he has put the paintbrush down to read all of it",
+   "camera": "close",
+   "hold_s": 0.9,
+   "act": "quiet, sincere, unhurried",
+   "vo": true
+  },
+  {
+   "speaker": "nell",
+   "line": "His morning was my night. So we never said goodbye. We said,",
+   "set": "both_homes",
+   "action": "her room and his porch stand side by side with one wall between them: moon on her side, sun on his. They sit back to back against it, and lift their phones at the same moment",
+   "camera": "wide, slow glide across the wall",
+   "hold_s": 0.1,
+   "act": "soft, leading into the next words",
+   "vo": true
+  },
+  {
+   "speaker": "tavi",
+   "line": "See you tomorrow.",
+   "set": "tavi_porch",
+   "action": "he says it out loud, on a call, and waves at a phone",
+   "camera": "close",
+   "hold_s": 0.7,
+   "act": "bright, easy, affectionate"
+  },
+  {
+   "speaker": "nell",
+   "line": "But tomorrow was an ocean away.",
+   "set": "both_homes",
+   "action": "the wall between them slides apart; dark sea fills the gap and keeps growing",
+   "camera": "pulling back, wider and wider",
+   "hold_s": 0.6,
+   "act": "the smile fades, quiet",
+   "vo": true
+  },
+  {
+   "speaker": "nell",
+   "line": "We could afford the suitcase.",
+   "set": "nell_room",
+   "action": "coins in a row on the blanket beside an empty suitcase",
+   "camera": "slow tilt from the coins to her face",
+   "hold_s": 0.5,
+   "act": "dry, but it hurts a little",
+   "vo": true
+  },
+  {
+   "speaker": "nell",
+   "line": "Both our families had one question.",
+   "set": "nell_kitchen",
+   "action": "dinner; steam from the soup, three bowls, nobody eating",
+   "camera": "wide, still",
+   "hold_s": 0.3,
+   "act": "careful",
+   "vo": true
+  },
+  {
+   "speaker": "nell_father",
+   "line": "A foreigner?",
+   "set": "nell_kitchen",
+   "action": "his spoon stops halfway to his moustache; her mother looks at the table",
+   "camera": "close",
+   "hold_s": 0.8,
+   "act": "low, worried more than angry"
+  },
+  {
+   "speaker": "nell",
+   "line": "What if it never works?",
+   "set": "nell_room",
+   "action": "on a call, in the dark, the phone against her cheek",
+   "camera": "close, very slow push in",
+   "hold_s": 1.8,
+   "act": "barely above a whisper, afraid of the answer"
+  },
+  {
+   "speaker": "tavi",
+   "line": "Then... see you tomorrow.",
+   "set": "tavi_porch",
+   "action": "he has no good words, so he uses the ones he has",
+   "camera": "close",
+   "hold_s": 1.5,
+   "act": "searching for words, then steady and kind",
+   "pause_s": 0.7
+  },
+  {
+   "speaker": "nell",
+   "line": "So he fixed boats, and I sold umbrellas.",
+   "set": "both_homes",
+   "action": "left and right, in step: he hammers, she opens an umbrella; a jar of coins fills up on each side",
+   "camera": "medium, gliding between them",
+   "hold_s": 0.2,
+   "act": "picking up, hopeful",
+   "vo": true
+  },
+  {
+   "speaker": "nell",
+   "line": "He even learned my mother's language.",
+   "set": "nell_kitchen",
+   "action": "a tablet leans on the soup pot; on it, Tavi with his hair combed flat. Her parents sit very straight",
+   "camera": "medium",
+   "hold_s": 0.2,
+   "act": "amused, nervous for him",
+   "vo": true
+  },
+  {
+   "speaker": "tavi",
+   "line": "Good evening. You are a beautiful chicken.",
+   "set": "nell_kitchen",
+   "action": "on the tablet, very formal, a small bow",
+   "camera": "close on the tablet",
+   "hold_s": 1.3,
+   "act": "slow, careful, extremely polite, completely sure it is right"
+  },
+  {
+   "speaker": "",
+   "line": "",
+   "set": "nell_kitchen",
+   "action": "nobody moves. Then the father's moustache shakes, and he laughs until he has to hold the table; the mother is already laughing",
+   "camera": "slow push in on the father",
+   "hold_s": 1.6
+  },
+  {
+   "speaker": "nell_father",
+   "line": "Is he eating enough?",
+   "set": "nell_kitchen",
+   "action": "he wipes his eyes and pretends he wasn't laughing",
+   "camera": "close",
+   "hold_s": 0.5,
+   "act": "gruff, hiding a smile"
+  },
+  {
+   "speaker": "nell",
+   "line": "In my family, that means yes.",
+   "set": "nell_kitchen",
+   "action": "Nell, hands over her mouth, eyes shining",
+   "camera": "close",
+   "hold_s": 0.8,
+   "act": "almost laughing, moved",
+   "vo": true
+  },
+  {
+   "speaker": "nell",
+   "line": "New Year's Eve. No rain.",
+   "set": "hill",
+   "action": "a bench on a hill above Greywick, stars, the town's small lights below; Nell sits alone, far too early",
+   "camera": "wide, slow drift",
+   "hold_s": 0.6,
+   "act": "hushed, holding her breath",
+   "vo": true
+  },
+  {
+   "speaker": "",
+   "line": "",
+   "set": "hill",
+   "action": "footsteps in the grass. She turns. Tavi, in a winter coat far too big for him, holds out a real potato in tiny sunglasses",
+   "camera": "behind her, rising to him",
+   "hold_s": 2.0
+  },
+  {
+   "speaker": "nell",
+   "line": "You look just like your picture.",
+   "set": "hill",
+   "action": "she laughs, and her eyes fill",
+   "camera": "close",
+   "hold_s": 1.0,
+   "act": "laughing and nearly crying, soft"
+  },
+  {
+   "speaker": "",
+   "line": "",
+   "set": "hill",
+   "action": "he sits down. A careful gap between them. She moves over, and the gap is gone. Her head on his shoulder",
+   "camera": "medium, still",
+   "hold_s": 2.2
+  },
+  {
+   "speaker": "",
+   "line": "",
+   "set": "hill",
+   "action": "far below, the town clock strikes twelve; the first firework opens gold over the roofs and lights both faces",
+   "camera": "from behind the bench, slow crane up",
+   "hold_s": 2.2
+  },
+  {
+   "speaker": "tavi",
+   "line": "It's tomorrow.",
+   "set": "hill",
+   "action": "he isn't watching the fireworks; he's looking at her",
+   "camera": "close on both",
+   "hold_s": 1.0,
+   "act": "very quiet, amazed, smiling"
+  },
+  {
+   "speaker": "nell",
+   "line": "I see you.",
+   "set": "hill",
+   "action": "she looks back at him, colours moving across her glasses",
+   "camera": "close on her",
+   "hold_s": 1.2,
+   "act": "quiet, happy, certain"
+  },
+  {
+   "speaker": "",
+   "line": "",
+   "set": "hill",
+   "action": "the two of them from behind, leaning together, the potato between them in its sunglasses, the whole sky full of fireworks",
+   "camera": "slow pull back until they are small",
+   "hold_s": 3.5
+  }
+ ]
+}
