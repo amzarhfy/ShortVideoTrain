@@ -4,9 +4,10 @@ python src/studio/play.py still 1:0.8 9:0.5            photos of shot 1 at 0.8 s
 python src/studio/play.py film 1-6 renders/out.mp4     plays shots 1 to 6 and records them, trimmed to start exactly on shot 1
                                                        (a number after the file name = seconds to settle first, default 4)
 Shot lengths and mouth movement come from the episode's timeline.json when it exists. EPISODE=005 picks the episode, as in
-src/audio/voices.py; its shots are in scene005.luau.
+src/audio/voices.py; its shots are in scene005.luau. PART=A reads scene101A.luau, a part of the film that is still being staged.
 """
 import json
+import os
 import subprocess
 import sys
 import time
@@ -24,7 +25,7 @@ def slow(jobs):
     return min(SLOW, 28 / (jobs[-1]["stop"] - jobs[0]["start"])) if jobs else SLOW
 
 
-LOCAL = {"Stage": "stage.luau", "Scene": "scene.luau" if EPISODE == "004" else f"scene{EPISODE}.luau", "Face": "face.luau"}
+LOCAL = {"Stage": "stage101.luau" if EPISODE == "101" else "stage.luau", "Scene": "scene.luau" if EPISODE == "004" else f"scene{EPISODE}{os.environ.get('PART', '')}.luau", "Face": "face.luau"}
 DIRECTOR = """
 local RS, run = game:GetService("ReplicatedStorage"), game:GetService("RunService")
 pcall(function() game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All, false) end)
@@ -63,6 +64,7 @@ run:BindToRenderStep("Director", Enum.RenderPriority.Camera.Value + 1, function(
 	while i < #job and now >= job[i].stop - job[1].start do i += 1 end
 	if i ~= current then enter(i) end
 	local t = now - (job[i].start - job[1].start)
+	if not workspace:GetAttribute("Go") then t = warm % 1.2 / 1.2 * (job[i].stop - job[i].start) end -- run through it, so the whole camera move has loaded
 	local cf, fov = Stage.step(math.max(0, t))
 	cam.CFrame, cam.FieldOfView = cf, fov
 	slate.Visible = now < 0 or not workspace:GetAttribute("Go")
@@ -109,10 +111,16 @@ def install(s, jobs):
 for _, o in RS:GetChildren() do if o.Name == {lua(name)} or o.Name:match("Tmp$") then o:Destroy() end end
 local m = Instance.new("ModuleScript") m.Name = {lua(name)} m.Source = {lua(src)} m.Parent = RS""")
     luau(s, f"""local RS, SS = game:GetService("ReplicatedStorage"), game:GetService("ServerStorage")
-for _, n in {{"Cast", "Props", "Sets"}} do
+for _, n in {{"Cast", "Props", "Sets"}} do -- Play can't see ServerStorage, so it gets copies; stills read ServerStorage itself
 	if RS:FindFirstChild(n) then RS[n]:Destroy() end
-	if SS:FindFirstChild(n) then SS[n]:Clone().Parent = RS end
+	if {lua(bool(jobs) or EPISODE != "101")} and SS:FindFirstChild(n) then
+		local f = Instance.new("Folder")
+		f.Name = n
+		for _, m in SS[n]:GetChildren() do if {lua(EPISODE != "101")} or RS.Scene.Source:find(m.Name, 1, true) or m.Name == "Nell" or m.Name == "Tavi" then m:Clone().Parent = f end end
+		f.Parent = RS
+	end
 end
+game:GetService("ChangeHistoryService"):ResetWaypoints() -- the undo history once grew to 7 GB
 local sps = game:GetService("StarterPlayer").StarterPlayerScripts
 if sps:FindFirstChild("Director") then sps.Director:Destroy() end
 local d = Instance.new("LocalScript") d.Name = "Director" d.Source = {lua(DIRECTOR)} d.Parent = sps
@@ -142,6 +150,8 @@ return game:GetService("HttpService"):JSONEncode({ e.X, e.Y, e.Z, l.X, l.Y, l.Z 
 """
 AFTER = """for _, n in {"Actors", "Sets"} do local f = workspace:FindFirstChild(n) if f then f:Destroy() end end
 for _, a in workspace.Terrain:GetChildren() do if a:IsA("Attachment") and a.Name == "Hold" then a:Destroy() end end
+if workspace.CurrentCamera:FindFirstChild("Tone") then workspace.CurrentCamera.Tone:Destroy() end
+game:GetService("ChangeHistoryService"):ResetWaypoints()
 workspace.CurrentCamera.FieldOfView = 70"""
 
 
@@ -149,11 +159,11 @@ def still(s, picks):
     for pick in picks:
         n, _, t = pick.partition(":")
         length = next((j["stop"] - j["start"] for j in job(int(n), int(n))), 2.0)
-        with CameraLock():
-            e = json.loads(luau(s, STILL % (int(n), float(t or 0.5), length)))
-            show(s.call("screen_capture", {"datamodel_type": "Edit", "capture_id": "still",
-                                           "camera_position": e[:3], "look_at_position": e[3:]}), ("" if EPISODE == "004" else f"{EPISODE}-") + f"shot{int(n):02d}")
-            luau(s, AFTER)
+        CameraLock.path.touch()  # a lock older than 60 s counts as abandoned
+        e = json.loads(luau(s, STILL % (int(n), float(t or 0.5), length)))
+        show(s.call("screen_capture", {"datamodel_type": "Edit", "capture_id": "still",
+                                       "camera_position": e[:3], "look_at_position": e[3:]}), ("" if EPISODE == "004" else f"{EPISODE}-") + f"shot{int(n):02d}" + (f"_{t}" if EPISODE == "101" else ""))
+        luau(s, AFTER)
 
 
 def film(s, jobs, out, settle=4):
@@ -177,6 +187,9 @@ def film(s, jobs, out, settle=4):
             text("start_stop_play", is_start=False)
     raw = info["artifacts"]["video"]
     print("RAW", raw, info.get("warnings"))
+    wide, high = map(int, subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=width,height", "-of", "csv=p=0", raw], capture_output=True, text=True, check=True).stdout.strip().strip(",").split(","))
+    if high < wide:
+        raise SystemExit(f"recorded {wide}x{high}, which would be blurry: Studio was restarted, so run setup.luau in it first")
     start = slate_end(raw)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-i", raw, "-an", "-frames:v", str(round(length * 30)),
                     "-vf", f"setpts=PTS/{slow(jobs)},fps=30,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920", "-c:v", "libx264",
@@ -200,7 +213,7 @@ def slate_end(raw):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     if sys.argv[1] == "still":
-        with Studio() as st:
+        with Studio() as st, CameraLock():  # from the install to the last photo, so nobody swaps the scene in between
             install(st, [])
             still(st, sys.argv[2:])
     else:

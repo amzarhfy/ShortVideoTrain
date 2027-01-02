@@ -22,6 +22,9 @@ local LOOKS = {
 	dusk = { sky = "SkySunset", clock = 9.3, lat = 34, bright = 3.4, exposure = -0.05, ambient = rgb(74, 52, 82), outdoor = rgb(98, 70, 104),
 		top = rgb(255, 150, 78), bottom = rgb(110, 84, 160), env = 0.3, density = 0.4, haze = 2.4, air = rgb(255, 160, 105), decay = rgb(215, 90, 80),
 		sat = 0.14, contrast = 0.2, tint = rgb(255, 236, 218), bloom = 0.5, rays = 0.06 },
+	seadusk = { sky = "SkySunset", clock = 9.3, lat = 34, bright = 3.4, exposure = -0.05, ambient = rgb(74, 52, 82), outdoor = rgb(98, 70, 104),
+		top = rgb(255, 150, 78), bottom = rgb(110, 84, 160), env = 0.3, density = 0.26, haze = 0.6, air = rgb(255, 190, 170), decay = rgb(255, 130, 150),
+		sat = 0.14, contrast = 0.2, tint = rgb(255, 236, 218), bloom = 0.5, rays = 0.06 }, -- dusk with a clean pink sky over the sea
 	gloom = { sky = "SkySunset", clock = 8.5, lat = 34, bright = 2.8, exposure = 0.1, ambient = rgb(70, 50, 84), outdoor = rgb(86, 62, 104),
 		top = rgb(255, 104, 58), bottom = rgb(80, 64, 140), env = 0.2, density = 0.46, haze = 2.8, air = rgb(190, 84, 84), decay = rgb(120, 40, 60),
 		sat = 0.05, contrast = 0.2, tint = rgb(255, 222, 214), bloom = 0.6, rays = 0.03 },
@@ -37,6 +40,12 @@ local LOOKS = {
 	starry = { sky = "SkyStars", clock = 22.5, lat = 30, bright = 3, exposure = 1, ambient = rgb(124, 104, 138), outdoor = rgb(130, 114, 160),
 		top = rgb(190, 205, 255), bottom = rgb(120, 120, 170), env = 0.4, density = 0.32, haze = 1.6, air = rgb(96, 92, 190), decay = rgb(70, 50, 130),
 		sat = 0.04, contrast = 0.14, tint = rgb(246, 232, 246), bloom = 0.9, rays = 0 },
+	rain = { sky = "SkyAnime", clock = 10.1, lat = 34, bright = 1.1, exposure = 0.15, ambient = rgb(112, 118, 134), outdoor = rgb(134, 142, 160),
+		top = rgb(206, 220, 244), bottom = rgb(150, 160, 186), env = 0.6, density = 0.46, haze = 2.6, air = rgb(168, 180, 200), decay = rgb(120, 132, 158),
+		sat = 0.06, contrast = 0.1, tint = rgb(242, 246, 255), bloom = 0.35, rays = 0 }, -- an overcast day, for episode 101
+	cosy = { sky = "SkyStars", clock = 22.5, lat = 30, bright = 1, exposure = 0.55, ambient = rgb(122, 98, 112), outdoor = rgb(112, 104, 150),
+		top = rgb(190, 205, 255), bottom = rgb(120, 110, 160), env = 0.3, density = 0.26, haze = 1, air = rgb(96, 92, 170), decay = rgb(60, 50, 110),
+		sat = 0.1, contrast = 0.12, tint = rgb(255, 242, 230), bloom = 0.7, rays = 0 }, -- a bedroom at night with the lamp on, for episode 101
 	office = { sky = "SkyAnime", clock = 9.4, lat = -35, bright = 2, exposure = -0.05, ambient = rgb(84, 66, 62), outdoor = rgb(96, 80, 84),
 		top = rgb(255, 214, 160), bottom = rgb(150, 120, 120), env = 0.3, density = 0.1, haze = 0, air = rgb(199, 219, 240), decay = rgb(120, 150, 190),
 		sat = 0.1, contrast = 0.16, tint = rgb(255, 242, 224), bloom = 0.5, rays = 0 },

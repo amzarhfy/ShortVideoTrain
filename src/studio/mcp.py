@@ -161,6 +161,7 @@ if __name__ == "__main__":
                 if sys.argv[5:]:
                     look_as("day")
         elif mode == "luau":
-            show(s.call("execute_luau", {"datamodel_type": "Edit", "code": Path(sys.argv[2]).read_text(encoding="utf-8")}), "luau")
+            with CameraLock():  # one job in Studio at a time
+                show(s.call("execute_luau", {"datamodel_type": "Edit", "code": Path(sys.argv[2]).read_text(encoding="utf-8")}), "luau")
         else:
             raise SystemExit(__doc__)

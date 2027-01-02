@@ -10,11 +10,17 @@ local INK, WHITE = rgb(38, 24, 32), rgb(255, 255, 255)
 -- Units: 800 per stud, origin at the centre of the head, y down. Everything gets the next ZIndex, so later is always on top.
 local PX, PLATE = 800, 1.25
 local z = 0
-local function at(x, y) return UDim2.fromOffset(PLATE * PX / 2 + x, PLATE * PX / 2 + y) end
-local function oval(g, x, y, w, h, color, clear, pos)
+-- place() moves and scales whatever is drawn next around the point cx, cy (smaller eyes, a lower mouth); place() without numbers ends it.
+local K, MX, MY0 = 1, 0, 0
+local function place(cx, cy, dx, dy, k)
+	K = k or 1
+	MX, MY0 = (cx or 0) * (1 - K) + (dx or 0), (cy or 0) * (1 - K) + (dy or 0)
+end
+local function at(x, y) return UDim2.fromOffset(PLATE * PX / 2 + x * K + MX, PLATE * PX / 2 + y * K + MY0) end
+local function oval(g, x, y, w, h, color, clear, pos) -- pos = place inside a clip frame
 	z += 1
 	local f = Instance.new("Frame")
-	f.AnchorPoint, f.Position, f.Size = Vector2.new(0.5, 0.5), pos or at(x, y), UDim2.fromOffset(w, h)
+	f.AnchorPoint, f.Position, f.Size = Vector2.new(0.5, 0.5), if pos then UDim2.fromOffset(pos.X.Offset * K, pos.Y.Offset * K) else at(x, y), UDim2.fromOffset(w * K, h * K)
 	f.BackgroundColor3, f.BackgroundTransparency, f.BorderSizePixel, f.ZIndex = color, clear or 0, 0, z
 	local c = Instance.new("UICorner")
 	c.CornerRadius, c.Parent = UDim.new(1, 0), f
@@ -24,16 +30,17 @@ end
 -- Curve through the control point's pull, with round ends. o = clip frame's corner, when drawing inside one.
 local function stroke(g, x0, y0, cx, cy, x1, y1, thick, color, o)
 	z += 1
-	local p, k = Instance.new("Path2D"), 2 / 3
-	local function pos(x, y) return if o then UDim2.fromOffset(x - o.X, y - o.Y) else at(x, y) end
-	p.Thickness, p.Color3, p.ZIndex = thick, color or INK, z
+	local p, k = Instance.new("Path2D"), 2 / 3 * K
+	local function inside(x, y) return if o then UDim2.fromOffset(x - o.X, y - o.Y) else nil end
+	local function pos(x, y) return if o then UDim2.fromOffset((x - o.X) * K, (y - o.Y) * K) else at(x, y) end
+	p.Thickness, p.Color3, p.ZIndex = thick * K, color or INK, z
 	p:SetControlPoints({
 		Path2DControlPoint.new(pos(x0, y0), UDim2.new(), UDim2.fromOffset((cx - x0) * k, (cy - y0) * k)),
 		Path2DControlPoint.new(pos(x1, y1), UDim2.fromOffset((cx - x1) * k, (cy - y1) * k), UDim2.new()),
 	})
 	p.Parent = g
-	oval(g, 0, 0, thick, thick, color or INK, 0, pos(x0, y0))
-	oval(g, 0, 0, thick, thick, color or INK, 0, pos(x1, y1))
+	oval(g, x0, y0, thick, thick, color or INK, 0, inside(x0, y0))
+	oval(g, x1, y1, thick, thick, color or INK, 0, inside(x1, y1))
 end
 -- A line that starts thick and ends in a point.
 local function taper(g, x0, y0, cx, cy, x1, y1, thick, color)
@@ -82,15 +89,15 @@ local function gem(g, o, cx, cy, k, c, dull)
 	put(w * 0.22, h * 0.2, w * 0.13, h * 0.12, WHITE)
 end
 
--- kind: open, half, wide, aside, down, shut, happy
-local function eye(g, s, kind, c, dull, girl)
+-- kind: open, half, wide, aside, down, shut, happy; plain = no wing of lashes
+local function eye(g, s, kind, c, dull, girl, plain)
 	local x, y = s * EX, EY
 	local half = EW * 0.66
 	if kind == "shut" or kind == "happy" then
 		local up = if kind == "happy" then -1 else 1
 		local yy = y + (if up == 1 then 34 else 30)
 		stroke(g, x - half, yy, x, yy + up * 74, x + half, yy, 19)
-		taper(g, x + s * half, yy, x + s * (half + 18), yy - 4, x + s * (half + 36), yy - 20, 16)
+		if not plain then taper(g, x + s * half, yy, x + s * (half + 18), yy - 4, x + s * (half + 36), yy - 20, 16) end
 		if girl then taper(g, x + s * half * 0.72, yy + up * 22, x + s * (half * 0.9), yy + up * 34, x + s * (half + 12), yy + 30, 12) end
 		return
 	end
@@ -101,7 +108,7 @@ local function eye(g, s, kind, c, dull, girl)
 	-- white of the eye and the iris, cut off flat by the lid
 	z += 1
 	local clip = Instance.new("Frame")
-	clip.BackgroundTransparency, clip.ClipsDescendants, clip.Position, clip.Size = 1, true, at(o.X, o.Y), UDim2.fromOffset(half * 2, bottom - top + 8)
+	clip.BackgroundTransparency, clip.ClipsDescendants, clip.Position, clip.Size = 1, true, at(o.X, o.Y), UDim2.fromOffset(half * 2 * K, (bottom - top + 8) * K)
 	clip.Parent = g
 	oval(clip, 0, 0, half * 1.94, EH * (if kind == "wide" then 1.24 else 1.1), rgb(250, 246, 250), 0, UDim2.fromOffset(half, y - o.Y))
 	gem(clip, o, x + (if kind == "aside" then 30 else 0), y + (if kind == "down" then 20 else 0), k, c, dull)
@@ -110,8 +117,10 @@ local function eye(g, s, kind, c, dull, girl)
 	local arch = if kind == "half" then 12 else 40
 	local low = top + (if kind == "half" then 10 else 34)
 	for i = 0, 2 do stroke(g, x - s * half, low + 6 - i * 3, x, low - arch - 10 - i * 7, x + s * half, low - i * 4, 17) end
-	taper(g, x + s * (half - 8), low - 2, x + s * (half + 22), low + 2, x + s * (half + 44), low - 26, 24)
-	taper(g, x + s * (half - 2), low + 4, x + s * (half + 12), low + 22, x + s * (half + 32), low + 20, 17)
+	if not plain then
+		taper(g, x + s * (half - 8), low - 2, x + s * (half + 22), low + 2, x + s * (half + 44), low - 26, 24)
+		taper(g, x + s * (half - 2), low + 4, x + s * (half + 12), low + 22, x + s * (half + 32), low + 20, 17)
+	end
 	if girl then
 		taper(g, x + s * half * 0.66, low - arch * 0.5 - 12, x + s * half * 0.86, low - arch - 12, x + s * (half + 10), low - arch - 26, 15)
 		taper(g, x - s * half * 0.9, low, x - s * (half + 2), low + 8, x - s * (half + 14), low + 4, 11)
@@ -123,11 +132,29 @@ local function eye(g, s, kind, c, dull, girl)
 end
 
 -- {innerY, outerY, arch}; lower number = higher
-local function brows(g, b, color)
+local function brows(g, b, color, thick)
 	for _, s in { -1, 1 } do
 		local y = EY - 176
-		taper(g, s * (EX - 74), y + b[1], s * EX, y + (b[1] + b[2]) / 2 - b[3] * 2, s * (EX + 84), y + b[2], 13, color)
+		taper(g, s * (EX - 74), y + b[1], s * EX, y + (b[1] + b[2]) / 2 - b[3] * 2, s * (EX + 84), y + b[2], thick or 13, color)
 	end
+end
+
+-- The lines of age: 1 = under and beside the eyes, 2 = also on the forehead, 3 = also beside the mouth. k = size of the eyes.
+local function wrinkles(g, age, k, eyeY, browY, mouthY, color)
+	for _, s in { -1, 1 } do
+		local x, y = s * EX, EY + eyeY
+		stroke(g, x - s * 58 * k, y + 116 * k + 10, x + s * 6, y + 146 * k + 14, x + s * 66 * k, y + 104 * k + 10, 6, color)
+		for i = -1, 1 do taper(g, x + s * (150 * k + 14), y + 14 + i * 20, x + s * (150 * k + 34), y + 16 + i * 30, x + s * (150 * k + 60), y + 12 + i * 44, 8, color) end
+		if age > 2 then taper(g, s * 92, 104 + mouthY * 0.5, s * 142, 130 + mouthY * 0.6, s * 150, 218 + mouthY, 9, color) end
+	end
+	if age > 1 then for i = 0, 1 do stroke(g, -130 + i * 26, -242 + browY - i * 32, 0, -256 + browY - i * 32, 130 - i * 26, -242 + browY - i * 32, 6, color) end end
+end
+
+local function drop(g, x, y, k) -- sweat
+	taper(g, x, y, x, y - 24 * k, x + 4 * k, y - 52 * k, 30 * k, rgb(96, 168, 226))
+	oval(g, x, y, 42 * k, 50 * k, rgb(96, 168, 226))
+	oval(g, x, y, 31 * k, 39 * k, rgb(190, 230, 255))
+	oval(g, x - 6 * k, y - 8 * k, 10 * k, 14 * k, WHITE)
 end
 
 local MY, LIP = 196, rgb(96, 44, 52)
@@ -156,7 +183,7 @@ local function mouth(g, m)
 	end
 end
 
--- expression = { eyes, brows, mouth, talking mouth, blush 0-1, tears }
+-- expression = { eyes, brows, mouth, talking mouth, blush 0-1, tears, sweat }
 local TALK = { "open", 34, 50 }
 local FACES = {
 	neutral = { "open", { 4, 6, 10 }, { "line", 44, 8 }, TALK, 0.35 },
@@ -170,6 +197,9 @@ local FACES = {
 	bored = { "half", { 14, 12, 2 }, { "line", 40, -4 }, { "open", 24, 26 }, 0 },
 	sleepy = { "shut", { 2, 12, 8 }, { "open", 15, 16 }, { "open", 24, 26 }, 0.5 },
 	proud = { "shut", { -18, -2, 18 }, { "line", 66, 40 }, { "laugh", 52, 56 }, 0.6 },
+	stern = { "half", { 34, -16, 4 }, { "line", 50, -20 }, { "open", 34, 40 }, 0 },
+	soft = { "half", { -16, 12, 14 }, { "line", 54, 26 }, { "open", 30, 34 }, 0.6 },
+	sweating = { "wide", { -30, 14, 2 }, { "wave", 52, -16 }, { "open", 32, 40 }, 0.3, false, true },
 }
 
 local function addPlate(head, name, depth)
@@ -183,6 +213,8 @@ local function addPlate(head, name, depth)
 	return p
 end
 
+-- Of o, only these change the drawing, and Nell and Tavi have none of them: eyeSize, eyeX, eyeY, plain, tired (half shut when others are open),
+-- browThick, browY, mouthY, age (see wrinkles), blush (how much of it).
 local function drawFaces(m, o)
 	for _, d in m.Head:GetChildren() do if d:IsA("Decal") or d:IsA("FaceControls") or d:IsA("SurfaceAppearance") then d:Destroy() end end
 	m.Head.TextureID = "" -- the plain head has a mouth printed on it
@@ -194,19 +226,27 @@ local function drawFaces(m, o)
 		local g = Instance.new("SurfaceGui")
 		g.Name, g.Face, g.Adornee, g.Enabled = name, Enum.NormalId.Front, plate, name == o.faces[1]
 		g.SizingMode, g.CanvasSize, g.LightInfluence, g.ZIndexBehavior = Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(PLATE * PX, PLATE * PX), 1, Enum.ZIndexBehavior.Global
+		local k, eyeY, browY, mouthY = o.eyeSize or 1, o.eyeY or 0, o.browY or 0, o.mouthY or 0
+		if o.age then wrinkles(g, o.age, k, eyeY, browY, mouthY, o.skin:Lerp(rgb(112, 52, 44), 0.42)) end
 		for _, s in { -1, 1 } do
-			if f[5] > 0 then soft(g, s * 268, 120, 190, 104, rgb(255, 104, 112), f[5] * 0.8) end
+			if f[5] > 0 then soft(g, s * 268, 120, 190, 104, rgb(255, 104, 112), f[5] * 0.8 * (o.blush or 1)) end
 			if not dull then soft(g, s * 282, 96, 74, 34, WHITE, 0.55) end -- shine on the cheek
-			if f[5] >= 0.85 then for i = -1, 1 do stroke(g, s * 268 + i * 26 - 7, 134, s * 268 + i * 26, 124, s * 268 + i * 26 + 7, 112, 5, rgb(232, 92, 104)) end end
-			eye(g, s, kind, iris, dull, o.girl)
+			if f[5] >= 0.85 and not o.age then for i = -1, 1 do stroke(g, s * 268 + i * 26 - 7, 134, s * 268 + i * 26, 124, s * 268 + i * 26 + 7, 112, 5, rgb(232, 92, 104)) end end
+			place(s * EX, EY, s * (o.eyeX or 0), eyeY, k)
+			eye(g, s, if o.tired and kind == "open" then "half" else kind, iris, dull, o.girl, o.plain)
 			if f[6] then -- a tear on the lower lid
 				oval(g, s * (EX + 30), EY + 104, 42, 54, rgb(96, 168, 226))
 				oval(g, s * (EX + 30), EY + 103, 32, 44, rgb(190, 230, 255))
 				oval(g, s * (EX + 30) - 6, EY + 94, 11, 16, WHITE)
 			end
+			place()
 		end
-		brows(g, f[2], o.browColor)
+		place(0, 0, 0, browY)
+		brows(g, f[2], o.browColor, o.browThick)
+		place(0, 0, 0, mouthY)
 		mouth(g, mth)
+		place()
+		if f[7] then drop(g, -322, 168, 1) drop(g, 338, 40, 0.8) drop(g, 300, 214, 0.7) end
 		g.Parent = folder
 	end
 	for _, name in o.faces do
@@ -216,6 +256,7 @@ local function drawFaces(m, o)
 		draw(name, f, f[1], f[3], iris, dull)
 		draw(name .. "_talk", f, f[1], f[4], iris, dull)
 		draw(name .. "_blink", f, "shut", f[3], iris, dull)
+		task.wait() -- thousands of pieces each; let Studio breathe
 	end
 end
 
@@ -242,6 +283,12 @@ local function add(limb, size, cf, color, name)
 	return p
 end
 
+-- Studio paints each limb, and the whole torso, in one colour, so trousers reach the jumper with a part round the hips.
+local function waistband(m, color)
+	local s = m.LowerTorso.Size
+	add(m.LowerTorso, V3(s.X + 0.02, s.Y + 0.12, s.Z + 0.02), CF(0, 0.05, 0), color, "Waistband")
+end
+
 local function worn(m, name) -- an accessory by the start of its shop name
 	for _, a in m:GetChildren() do if a:IsA("Accessory") and a.Name:sub(1, #name) == name then return a.Handle end end
 	error(m.Name .. " has no " .. name)
@@ -256,6 +303,25 @@ local function fit(m, name, move, scale)
 	w.C0 = att.CFrame
 	h.CFrame = m.Head.CFrame * w.C1 * att.CFrame:Inverse()
 end
+local function tint(m, name, color) worn(m, name):FindFirstChildWhichIsA("SurfaceAppearance").Color = color end -- works on white things
+local function plain(m, name, color) -- one colour instead of its picture
+	local h = worn(m, name)
+	local look = h:FindFirstChildWhichIsA("SurfaceAppearance")
+	if look then look:Destroy() end
+	h.TextureID, h.Color, h.Material = "", color, Enum.Material.SmoothPlastic
+end
+-- Turns something worn on the head into a plain piece of another limb, such as a hat that hangs on the back.
+local function hang(m, name, limb, cf, scale)
+	local h, a = worn(m, name), worn(m, name).Parent
+	h.AccessoryWeld:Destroy()
+	h.OriginalSize:Destroy() -- with it, the Humanoid undoes a new size in the world (so scale in fit() only shifts things a little)
+	h.Name, h.Size, h.CFrame = name, h.Size * (scale or 1), limb.CFrame * cf
+	local w = Instance.new("Weld")
+	w.Part0, w.Part1, w.C0, w.Parent = limb, h, cf, h
+	h.Parent = m
+	a:Destroy()
+	return h
+end
 
 ---------------------------------------------------------------- people
 local A = Enum.AccessoryType -- the shop files all this hair under Face, and asking for it as Hair loads nothing
@@ -268,6 +334,7 @@ local CAST = {
 		faces = { "neutral", "smile", "happy", "shy", "shocked", "sad", "worried", "tear", "sleepy" },
 		extra = function(m)
 			m.LowerTorso.Color = rgb(66, 72, 104)
+			waistband(m, rgb(66, 72, 104))
 			fit(m, "16", V3(0, 0, 0), V3(1.03, 1.02, 1))
 			fit(m, "Accessory (a)", V3(0.2, 0.12, 0), V3(1.06, 1.06, 1.12)) -- this mesh is turned a quarter: X is front to back, Z is side to side
 			fit(m, "Accessory (bg)", V3(0, 0.07, -0.02), V3(1.04, 1, 1.04))
@@ -287,12 +354,125 @@ local CAST = {
 	},
 }
 
+local ELDER = { "neutral", "smile", "happy", "shocked", "worried", "stern", "proud", "soft" }
+local EXTRA = { "neutral", "smile", "happy", "shocked", "sweating" }
+local WHITEISH = rgb(246, 240, 232)
+CAST.Father101 = {
+	build = { 0.93, 1.22, 1.2 }, -- height, width, depth
+	skin = rgb(226, 172, 132), torso = rgb(36, 52, 110), arms = rgb(226, 172, 132), legs = rgb(122, 104, 82), shoes = rgb(74, 56, 48),
+	wear = { { 75585791051000, A.Hair }, { 131393381149939, A.Face } },
+	layers = { { 17306373809, A.TShirt }, { 119211450077021, A.Jacket } },
+	iris = rgb(150, 98, 52), browColor = rgb(112, 108, 112), browThick = 44, browY = 34,
+	eyeSize = 0.68, eyeX = -8, tired = true, plain = true, mouthY = 82, age = 2, blush = 0.5, bare = true,
+	faces = ELDER,
+	extra = function(m) fit(m, "Accessory (Father Jean", V3(0, -0.2, 0.05), V3(1.2, 1.25, 1.2)) end, -- this mesh looks the other way
+}
+CAST.Mother101 = {
+	build = { 1.1, 0.86, 0.9 },
+	skin = rgb(238, 190, 154), torso = WHITEISH, arms = rgb(238, 190, 154), legs = rgb(104, 158, 196), shoes = rgb(150, 104, 72),
+	wear = { { 103925609081132, A.Hair }, { 93134151271890, A.Hat } },
+	layers = { { 9511964807, A.DressSkirt }, { 9097194640, A.Jacket } },
+	girl = true, iris = rgb(112, 132, 76), browColor = rgb(122, 112, 112), browThick = 15, browY = 22,
+	eyeSize = 0.8, eyeX = -4, mouthY = 24, age = 1, blush = 0.7, bare = true,
+	faces = ELDER,
+	extra = function(m)
+		tint(m, "Flower Cardigan", rgb(214, 232, 206))
+		plain(m, "FBXImport", rgb(104, 158, 196))
+		hang(m, "Accessory (ChapeuPalha", m.UpperTorso, CF(0, 0.1, 0.66) * CFrame.Angles(math.rad(98), 0, 0), 1)
+	end,
+}
+CAST.Teacher101 = {
+	skin = rgb(246, 206, 178), torso = WHITEISH, arms = rgb(246, 206, 178), legs = rgb(112, 76, 58), shoes = rgb(60, 44, 44),
+	wear = { { 5680319449, A.Hair }, { 16811597073, A.Face } },
+	layers = { { 9511964807, A.DressSkirt }, { 9130866293, A.Jacket } },
+	girl = true, iris = rgb(98, 82, 132), browColor = rgb(104, 72, 50), browThick = 15, browY = 16, eyeSize = 0.84, mouthY = 14, age = 1, blush = 0.7, bare = true,
+	faces = { "neutral", "smile", "happy", "shocked", "sweating", "stern", "proud" },
+	extra = function(m)
+		fit(m, "Accessory (Meshes/glasses", V3(-0.1, 0.05, 0), V3(0.9, 0.9, 0.9)) -- turned a quarter
+		plain(m, "FBXImport", rgb(112, 76, 58))
+	end,
+}
+-- Students, people at the bus stop, people who clap.
+local function extra(n, o)
+	o.arms, o.torso, o.faces = o.skin, o.torso or WHITEISH, EXTRA
+	o.eyeSize, o.browY, o.mouthY, o.blush, o.bare = o.eyeSize or 0.86, o.browY or 20, o.mouthY or 14, o.blush or 0.6, true
+	CAST["Extra" .. n] = o
+end
+extra(1, { -- young man, big curls, yellow hoodie
+	skin = rgb(122, 78, 54), legs = rgb(58, 70, 104), shoes = WHITEISH, iris = rgb(140, 86, 44), browColor = rgb(30, 24, 26), browThick = 20, plain = true,
+	wear = { { 15740881438, A.Hair } }, layers = { { 13000314377, A.Sweater } },
+})
+extra(2, { -- woman, 30s, blonde bob, red turtleneck
+	skin = rgb(250, 216, 194), legs = rgb(214, 200, 176), shoes = rgb(96, 58, 48), iris = rgb(72, 128, 196), browColor = rgb(176, 136, 88), girl = true,
+	wear = { { 16825388278, A.Hair } }, layers = { { 16202701868, A.Sweater } },
+})
+extra(3, { -- old man, white ring of hair, brown cardigan
+	skin = rgb(238, 196, 166), legs = rgb(96, 92, 100), shoes = rgb(70, 52, 46), iris = rgb(98, 124, 150), browColor = rgb(164, 158, 160), browThick = 36, browY = 34,
+	eyeSize = 0.66, eyeX = -8, mouthY = 40, plain = true, tired = true, age = 3, build = { 0.95, 1, 1 },
+	wear = { { 7611004838, A.Hair } }, layers = { { 9047336073, A.Jacket } },
+	extra = function(m) tint(m, "CreamC", rgb(206, 160, 116)) end,
+})
+extra(4, { -- young woman, long black braids, denim jacket
+	skin = rgb(166, 112, 78), legs = rgb(222, 166, 62), shoes = rgb(70, 48, 44), iris = rgb(120, 74, 44), browColor = rgb(30, 24, 26), girl = true,
+	wear = { { 109032379729912, A.Hair } }, layers = { { 8516609675, A.Jacket } },
+})
+extra(5, { -- man, 30s, short brown waves, green jumper
+	skin = rgb(244, 204, 172), legs = rgb(112, 92, 76), shoes = rgb(62, 50, 48), iris = rgb(84, 140, 104), browColor = rgb(78, 48, 36), browThick = 22, plain = true,
+	build = { 1.05, 1, 1 },
+	wear = { { 116251891347481, A.Hair } }, layers = { { 139777699969341, A.Sweater } },
+	extra = function(m) -- made for a smaller head: the back of this one came through it
+		local hair = "Accessory (normalregency"
+		local w = worn(m, hair).AccessoryWeld
+		hang(m, hair, m.Head, CF(0, 0.03, 0.07) * w.C1 * w.C0:Inverse(), V3(1.1, 1.04, 1.22))
+	end,
+})
+extra(6, { -- woman, 60s, ash grey bob, blue cardigan, long denim skirt with boots
+	skin = rgb(240, 200, 176), legs = rgb(240, 200, 176), iris = rgb(110, 96, 150), browColor = rgb(132, 116, 112), girl = true,
+	eyeSize = 0.76, mouthY = 24, age = 1, build = { 0.94, 1.05, 1.05 },
+	wear = { { 83844137395450, A.Hair } }, layers = { { 80240602853400, A.DressSkirt }, { 9097228887, A.Jacket } },
+	extra = function(m) fit(m, "Accessory (railinq", V3(0, 0.02, -0.03), V3(1.03, 1.02, 1.06)) end,
+})
+extra(7, { -- man, 40s, very short hair, glasses, argyle vest
+	skin = rgb(202, 148, 108), legs = rgb(72, 70, 84), shoes = rgb(48, 40, 44), iris = rgb(96, 70, 56), browColor = rgb(44, 32, 32), browThick = 26, plain = true, age = 1,
+	eyeSize = 0.76, browY = 28,
+	wear = { { 4472153409, A.Hair } }, layers = { { 16202732049, A.Sweater }, { 9512168823, A.Sweater } },
+})
+extra(8, { -- young woman, ginger, pink argyle vest
+	skin = rgb(252, 220, 200), legs = rgb(84, 96, 138), shoes = rgb(232, 224, 216), iris = rgb(84, 160, 110), browColor = rgb(170, 88, 52), girl = true,
+	wear = { { 140287728323279, A.Hair } }, layers = { { 16214794124, A.Shirt }, { 9342628435, A.Sweater } },
+	extra = function(m) fit(m, "Accessory (Swirly", V3(0, 0.02, -0.05), V3(1.05, 1.02, 1.08)) end,
+})
+
+-- Nell again with one thing changed.
+local function nell(name, wear, extraFn, faces)
+	local o = table.clone(CAST.Nell)
+	o.wear, o.extra, o.bare = wear, extraFn, name ~= "NellWinter"
+	o.faces = faces or o.faces
+	CAST[name] = o
+end
+local NECK, TOP, FRINGE = CAST.Nell.wear[1], CAST.Nell.wear[2], CAST.Nell.wear[3]
+nell("NellTowel", { { 113601411226442, A.Hat } }, function(m)
+	waistband(m, CAST.Nell.legs)
+	fit(m, "Accessory (towel", V3(0, 0.05, 0), V3(1.02, 1.05, 1.02))
+end, { "neutral", "smile", "happy", "shy", "shocked" })
+nell("NellFringe", { NECK, TOP, { 81663202728233, A.Hat } }, function(m)
+	waistband(m, CAST.Nell.legs)
+	fit(m, "16", V3(0, 0, -0.1), V3(1.05, 1.02, 0.96)) -- both moved back until their own fringe is inside the head
+	fit(m, "Accessory (a)", V3(0.26, 0.24, 0), V3(1, 1.06, 1.12))
+	local turn = m.Head.CFrame:ToObjectSpace(worn(m, "Accessory (Short Chop").CFrame).Rotation
+	hang(m, "Accessory (Short Chop", m.Head, CF(0, 0.43, -0.59) * CFrame.Angles(0, 0, math.rad(13)) * turn, V3(1.5, 1.15, 1.5))
+end, { "neutral", "smile", "happy", "shy", "shocked", "sad", "worried" })
+nell("NellWinter", { NECK, TOP, FRINGE, { 8091936595, A.Neck }, { 98989254340993, A.Hat } }, function(m)
+	CAST.Nell.extra(m)
+end)
+
 local function build(name, o)
 	local d = Instance.new("HumanoidDescription")
 	for _, k in { "HeadColor", "LeftArmColor", "RightArmColor", "LeftLegColor", "RightLegColor" } do
 		d[k] = (k:find("Arm") and o.arms) or (k:find("Leg") and o.legs) or o.skin
 	end
 	d.TorsoColor = o.torso
+	if o.build then d.HeightScale, d.WidthScale, d.DepthScale = table.unpack(o.build) end
 	local list = {}
 	for _, w in o.wear do table.insert(list, { AssetId = w[1], AccessoryType = w[2], IsLayered = false }) end
 	for i, w in o.layers do table.insert(list, { AssetId = w[1], AccessoryType = w[2], IsLayered = true, Order = i }) end
@@ -308,8 +488,22 @@ local function build(name, o)
 	m.Humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	m.Humanoid.EvaluateStateMachine = false
 	motors(m)
+	if o.bare then -- the usual head has two eyes pressed into its forehead, which only a fringe hides; the classic one has the same shape and is smooth
+		local size = m.Head.Size
+		m.Head:ApplyMesh(game:GetService("AssetService"):CreateMeshPartAsync(Content.fromUri("rbxasset://avatar/heads/head.mesh")))
+		m.Head.Size = size
+	end
+	if o.shoes then
+		waistband(m, o.legs)
+		for _, f in { m.LeftFoot, m.RightFoot } do add(f, f.Size + V3(0.05, 0.1, 0.16), CF(0, 0.05, -0.055), o.shoes, "Shoe") end
+	end
 	drawFaces(m, o)
 	if o.extra then o.extra(m) end
+	if o.build then -- in the world the Humanoid stretches every added part once more, the face too
+		for _, p in m:GetChildren() do
+			if p:IsA("BasePart") and not p:FindFirstChild("OriginalSize") then p.Size /= V3(o.build[2], o.build[1], o.build[3]) end
+		end
+	end
 	return m
 end
 
