@@ -1,6 +1,6 @@
 # Handoff
 
-Everything someone (or a new Claude session) needs to carry on with this project. Read `CLAUDE.md` and `GLOSSARY.md` first.
+Everything someone (or a new Claude session) needs to carry on with the Seamstress story. Read `CLAUDE.md` first. For a new story or genre, use `docs/handoff-new-series.md` instead.
 
 ## What this is
 
