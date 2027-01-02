@@ -124,7 +124,7 @@ local GAIT = { walk = { 25, 40, 1.9, 3, 22, 24 }, run = { 46, 88, 3.4, 13, 84, 4
 
 -- the soft light beside the camera { brightness, color }
 local KEYS = { cosy = { 0.5, Color3.fromRGB(255, 208, 170) }, starry = { 0.5, Color3.fromRGB(255, 212, 190) }, dusk = { 1.2, Color3.fromRGB(255, 200, 156) },
-	rain = { 0.35, Color3.fromRGB(255, 226, 206) }, day = { 0.25, Color3.fromRGB(255, 236, 214) }, office = { 0.35, Color3.fromRGB(255, 230, 204) } }
+	seadusk = { 1.2, Color3.fromRGB(255, 200, 156) }, rain = { 0.35, Color3.fromRGB(255, 226, 206) }, day = { 0.25, Color3.fromRGB(255, 236, 214) }, office = { 0.35, Color3.fromRGB(255, 230, 204) } }
 
 local Stage = {}
 local shot, actors, folder, key, tone, shownSets
@@ -183,6 +183,7 @@ end
 local function park()
 	for _, a in actors do a.root.CFrame = CF(a.root.Position.X, -80, a.root.Position.Z) end
 	if key then key.Position = V3(0, -80, 0) end
+	for _, a in actors do if a.rim then a.rim.Position = V3(0, -80, 0) end end
 	if shot.fx and shot.built then shot.built.fx.Parent = nil end
 end
 function Stage.clear()
@@ -296,6 +297,13 @@ function Stage.setup(s)
 		a.thick = model.RightUpperLeg.Size.Z / 2
 		a.root.Anchored = true
 		for side, h in spec.hold or {} do giveProp(a, side, h) end
+		if spec.who == "Tavi" and (s.look == "cosy" or s.look == "starry") then -- a light behind him, or his black hair is one dark shape at night
+			a.rim = Instance.new("Part")
+			a.rim.Name, a.rim.Anchored, a.rim.CanCollide, a.rim.CastShadow, a.rim.Transparency, a.rim.Size = "Rim", true, false, false, 1, V3(0.2, 0.2, 0.2)
+			local lamp = Instance.new("SpotLight")
+			lamp.Brightness, lamp.Color, lamp.Angle, lamp.Range, lamp.Shadows, lamp.Parent = 6 * (s.rim or 1), Color3.fromRGB(150, 176, 255), 75, 7, false, a.rim
+			a.rim.Parent = folder
+		end
 		model.Parent = folder
 		actors[i] = a
 	end
@@ -592,6 +600,13 @@ function Stage.step(real)
 		stepActor(a, t, real)
 	end
 	if shot.stepFx then shot.stepFx(t) end
+	for _, a in actors do
+		if a.rim then
+			local h = a.headCF.Position + V3(0, 0.5, 0)
+			local back = CFrame.lookAt(h, V3(from.X, h.Y, from.Z))
+			a.rim.CFrame = CFrame.lookAt((back * CF(1.2, 2.4, 2.2)).Position, h)
+		end
+	end
 	if key then key.CFrame = CFrame.lookAt((CFrame.lookAt(from, look) * CF(-2.5, 2, 0)).Position, look) end
 	return CFrame.lookAt(from, look) * ANG(0, 0, rad(roll)), fov
 end

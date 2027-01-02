@@ -451,11 +451,17 @@ scene[50] = { look = "starry", len = 2.6, sets = { "101_Wall", "101_Porch" }, sh
 		local s = api.held(1, "R").Screen
 		local all = { night, api.screen(s, "call", { who = "NellWinter", place = "roof", self = false }), api.fx("glow", { at = function() return s.Position end, face = function() return api.head(1).Position end, power = 0.35 }),
 			flashC(folder, VC(2914, 7, -33), { { -0.5, ROSEC, 0.8 }, { 0.3, GOLDC, 1.2 }, { 1.05, BLUEC, 0.8 }, { 1.6, ROSEC, 1.1 } }, 0.3) }
-		for k, q in { { 0.3, GOLDC, ROSEC, 0.1, 0.1 }, { 1.05, MINTC, BLUEC, -0.1, 0.08 }, { 1.6, ROSEC, GOLDC, 0.08, 0.11 }, { -0.6, BLUEC, VIOLETC, -0.08, 0.1 } } do
+		for k, q in { { 0.3, rgbC(255, 130, 10), rgbC(255, 30, 90), 0.09, 0.08 }, { 1.05, rgbC(0, 170, 200), rgbC(40, 80, 255), -0.09, 0.07 }, { 1.6, rgbC(255, 20, 90), rgbC(255, 130, 10), 0.07, 0.09 }, { -0.6, rgbC(50, 90, 255), rgbC(140, 40, 255), -0.07, 0.08 } } do
 			for _, x in { -0.23, 0.23 } do
 				local lens = Instance.new("Folder", folder)
-				table.insert(all, api.fx("firework", { at = function() return (api.head(1) * CFC(x + q[4], q[5], -0.76)).Position end, color = q[2], color2 = q[3], when = q[1], size = 0.13, rise = 0.01, stars = 22, glitter = 0, seed = k, bright = 1.5 }, lens))
-				for _, b in lens:GetChildren() do if b:IsA("Beam") and b.Texture ~= "" then b.Parent = nil end end -- without its glow, which would hide his eyes
+				local burst = api.fx("firework", { at = function() return (api.head(1) * CFC(x + q[4], q[5], -0.76)).Position end, color = q[2], color2 = q[3], when = q[1], size = 0.17, rise = 0.01, stars = 22, glitter = 0, seed = k, bright = 1.3 }, lens)
+				local lines = {}
+				for _, b in lens:GetChildren() do
+					if b:IsA("Beam") then
+						if b.Texture ~= "" then b.Parent = nil else b.LightEmission = 0.15 table.insert(lines, b) end -- without its glow, which would hide his eyes
+					end
+				end
+				table.insert(all, function(t) burst(t) for _, b in lines do if b.Enabled then b.Width0 *= 2 b.Width1 *= 2 end end end)
 			end
 		end
 		return allC(all)

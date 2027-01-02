@@ -87,7 +87,7 @@ local WALLB = { base = "sit", RH = { 116, 4 }, LH = { 90, 8 }, RK = 84, LK = 14,
 local WAITB = withB(WALLB, { RS = { 30, -8 }, RE = 62, LS = { 24, 0 }, LE = 40, N = { -14, 0, 4 }, W = { -8 } })
 local HUGB = withB(WALLB, { RS = { 20, -34 }, RE = 112, LS = { 6, -36 }, LE = 96, N = { 4, 0, 8 }, W = { -8 } })
 local CALLB = { base = "sit", RH = { 90, 12 }, LH = { 90, 10 }, RK = 12, LK = 8, LS = { 54, -12 }, LE = 72, RS = { 14, 10 }, RE = 30, N = { 2 }, W = { -2 } } -- phone near the wall, the other hand free
-local HELLOB = withB(CALLB, { RS = { 54, -14 }, RE = 122, N = { 0, 0, 6 } })
+local HELLOB = withB(CALLB, { RS = { 74, -10 }, RE = 104, N = { 0, 0, 6 } })
 local OOPSB = withB(CALLB, { RS = { 44, -14 }, RE = 124, N = { 10, -10, 8 }, W = { 2 } })
 local SLEEPB = { base = "sit", RH = { 92, 12 }, LH = { 92, 10 }, RK = 10, LK = 6, LS = { 22, -10 }, LE = 66, RS = { 8, 8 }, RE = 34, N = { 20, 0, 18 }, W = { -2, 0, 8 } }
 local STRETCHB = { RS = { 158, 24 }, RE = 40, LS = { 166, 20 }, LE = 64, N = { -18, 0, 6 }, W = { -9 } }
@@ -135,7 +135,7 @@ scene[21] = { look = "cosy", len = 1.6, sets = { "101_Phone", "101_NellRoom" }, 
 	actors = { { who = "Nell", at = { 2892.5, 0, -3.4, 6 }, seat = 1.73, pose = "sit_phone", face = "shocked", hold = { R = "PhoneN101" },
 		keys = { { 0.52, pose = { base = "sit", RH = { 104, 8 }, LH = { 112, 14 }, RK = 60, LK = 40, RS = { 96, 10 }, RE = 60, LS = { 120, 46 }, LE = 50, N = { -8 }, W = { -14 } }, seat = 1.8, dur = 0.25 },
 			{ 0.78, pose = { base = "sit", RH = { 138, 18 }, LH = { 126, 22 }, RK = 30, LK = 56, RS = { 150, 20 }, RE = 20, LS = { 130, 60 }, LE = 30, N = { -10 }, W = { -10 }, B = { -28 } }, seat = 0.1, dur = 0.36 },
-			{ 1.25, part = { RH = { 112, 16 }, LH = { 104, 20 }, RK = 20, LK = 16, B = { -6 }, N = { 16 }, LS = { -6, 34 }, LE = 10, RS = { 40, -4 }, RE = 88 }, dur = 0.4 }, { 1.3, face = "worried" } },
+			{ 1.25, part = { RH = { 112, 16 }, LH = { 104, 20 }, RK = 20, LK = 16, B = { -6 }, N = { 16 }, LS = { -6, 34 }, LE = 10, RS = { 40, -4 }, RE = 88 }, dur = 0.4 }, { 1.34, face = "happy" } },
 		moves = { { 0.78, 1.14, { 2892.9, 0, -1.2, 14 }, hop = 0.5, ease = "in" } } } },
 	fx = function(_, _, api)
 		local n = nellB(api)
@@ -157,15 +157,15 @@ scene[22] = { look = "cosy", len = 3, lamp = 1.1, sets = { "101_NellRoom" },
 	end }
 
 scene[23] = { look = "rain", len = 1.9, lamp = 1.6, sets = { "101_Street" }, -- a step in the water every 0.545 s, as in the sound
-	cam = { { 0, V(2097.6, 4.4, 11), V(2102.9, 4.6, 0), 50, -2 }, { 1.9, V(2101.4, 5.1, 14.6), V(2104.1, 4.6, -0.5), 48, 2, ease = "linear" } },
+	cam = { { 0, V(2097.6, 4.4, 11), V(2103.1, 4.6, 0), 52, -2 }, { 1.9, V(2101.4, 5.1, 14.4), V(2104.9, 4.6, -0.5), 54, 2, ease = "linear" } },
 	actors = {
 		{ who = "Nell", at = { 2101.7, 0, 1.8, -14 }, face = "happy", hold = { R = "PhoneN101", L = "Umbrella101" },
 			pose = { RS = { 58, 30, 20 }, RE = 138, LS = { 56, 16 }, LE = 84, N = { 2, 0, -10 } }, act = { { "dance", -0.2, 9, 1, 0.82 } },
 			keys = { { 0.62, part = { B = { 0, 360 } }, soft = true, dur = 0.75 }, { 1.4, face = "smile", look = { 0, -6 } } },
 			moves = { { 0.62, 1.37, { 2102.3, 0, 1.4, 4 }, hop = 0.35 } } },
-		{ who = "Extra1", at = { 2106.1, 0, -2.2, -16 }, face = "neutral", look = V(2102, 4.5, 2), act = { { "dance", 0.5, 9, 0.9, 0.82 } }, keys = { { 0.4, face = "happy", pose = { RS = { 20, 10 }, LS = { 20, 10 }, RE = 80, LE = 80 } } } },
-		{ who = "Extra6", at = { 2108, 0, -3, -22 }, face = "neutral", look = V(2102, 4.5, 2), hold = { R = "UmbrellaC101" }, pose = "umbrella", act = { { "sway", 0.7, 1.1, 1, 2 }, { "dance", 0.95, 9, 0.7, 0.82 } }, keys = { { 0.75, face = "smile" }, { 1.2, face = "happy" } } },
-		{ who = "Extra3", at = { 2103.9, 0, -4.4, -6 }, face = "shocked", look = V(2102, 4.5, 2), pose = "cross", act = { { "nod", 0.8, 1.5, 0.8 }, { "dance", 1.3, 9, 0.8, 0.82 } }, keys = { { 1.0, face = "smile" }, { 1.3, face = "happy", pose = "hips" } } },
+		{ who = "Extra1", at = { 2106.1, 0, -1.9, -16 }, face = "neutral", look = V(2102, 4.5, 2), act = { { "dance", 0.5, 9, 0.9, 0.82 } }, keys = { { 0.4, face = "happy", pose = { RS = { 20, 10 }, LS = { 20, 10 }, RE = 80, LE = 80 } } } },
+		{ who = "Extra6", at = { 2107.9, 0, -3, -22 }, face = "neutral", look = V(2102, 4.5, 2), hold = { R = "UmbrellaC101" }, pose = "umbrella", act = { { "sway", 0.7, 1.1, 1, 2 }, { "dance", 0.95, 9, 0.7, 0.82 } }, keys = { { 0.75, face = "smile" }, { 1.2, face = "happy" } } },
+		{ who = "Extra3", at = { 2109.6, 0, -2, -28 }, face = "shocked", look = V(2102, 4.5, 2), pose = "cross", act = { { "nod", 0.8, 1.5, 0.8 }, { "dance", 1.3, 9, 0.8, 0.82 } }, keys = { { 1.0, face = "smile" }, { 1.3, face = "happy", pose = "hips" } } },
 	},
 	fx = function(_, _, api)
 		local crowd = api.set("101_Street").Umbrellas
@@ -250,7 +250,7 @@ scene[28] = { look = "seadusk", len = 3.2, sets = { "101_Porch", "101_Wall" },
 	actors = {
 		{ who = "Tavi", at = { 2908.3, 0, -1.2, 0 }, seat = 1.5, pose = "sit_desk", face = "happy", hide = { 0, 0.84 },
 			keys = { { 1.0, face = "shocked", look = { 62, 0 } }, { 1.9, pose = { RS = { 66, 6 }, RE = 20, LS = { 66, 6 }, LE = 20, W = { 22 }, N = { -6 } }, dur = 0.25 }, { 2.15, look = { 62, 4 } },
-				{ 2.64, pose = { base = "sit", RH = { 88, 4 }, LH = { 88, 4 }, RK = 88, LK = 88, RS = { 30, 2 }, LS = { 40, 6 }, RE = 50, LE = 24, N = { -4 }, W = { -3 } }, seat = 1.74, dur = 0.24, face = "shocked", look = { 62, 2 } }, { 2.95, face = "smile" } },
+				{ 2.64, pose = { base = "sit", RH = { 88, 4 }, LH = { 88, 4 }, RK = 88, LK = 88, RS = { 30, 2 }, LS = { -42, 14 }, RE = 50, LE = 30, N = { -4 }, W = { -3 } }, seat = 1.74, dur = 0.24, face = "shocked", look = { 62, 2 } }, { 2.95, face = "smile" } },
 			moves = { { 1.9, 2.1, { 2908.3, 0, -0.95, 0 } }, { 2.6, 2.84, { 2908.3, 0, -1.2, 14 } } },
 			reach = { { "R", 2.22, 2.54, V(2907.7, 3.5, 0.9), over = 0.12 }, { "L", 2.22, 2.5, V(2908.9, 3.5, 0.9), over = 0.12 } } },
 		{ who = "Mother101", hide = { 2.18, 9 }, at = { 2916.4, 0, 0.4, -90 }, pose = { RS = { 50, 0 }, RE = 44, LS = { 50, 0 }, LE = 44 }, face = "smile", hold = { R = "NoodleBowl101" }, look = V(2907.5, 4.4, 4.5),
@@ -283,7 +283,7 @@ scene[28] = { look = "seadusk", len = 3.2, sets = { "101_Porch", "101_Wall" },
 	end }
 
 scene[29] = { look = "seadusk", len = 2, sets = { "101_Porch", "101_Wall" },
-	cam = { { 0, V(2905.4, 4.9, 12), V(2910.1, 3.9, 0), 47 }, { 1.1, V(2906, 4.8, 11), V(2910.2, 4, 0), 45 }, { 2, V(2906, 4.8, 10.8), V(2910.9, 3.9, 0), 46 } },
+	cam = { { 0, V(2905.4, 4.9, 12), V(2910.1, 3.9, 0), 47 }, { 1.1, V(2906, 4.8, 11), V(2910.2, 4, 0), 45 }, { 2, V(2905.9, 4.8, 11.2), V(2910.5, 3.9, 0), 46 } },
 	actors = {
 		{ who = "Tavi", at = { 2908.3, 0, -1.2, 0 }, seat = 1.5, pose = withB({ base = "sit", RH = { 88, 4 }, LH = { 88, 4 }, RK = 88, LK = 88 }, { RS = { 60, -10 }, LS = { 60, -10 }, RE = 62, LE = 62, W = { 12 }, N = { 4 } }), face = "smile", look = { 0, 14 },
 			keys = { { 0.7, face = "happy", part = { N = { 10, 0, 8 } }, soft = true } } },
