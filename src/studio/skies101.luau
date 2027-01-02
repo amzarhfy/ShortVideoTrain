@@ -23,7 +23,7 @@ local ONLY = nil -- "set" or "fx" rebuilds only that half
 -- order gives the same picture. Destroy `folder` and nothing is left; take it out of the workspace and it is hidden. Use one folder for each.
 -- Positions are world Vector3s. Every default is in brackets. "f(t)" = a fixed value or a function of t. Cameras may stand anywhere, but
 -- the soft pictures (glow, steam, puff, glints) stand upright, so don't film them from straight above.
--- GLASS: nothing see-through (no effect, and no SurfaceGui such as a drawn face) shows behind a part of Material Glass. Use `solid` rain there.
+-- GLASS: nothing see-through (no effect, and no SurfaceGui such as a drawn face) shows behind a part of Material Glass. Panes must be SmoothPlastic with a high Transparency.
 --
 -- firework { at, color (gold), color2 = the small inner flower (color), when = the second it OPENS (0); it rises for `rise` (1.1) before that,
 --     size = radius (14), style = "willow" for long falling gold (round), life (2.8, willow 4.2), stars (80), seed, from = where it starts,
@@ -36,7 +36,7 @@ local ONLY = nil -- "set" or "fx" rebuilds only that half
 -- stars { from, to = two corners of a box, count (90), size (1), power (1) } twinkling, on top of the look's own stars.
 -- sea { y, z0, z1, x0, x1, count (110), power (0.5), color, eyeZ = z of the camera (30) } glints that come and go on the water.
 -- rain { at = middle of the box, size = Vector3, count (260), speed (34), wind (Vector3, sideways drift for each stud it falls), strength (0.55),
---     long (1.5), color, solid = true behind glass (then count is 120) }. Keep the box a little away from the camera.
+--     long (1.5), color }. Keep the box about 4 studs away from the camera.
 -- ripples { spots = { { centre, radius, squash in z (1) }, ... }, count (16), size (0.7) } rings on puddles; the centre is the water's surface.
 -- splash { at = puddle at the wheel, to = feet of the person, when, width (5), high (5), reach (0.5 s until it hits), count (130) } over in 1.5 s.
 -- steam { at f(t), on f(t) 0 to 1 (1), height (2), width (0.5), strength (0.5), count (9) }
@@ -625,7 +625,7 @@ end
 
 function FX.rain(folder, o)
 	local r, size, mid = Random.new(o.seed or 1), o.size, o.at
-	local count, wind, all = o.count or (o.solid and 120 or 260), o.wind or V3(-0.12, 0, 0.04), {}
+	local count, wind = o.count or 260, o.wind or V3(-0.12, 0, 0.04)
 	local H = size.Y
 	local layers = {}
 	for k = 1, 3 do -- three layers at their own speed; each one moves as a whole, so a step costs next to nothing
@@ -634,16 +634,6 @@ function FX.rain(folder, o)
 		layers[k] = { hub = hub, speed = (o.speed or 34) * (0.85 + k * 0.12), list = {} }
 	end
 	local dir = (wind - UP)
-	if o.solid then -- thin parts, because glass hides every beam behind it
-		for i = 1, count do
-			local d = part(folder, V3(1, r:NextNumber(0.7, 1.3) * (o.long or 1.5), 1) * V3(o.thin or 0.04, 1, o.thin or 0.04), o.color or rgb(178, 198, 226))
-			all[i] = { d = d, p = V3((r:NextNumber() - 0.5) * size.X, 0, (r:NextNumber() - 0.5) * size.Z), y = r:NextNumber() * H, speed = (o.speed or 34) * r:NextNumber(0.9, 1.15) }
-		end
-		local turn = aim(V3(), dir) * ang(0, 0, pi / 2)
-		return function(t)
-			for _, k in all do k.d.CFrame = turn + mid + k.p + UP * H / 2 + dir * ((k.y + t * k.speed) % H) end
-		end
-	end
 	for i = 1, count do
 		local near = r:NextNumber()
 		local y0 = r:NextNumber() * H

@@ -1,4 +1,77 @@
--- HEADER
+-- Builds Tavi's side of episode 101 in ServerStorage.Sets: 101_Porch (with steps, beach, bench and sea), 101_Exam, 101_Kitchen.
+-- World coordinates everywhere. In the lists "-> name" means: hidden at first. Feet = where the feet stand; turn 0 faces +Z, 90 faces +X.
+--
+-- HOW TO MOVE THINGS. Clone the set into the world, then once, before anything is moved:  local m = require(set.Moves)
+--   Nothing moves by itself: every call below gives the same picture for the same numbers.
+--   m.show(name, on)     hide or show a part of the set by name, with its lights and drawings. Cheap to call every frame.
+--   m.light(name, on)    "Lanterns" or "DeskLamp": the light and its glowing bulbs. Both are off as built.
+--   m.clock(hours)       porch and exam: 21.5 = half past nine; counts on smoothly, so the hands can spin (shot 27).
+--   m.waves(t)           porch: foam lines, swash on the sand, glints, moon path, boat and gulls, t seconds in. CALL IT IN EVERY SHOT that shows
+--                        the sea, or the foam lies still and the glints stay invisible.
+--   m.books(t)           porch: the row falls like dominoes from left (x 2904.6) to right, t seconds after the first book is pushed.
+--                        Returns the second at which the last one starts to fall. t = 0: all stand.
+--   m.door(u)            porch: 0 shut, 1 open into the porch.
+--   m.darkSea(width, t)  porch: shot 33, a band of dark sea of that width (0 to 6) in front of the shared wall, from above the roofs to below the floors.
+--                        People must sit further from x 2900 than width / 2 + 2.
+--   m.home[thing]        the pivot of a Model or part as built; move it with thing:PivotTo(m.home[thing] * CFrame...).
+--
+-- 101_Porch: floor y 0, x 2900.3 to 2914, z -7 to 8. Look: day, dusk; starry or cosy at night. Night = show("Night", true), show("Gulls", false), light("Lanterns", true).
+--   Night -> moon, moon path, stars, lit windows, lanterns on the beach.
+--   SeaLeft              sea, land and bushes left of x 2900.3. HIDE IT WHEN 101_NellRoom IS ALSO THERE; show it in all other shots.
+--   Village              the hill behind the front cameras (z 45 and more); only the beach shots see it.
+--   Chair                seat centre (2908.3, 1.5, -1.2); pivot on the floor behind its back legs, so CFrame.Angles(-rad(a), 0, 0) tips it backwards; 80 = lying.
+--   Desk                 top y 2.7, x 2905.9 to 2910.7, z -0.1 to 2.1.
+--   DeskLamp             stands at (2910.1, 2.7, 0.5); pivot at its foot.
+--   Books                Pile1 (5 books, left end of the desk) and Pile2 (4, right end); each Book1, Book2 ... is a Model with its pivot in its middle.
+--   TextbookOpen         stands on the desk at (2908.3, 2.7, 1.1), cover MATH to the camera, room for a phone behind it at z 0.9.
+--   TextbookClosed ->    lies flat on the same spot; pivot underneath, so it can be put on the chair to sit on.
+--   BookRow              Book1 to Book14 on the low shelf along the rail, x 2904.6 to 2910.4, z -6.1, top of the shelf y 1.29.
+--   Clock                (2901.7, 7.1, -6.5) with HourHand, MinuteHand.   Calendar  (2901.1, 5.05, -6.5); texts Calendar.Page.SurfaceGui.Month and .Day.
+--   Jar                  (2902.45, 4, -6.3) with Coins1 -> to Coins6 ->; show as many as have been saved.
+--   Cushion              (2901.5, 0.4, 0) on the free floor beside the shared wall (x 2900.5 to 2905.5, z -3 to 4); Rug under it.
+--   LowTable ->          for noodles: top y 1.2, centre (2902.7, 1.5).
+--   Futon ->             with Pillow: mattress y 0.34 to 0.48, x 2900.5 to 2906.1, z -4 to -1.2, pillow (2901.5, 0.5, -2.6). Hide Cushion with it.
+--   HouseDoor            in the right wall, x 2914.1, z -1.5 to 2.5, 7 high; the hall behind it is lit.
+--   WallGlow ->          a soft pink light on his side of the wall (shot 20).     DarkSea ->  use m.darkSea.
+--   Lanterns             6 hanging lanterns.     Steps  x 2916, from z -7 (y 0) to z -13.5 (y -3).
+--   Bench                seat centre (2912, -1.5, -24), x 2909.5 to 2914.5, faces -Z.   Waterline about z -31; sand y -3.
+--   Sea                  Waves, Glints, Breaker1 to 3, Swash, Boat, Islands: all moved by m.waves.
+--
+-- 101_Exam: floor y 0, x 2438 to 2462, z -26 to 19, front row at z 2. Look: office (also good without colour).
+--   Clock                (2450, 11, -25.8) on the back wall, 4 wide.
+--   Desk1_1 to Desk6_4   row_column; row 1 is the front (z 2), rows 4.6 apart; columns x 2442.5, 2447.5, 2452.5, 2457.5. Top y 2.7; seat y 1.5, 1.9 behind the desk.
+--                        Tavi's is Desk1_2, without paper on it: put the paper at (2447.5, 2.72, 2.05).
+--   Prize ->             podium (top y 0.98, centre (2450, 4.9)), red carpet and a sign STUDENT OF THE YEAR once again (shot 7).
+--   RoomLight            soft lights, always on.     Blackboard on the front wall, seen from the desks only.
+--
+-- 101_Kitchen: floor y 0, x 2535 to 2560, z -7 to 7. Look: office.
+--   Photos               Photo1 to Photo14, x 2536.1 to 2547.5, in two rows (y 6.15 and 4.05): always the same two hats. Photo14 = his parents.
+--   Nail, EmptyPlace     (2549.35, 6.1, -6.8): the nail, the pale patch under it and a shelf on which the two hats lie waiting.
+--   Table                round, top y 2.73, centre (2555.6, 0.4).   SoupPot on it.
+--   Soup1, Soup2, Soup3  bowls in front of the back, left and right seat; rim y 3.1.
+--   Stool1, 2, 3         seat y 1.5: back (2555.6, -2.2), left (2552.9, 0.6), right (2558.3, 0.6).
+--
+-- SITTING: bend hips 90, knees -90 and put the feet 0.2 above the floor of the set (a seat 1.5 high); the feet then hang free, as the legs are short.
+--   On the floor with straight legs: feet height -1.3. On the bench: feet (2913, -2.73, -24.2), turn 180.
+--
+-- CAMERAS THAT WORK (upright picture): position = look-at = field of view; where people are
+--    6  2448.5,5,8.4 = 2447.5,4.2,0 = 45 (slide in x from 2442)   Tavi sits 2447.5, 0.1, turn 0
+--    7  2450,5.2,17 = 2450,5,4 = 45                 Tavi on the podium 2450, 0.98, 4.9; clapping people at x 2447 and 2453, z 7, turned inwards
+--    8  book: 2908.3,5.2,13 = 2908.3,3.8,-1 = 45    sits at the desk 2908.3, -1.2, turn 0
+--       pillow: 2902.8,3.2,7 = 2902.8,1.6,-3 = 45   lies on the futon on his side, head at 2901.5, feet towards +X, face to the camera
+--   11, 12  2908.3,4.9,8 = 2908.3,4.1,-1 = 42       at the desk
+--   17  2907.8,5.8,13 = 2908.2,3.5,0 = 45           at the desk
+--   18  2448.8,5.4,13 = 2449.4,4.6,0 = 48           teacher 2451.4, 4.6, turn -10; Tavi behind on the left
+--   19, 20, 27, 33, 38, 39, 41  2900,5,24 = 2900,4.5,0 = 45      against the wall 2901.5, 0, turn 70 (39: behind LowTable 2902.6, -0.3, turn 0)
+--   25  2905.6,5.4,12.5 = 2906.9,3.7,-2 = 45        stands 2908.3, -1.6; then the row alone 2911.6,3.6,-3.4 = 2907,1.9,-6.2 = 50
+--   26, 34, 35, 37  2903,4.5,10 = 2902.4,3.5,-1 = 42              on the floor by the wall 2901.9, 0, turn 60
+--   28, 29, 42, 43, 44  2903,5.6,10 = 2911.5,3.6,-0.4 = 50       at the desk; parents in the doorway 2913.6, 0.5, turn -90, or inside 2912.6, 1.6, turn -75
+--   30  2537.5,5.1,-1 = 2537.5,5.1,-7 = 45, pan to 2548.4,5,1 = 2548.4,4.9,-7
+--   31  2555.6,6.2,15 = 2555.6,4,-1 = 45            Tavi on Stool1 turn 0, father on Stool2 turn 50, mother on Stool3 turn -50
+--   32  2556.4,4.9,6.4 = 2553.2,4,0.6 = 45          the father
+--   40  2902.8,4.6,9 = 2902.6,3.6,0 = 42            on the floor 2902.6, 0, turn 0
+--   47  2915.5,7.5,-3.6 = 2913,-1.5,-26 = 60        runs down the steps to the bench; then from behind 2912.4,1,-14 = 2912.4,2,-40 = 55
+--   50  2911.6,1.6,-30.5 = 2913,1.2,-20 = 42        on the bench 2913, -24.2, turn 180
 local ONLY = nil -- { Porch = true } builds only those: Porch, Exam, Kitchen
 local M, rgb, rad = Enum.Material, Color3.fromRGB, math.rad
 local V, C = Vector3.new, CFrame.new
@@ -768,7 +841,7 @@ local function porch()
 		end
 	end)
 	hide(section("Night", function(m)
-		local moon = disk(m, 54, 1, 66, 150, -900, rgb(255, 246, 214), M.Neon)
+		local moon = disk(m, 54, 1, 90, 290, -900, rgb(255, 246, 214), M.Neon)
 		moon.Name = "Moon"
 		section("MoonPath", function(w) strokes(w, 60, 0, 1, true) end, m)
 		for _, w in root.Village:GetChildren() do -- lit windows

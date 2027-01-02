@@ -304,9 +304,10 @@ local function fit(m, name, move, scale)
 	h.CFrame = m.Head.CFrame * w.C1 * att.CFrame:Inverse()
 end
 local function tint(m, name, color) worn(m, name):FindFirstChildWhichIsA("SurfaceAppearance").Color = color end -- works on white things
-local function plain(m, name, color) -- keeps the folds, drops the picture: this skirt has its maker's mark printed on the hem
+local function plain(m, name, color) -- one colour and no picture: this skirt has its maker's mark printed on the hem
 	local h = worn(m, name)
-	h.Color, h.SurfaceAppearance.ColorMap = color, ""
+	h.SurfaceAppearance:Destroy()
+	h.Color, h.Material = color, Enum.Material.SmoothPlastic
 end
 -- Turns something worn on the head into a plain piece of another limb, such as a hat that hangs on the back.
 local function hang(m, name, limb, cf, scale)
@@ -392,7 +393,7 @@ CAST.Teacher101 = {
 -- Students, people at the bus stop, people who clap.
 local function extra(n, o)
 	o.arms, o.torso, o.faces = o.skin, o.torso or WHITEISH, EXTRA
-	o.eyeSize, o.browY, o.mouthY, o.blush, o.bare = o.eyeSize or 0.86, o.browY or 20, o.mouthY or 14, o.blush or 0.6, true
+	o.eyeSize, o.browY, o.mouthY, o.blush, o.bare = o.eyeSize or 0.86, o.browY or 20, o.mouthY or 14, o.blush or 0.6, o.bare ~= false
 	CAST["Extra" .. n] = o
 end
 extra(1, { -- young man, big curls, yellow hoodie
@@ -417,11 +418,13 @@ extra(5, { -- man, 30s, short brown waves, green jumper
 	skin = rgb(244, 204, 172), legs = rgb(112, 92, 76), shoes = rgb(62, 50, 48), iris = rgb(84, 140, 104), browColor = rgb(78, 48, 36), browThick = 22, plain = true,
 	build = { 1.05, 1, 1 },
 	wear = { { 116251891347481, A.Hair } }, layers = { { 139777699969341, A.Sweater } },
+	extra = function(m) fit(m, "Accessory (normalregency", V3(0, 0.02, -0.03), V3(1.05, 1.02, 1.07)) end,
 })
 extra(6, { -- woman, 60s, ash grey bob, blue cardigan, long denim skirt with boots
 	skin = rgb(240, 200, 176), legs = rgb(240, 200, 176), iris = rgb(110, 96, 150), browColor = rgb(132, 116, 112), girl = true,
 	eyeSize = 0.76, mouthY = 24, age = 1, build = { 0.94, 1.05, 1.05 },
-	wear = { { 83844137395450, A.Hair } }, layers = { { 80240602853400, A.DressSkirt }, { 9097228887, A.Jacket } },
+	wear = { { 83844137395450, A.Hair } }, layers = { { 80240602853400, A.DressSkirt }, { 9097228887, A.Jacket } }, bare = false,
+	extra = function(m) fit(m, "Accessory (railinq", V3(0, 0.02, -0.03), V3(1.03, 1.02, 1.06)) end,
 })
 extra(7, { -- man, 40s, very short hair, glasses, argyle vest
 	skin = rgb(202, 148, 108), legs = rgb(72, 70, 84), shoes = rgb(48, 40, 44), iris = rgb(96, 70, 56), browColor = rgb(44, 32, 32), browThick = 26, plain = true, age = 1,
@@ -430,7 +433,8 @@ extra(7, { -- man, 40s, very short hair, glasses, argyle vest
 })
 extra(8, { -- young woman, ginger, pink argyle vest
 	skin = rgb(252, 220, 200), legs = rgb(84, 96, 138), shoes = rgb(232, 224, 216), iris = rgb(84, 160, 110), browColor = rgb(170, 88, 52), girl = true,
-	wear = { { 140287728323279, A.Hair } }, layers = { { 16214794124, A.Shirt }, { 9342628435, A.Sweater } },
+	wear = { { 140287728323279, A.Hair } }, layers = { { 16214794124, A.Shirt }, { 9342628435, A.Sweater } }, bare = false,
+	extra = function(m) fit(m, "Accessory (Swirly", V3(0, 0.02, -0.05), V3(1.05, 1.02, 1.08)) end,
 })
 
 -- Nell again with one thing changed.
@@ -472,8 +476,8 @@ local function build(name, o)
 	m.Humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	m.Humanoid.EvaluateStateMachine = false
 	motors(m)
-	if o.bare then -- the plain head has two eyes pressed into its forehead; where no fringe hides them, a thin patch does
-		add(m.Head, V3(0.44, 0.32, 0.02), CF(0, 0.3, -0.577), o.skin, "Forehead")
+	if o.bare then -- the plain head has two eyes pressed into its forehead; where no fringe hides them, a thin flat front does
+		add(m.Head, V3(0.94, 0.9, 0.02), CF(0, 0, -0.576), o.skin, "FlatFront").CastShadow = false
 	end
 	if o.shoes then
 		waistband(m, o.legs)
