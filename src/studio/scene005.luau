@@ -496,7 +496,7 @@ scene[78].fx = function(f)
 	local b = FX.rise(f, { from = V(1203, 16, 2), to = V(1201.8, 27, 2), hold = V(1201.2, 18.6, 1), length = 3, scale = 1.5, seed = 4 })
 	return function(t) a(t + 2.2) b(t + 1.6) end
 end
-scene[80] = wed({ from = V(0.9, 5.95, -9.6), to = V(0.35, 5.85, -10.9), look = V(0, 5.72, -13.6), fov = 34 }, { bride({ face = "shocked", face2 = "numb", faceAt = 1.3, pose = "sulk" }, { 0, -13.6, 0 }) }, { look = "storm", lamp = 0.8 })
+scene[80] = wed({ from = V(0.9, 5.3, -8.5), to = V(0.35, 5.22, -9.5), look = V(0, 5.1, -13.6), fov = 34 }, { bride({ face = "shocked", face2 = "numb", faceAt = 1.3 }, { 0, -13.6, 0 }) }, { look = "storm", lamp = 0.8 })
 ---------------------------------------------------------------- 80-88 are shown elsewhere: src/audio/parts.py has the order
 local function noGarlands()
 	if workspace.Sets.Wedding:FindFirstChild("Garlands") then workspace.Sets.Wedding.Garlands.Parent = nil end
@@ -504,70 +504,73 @@ end
 scene[80].fx = function(f, m) -- in the silence the cracks race over her face, and she cries red
 	unveil(m[1])
 	local tears = {}
-	for _, x in { -0.29, 0.25 } do
-		for k = 0, 1 do table.insert(tears, { block(f, V(0.05, 0.01, 0.02), rgb(168, 0, 16)), x + k * 0.1, 0.7 + k * 0.35 + (x > 0 and 0.2 or 0), 0.62 - k * 0.2 }) end
+	for _, x in { -0.2, 0.13 } do
+		for k = 0, 1 do table.insert(tears, { block(f, V(0.035, 0.01, 0.02), rgb(168, 0, 16)), x + k * 0.07, 0.7 + k * 0.35 + (x > 0 and 0.2 or 0), 0.42 - k * 0.16 }) end
 	end
 	return function(t)
 		noGarlands()
 		crack(m[1], t < 0.55 and 2 or 3)
 		for _, d in tears do
 			local long = math.max(0.01, d[4] * ease(t, d[3], d[3] + 1.1))
-			d[1].Size = V(0.05, long, 0.02)
-			d[1].CFrame = m[1].Head.CFrame * C(d[2], 0.02 - long / 2, -0.63)
+			d[1].Size = V(0.035, long, 0.02)
+			d[1].CFrame = m[1].Head.CFrame * C(d[2], -0.05 - long / 2, -0.63)
 			d[1].Transparency = t > d[3] and 0 or 1
 		end
 	end
 end
-scene[81] = wed({ from = V(0.3, 5.5, -10.9), to = V(0.1, 5.42, -11.5), look = V(0, 5.4, -13.6), fov = 32 }, { bride({ face = "numb", pose = "sulk" }, { 0, -13.6, 0 }) }, { look = "storm", lamp = 0.8 })
+scene[81] = wed({ from = V(0.3, 5.06, -10.2), to = V(0.1, 5.02, -10.6), look = V(0, 5, -13.6), fov = 32 }, { bride({ face = "numb" }, { 0, -13.6, 0 }) }, { look = "storm", lamp = 0.8 })
 scene[81].fx = function(f, m) -- a needle on glowing thread sews her mouth shut
 	unveil(m[1])
 	crack(m[1], 3)
 	local RED, N = rgb(226, 10, 30), 7
-	local needle, tail = block(f, V(0.035, 0.035, 0.42), rgb(226, 226, 232), Enum.Material.Metal), block(f, V(0.02, 0.02, 1), RED, Enum.Material.Neon)
+	local needle, tail = block(f, V(0.018, 0.018, 0.34), rgb(226, 226, 232), Enum.Material.Metal), block(f, V(0.02, 0.02, 1), RED, Enum.Material.Neon)
 	local sewn, drops = {}, {}
 	for i = 1, N do
-		sewn[i] = block(f, V(0.032, 0.24, 0.025), RED, Enum.Material.Neon)
+		sewn[i] = block(f, V(0.022, 0.15, 0.025), RED, Enum.Material.Neon)
 		drops[i] = block(f, V(0.03, 0.01, 0.02), rgb(150, 0, 14))
 	end
 	local seam = block(f, V(0.01, 0.03, 0.022), RED, Enum.Material.Neon)
-	local function x(i) return 0.3 - (i - 1) * 0.1 end
+	local function x(i) return 0.195 - (i - 1) * 0.065 end
 	return function(t)
 		noGarlands()
-		local face = m[1].Head.CFrame * C(0, -0.29, -0.63)
+		local face = m[1].Head.CFrame * C(0, -0.244, -0.63)
 		local u = clamp((t - 0.35) / 2.1, 0, 1) * N
 		for i = 1, N do
 			local k = ease(u, i - 1, i - 0.4)
 			sewn[i].Transparency = k > 0 and 0 or 1
 			sewn[i].CFrame = face * C(x(i), 0, 0) * CFrame.Angles(0, 0, rad(i % 2 == 0 and 16 or -16))
-			sewn[i].Size = V(0.032, math.max(0.01, 0.24 * k), 0.025)
-			local run = i % 2 == 1 and ease(u, i, i + 3) * 0.3 or 0
+			sewn[i].Size = V(0.022, math.max(0.01, 0.15 * k), 0.025)
+			local run = i % 2 == 1 and ease(u, i, i + 3) * 0.22 or 0
 			drops[i].Transparency = run > 0.01 and 0 or 1
-			drops[i].Size = V(0.03, math.max(0.01, run), 0.02)
-			drops[i].CFrame = face * C(x(i), -0.11 - run / 2, 0)
+			drops[i].Size = V(0.022, math.max(0.01, run), 0.02)
+			drops[i].CFrame = face * C(x(i), -0.07 - run / 2, 0)
 		end
-		local w = math.max(0.01, 0.6 * u / N)
-		seam.Size, seam.CFrame = V(w, 0.03, 0.022), face * C(0.3 - w / 2, 0, 0)
+		local w = math.max(0.01, 0.39 * u / N)
+		seam.Size, seam.CFrame = V(w, 0.022, 0.022), face * C(0.195 - w / 2, 0, 0)
 		local swing = math.sin(u * math.pi)
-		local tip = face * V(x(math.min(u, N - 1) + 1), swing * 0.2, -0.16 - math.abs(math.cos(u * math.pi)) * 0.2)
-		local from = face * V(x(math.min(u, N - 1) + 1), 0, 0)
-		needle.CFrame = CFrame.lookAt(tip, from)
+		local hole = face * V(x(math.min(u, N - 1) + 1), swing * 0.06, -0.02 - math.abs(math.cos(u * math.pi)) * 0.12)
+		local tip = hole + face:VectorToWorldSpace(V(-0.2, 0.18, -0.2)) -- the needle's eye, where the thread hangs on
+		needle.CFrame = CFrame.lookAt((hole + tip) / 2, hole)
 		local off = tip + face:VectorToWorldSpace(V(-0.9, 0.9, -0.5))
 		tail.Size, tail.CFrame = V(0.02, 0.02, (off - tip).Magnitude), CFrame.lookAt((off + tip) / 2, off)
 	end
 end
-scene[82] = wed({ from = V(0.34, 5.9, -11.2), to = V(0.3, 5.88, -11.7), look = V(0.28, 5.84, -13.6), fov = 22 }, { { who = "Seamstress", at = { 0, -13.6 }, y = 0.66, pose = "sulk", face = "wide-eyed" } }, { look = "storm", lamp = 1.1 })
+scene[82] = wed({ from = V(0.24, 5.24, -10.5), to = V(0.2, 5.22, -10.9), look = V(0.16, 5.18, -13), fov = 22 }, { { who = "Seamstress", at = { 0, -13.6 }, y = 0.66, face = "wide-eyed" } }, { look = "storm", lamp = 1.1 })
 scene[82].fx = function(f) -- two dark lids part over one red eye
 	local up, down = block(f, V(4, 2, 0.02), rgb(6, 0, 2), Enum.Material.Neon), block(f, V(4, 2, 0.02), rgb(6, 0, 2), Enum.Material.Neon)
 	return function(t)
 		noGarlands()
 		local open = ease(t, 0.45, 0.62) * 0.12 - ease(t, 0.72, 0.8) * 0.12 + ease(t, 0.9, 1.05) * 0.8
-		up.Position, down.Position = V(0.3, 6.86 + open, -12.5), V(0.3, 4.86 - open, -12.5)
+		up.Position, down.Position = V(0.2, 6.2 + open, -12.5), V(0.2, 4.2 - open, -12.5)
 	end
 end
-scene[83] = wed({ from = V(1.6, 1.9, -3.4), to = V(0.9, 1.7, -4.8), look = V(0, 7.2, -13.6), fov = 56 }, with(guests("shocked", { "TownC", "Barber", "Baker", "TownA" }, function(i) return { pose = i % 2 == 0 and "gasp" or "step_back", balloons = 0 } end), { who = "Seamstress", at = { 0, -13.6 }, y = 2.6, pose = "sulk", pose2 = "open", when = 0.1, face = "cold", balloons = 3, height = 3 }), { look = "storm", lamp = 1.6 })
-scene[83].fx = function(f) -- the reveal: a red flash, then she hangs over them in the storm
+scene[83] = wed({ from = V(0.6, 2.7, -0.6), to = V(0.4, 2.4, -2.4), look = V(0, 5.9, -13.6), fov = 54, shake = 2 }, {
+	{ who = "Seamstress", at = { 0, -13.6 }, y = 2.6, pose = "sulk", pose2 = "open", when = 0.1, face = "cold" },
+	{ who = "TownC", at = { -2.7, -9.6, 176 }, pose = "kneel", face = "shocked" }, { who = "Baker", at = { 2.7, -9.2, 184 }, pose = "kneel", face = "shocked" },
+}, { look = "storm", lamp = 0.9 })
+scene[83].fx = function(f, m) -- the reveal: a red flash, then she hangs over them in the storm
 	local flash = block(f, V(12, 12, 0.02), rgb(255, 30, 40), Enum.Material.Neon)
-	flash.CFrame = CFrame.lookAt(V(1.2, 2.9, -6), V(1.6, 1.9, -3.4))
+	flash.CFrame = CFrame.lookAt(V(0.6, 2.9, -2.2), V(0.6, 2.7, -0.6))
 	local heart = block(f, V(0.2, 0.2, 0.2), rgb(255, 0, 0))
 	heart.Transparency, heart.Position = 1, V(0, 5, -10.5)
 	local glow = Instance.new("PointLight")
@@ -577,25 +580,27 @@ scene[83].fx = function(f) -- the reveal: a red flash, then she hangs over them 
 		noGarlands()
 		flash.Transparency = clamp(0.1 + t / 0.3, 0, 1)
 		storm(t + 1.2)
+		local neck = m[1].Torso.Neck
+		neck.C0 *= CFrame.Angles(rad(28), 0, 0) -- she looks down at us
 	end
 end
-scene[84] = wed({ from = V(1.9, 8.6, -11.6), to = V(1.7, 8.9, -12.2), look = V(0.1, 2.6, -6.4), fov = 42 }, { edmund({ 0.2, -6.8, 180 }, { pose = "step_back", pose2 = "plead", when = 0.5, y = -0.9, face = "shocked", talk = true, to = { 0.1, -5.8 }, walk = 1.4, pace = 5 }) }, { look = "storm", lamp = 1.2 })
+scene[84] = wed({ from = V(1.5, 7.2, -10.6), to = V(1.3, 7.6, -11.2), look = V(0.1, 3.7, -6), fov = 40 }, { edmund({ 0.2, -6.8, 180 }, { pose = "step_back", pose2 = "plead", when = 0.5, y = -0.9, face = "shocked", talk = true, to = { 0.1, -5.8 }, walk = 1.4, pace = 5 }) }, { look = "storm", lamp = 0.2 })
 scene[84].fx = function() return noGarlands end
-scene[85] = wed({ from = V(0.9, 4.9, -9.7), to = V(0.6, 4.9, -10.4), look = V(0, 5.75, -13.6), fov = 38 }, { { who = "Seamstress", at = { 0, -13.6 }, y = 0.66, pose = "sulk", pose2 = "cheek", when = 0.2, face = "cold", talk = true } }, { look = "storm", lamp = 1.1 })
+scene[85] = wed({ from = V(0.9, 4.5, -8.3), to = V(0.6, 4.5, -9), look = V(0, 5.15, -13.6), fov = 38 }, { { who = "Seamstress", at = { 0, -13.6 }, y = 0.66, pose = "sulk", pose2 = "idle", when = 0.2, face = "cold", talk = true } }, { look = "storm", lamp = 1.1 })
 scene[85].fx = function() return noGarlands end
-scene[86] = wed({ from = V(0, 5.8, -9.4), to = V(0, 5.8, -10.3), look = V(0, 5.72, -13.6), fov = 40 }, { { who = "Seamstress", at = { 0, -13.6 }, y = 0.66, pose = "snip", face = "smile" } }, { look = "storm", lamp = 1.1 })
+scene[86] = wed({ from = V(0, 5.2, -8.4), to = V(0, 5.2, -9.3), look = V(0, 5.12, -13.6), fov = 40 }, { { who = "Seamstress", at = { 0, -13.6 }, y = 0.66, pose = "snip", face = "smile" } }, { look = "storm", lamp = 1.1 })
 scene[86].fx = function(f) -- two blades slide in from the sides and close on us, at 1.75 s
 	local night = block(f, V(40, 40, 0.1), rgb(0, 0, 0), Enum.Material.Neon)
 	local blades = {}
 	for side = -1, 1, 2 do
-		blades[side] = { block(f, V(0.34, 3.4, 0.04), rgb(206, 208, 218), Enum.Material.Metal), block(f, V(0.05, 3.4, 0.05), rgb(255, 250, 244), Enum.Material.Neon) }
+		blades[side] = { block(f, V(0.34, 3.4, 0.04), rgb(206, 208, 218), Enum.Material.Metal), block(f, V(0.03, 3.4, 0.05), rgb(190, 192, 204), Enum.Material.SmoothPlastic) }
 	end
 	return function(t)
 		noGarlands()
-		local eye = C(0, 5.8, -9.4 - 0.9 * clamp(t / 3, 0, 1))
+		local eye = C(0, 5.2, -8.4 - 0.9 * clamp(t / 3, 0, 1))
 		local open = 0.95 - 0.25 * ease(t, 0.2, 1.5) - 0.7 * ease(t, 1.62, 1.75)
 		for side, b in blades do
-			local at = eye * C(side * (0.17 + open * 0.55), -0.35, -1.5) * CFrame.Angles(0, 0, -side * open * 0.5)
+			local at = eye * C(side * (0.17 + open * 0.3), -0.35, -1.5) * CFrame.Angles(0, 0, -side * open * 0.5)
 			b[1].CFrame, b[2].CFrame = at, at * C(-side * 0.17, 0, 0.01)
 		end
 		night.Position = t >= 1.78 and eye.Position - V(0, 0, 0.6) or V(0, -90, 0)
