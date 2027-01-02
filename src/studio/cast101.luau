@@ -139,13 +139,13 @@ local function brows(g, b, color, thick)
 	end
 end
 
--- The lines of age: 1 = under and beside the eyes, 2 = also beside the mouth and on the forehead. k = size of the eyes.
+-- The lines of age: 1 = under and beside the eyes, 2 = also on the forehead, 3 = also beside the mouth. k = size of the eyes.
 local function wrinkles(g, age, k, eyeY, browY, mouthY, color)
 	for _, s in { -1, 1 } do
 		local x, y = s * EX, EY + eyeY
 		stroke(g, x - s * 58 * k, y + 116 * k + 10, x + s * 6, y + 146 * k + 14, x + s * 66 * k, y + 104 * k + 10, 6, color)
 		for i = -1, 1 do taper(g, x + s * (150 * k + 14), y + 14 + i * 20, x + s * (150 * k + 34), y + 16 + i * 30, x + s * (150 * k + 60), y + 12 + i * 44, 8, color) end
-		if age > 1 then taper(g, s * 92, 104 + mouthY * 0.5, s * 142, 130 + mouthY * 0.6, s * 150, 218 + mouthY, 9, color) end
+		if age > 2 then taper(g, s * 92, 104 + mouthY * 0.5, s * 142, 130 + mouthY * 0.6, s * 150, 218 + mouthY, 9, color) end
 	end
 	if age > 1 then for i = 0, 1 do stroke(g, -130 + i * 26, -242 + browY - i * 32, 0, -256 + browY - i * 32, 130 - i * 26, -242 + browY - i * 32, 6, color) end end
 end
@@ -294,12 +294,13 @@ local function worn(m, name) -- an accessory by the start of its shop name
 	error(m.Name .. " has no " .. name)
 end
 -- Moves and resizes something worn on the head: through its attachment, as the Humanoid rebuilds the weld from it when the model is cloned.
-local function fit(m, name, move, scale)
+local function fit(m, name, move, scale, tilt) -- tilt in degrees, sideways
 	local h = worn(m, name)
 	local att, w = h:FindFirstChildWhichIsA("Attachment"), h:FindFirstChild("AccessoryWeld")
 	local k = scale or V3(1, 1, 1)
 	h.Size *= k
 	att.CFrame = CF(att.Position * k - move) * att.CFrame.Rotation
+	if tilt then att.CFrame *= CFrame.Angles(0, 0, math.rad(tilt)) end
 	w.C0 = att.CFrame
 	h.CFrame = m.Head.CFrame * w.C1 * att.CFrame:Inverse()
 end
@@ -406,7 +407,7 @@ extra(2, { -- woman, 30s, blonde bob, red turtleneck
 })
 extra(3, { -- old man, white ring of hair, brown cardigan
 	skin = rgb(238, 196, 166), legs = rgb(96, 92, 100), shoes = rgb(70, 52, 46), iris = rgb(98, 124, 150), browColor = rgb(164, 158, 160), browThick = 36, browY = 34,
-	eyeSize = 0.66, eyeX = -8, mouthY = 40, plain = true, tired = true, age = 2, build = { 0.95, 1, 1 },
+	eyeSize = 0.66, eyeX = -8, mouthY = 40, plain = true, tired = true, age = 3, build = { 0.95, 1, 1 },
 	wear = { { 7611004838, A.Hair } }, layers = { { 9047336073, A.Jacket } },
 	extra = function(m) tint(m, "CreamC", rgb(206, 160, 116)) end,
 })
@@ -440,15 +441,19 @@ extra(8, { -- young woman, ginger, pink argyle vest
 -- Nell again with one thing changed.
 local function nell(name, wear, extraFn)
 	local o = table.clone(CAST.Nell)
-	o.wear, o.extra = wear, extraFn
+	o.wear, o.extra, o.bare = wear, extraFn, name ~= "NellWinter"
 	CAST[name] = o
 end
 local NECK, TOP, FRINGE = CAST.Nell.wear[1], CAST.Nell.wear[2], CAST.Nell.wear[3]
 nell("NellTowel", { { 113601411226442, A.Hat } }, function(m)
 	waistband(m, CAST.Nell.legs)
+	fit(m, "Accessory (towel", V3(0, 0.05, 0), V3(1.02, 1.05, 1.02))
 end)
 nell("NellFringe", { NECK, TOP, { 81663202728233, A.Hat } }, function(m)
 	waistband(m, CAST.Nell.legs)
+	fit(m, "16", V3(0, 0, 0.14), V3(1.03, 1.02, 1)) -- both moved back until their own fringe is inside the head
+	fit(m, "Accessory (a)", V3(0.42, 0.2, 0), V3(0.95, 1.06, 1.12))
+	fit(m, "Accessory (Short Chop", V3(0, 0.1, -0.04), V3(1.28, 1, 1.05), 9)
 end)
 nell("NellWinter", { NECK, TOP, FRINGE, { 8091936595, A.Neck }, { 98989254340993, A.Hat } }, function(m)
 	CAST.Nell.extra(m)
@@ -476,9 +481,9 @@ local function build(name, o)
 	m.Humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	m.Humanoid.EvaluateStateMachine = false
 	motors(m)
-	if o.bare then -- the usual head has two eyes pressed into its forehead, which only a fringe hides; this one is smooth
+	if o.bare then -- the usual head has two eyes pressed into its forehead, which only a fringe hides; the classic one has the same shape and is smooth
 		local size = m.Head.Size
-		m.Head:ApplyMesh(game:GetService("AssetService"):CreateMeshPartAsync(Content.fromAssetId(108958487324761)))
+		m.Head:ApplyMesh(game:GetService("AssetService"):CreateMeshPartAsync(Content.fromUri("rbxasset://avatar/heads/head.mesh")))
 		m.Head.Size = size
 	end
 	if o.shoes then

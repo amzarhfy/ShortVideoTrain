@@ -1,7 +1,7 @@
 -- Builds episode 101's sets on Nell's side in ServerStorage.Sets: 101_Street, 101_NellRoom, 101_Wall, 101_NellRoof.
 --
 -- LIST OF EVERYTHING THAT MOVES, HIDES OR LIGHTS UP (world coordinates; turn 0 faces +Z)
--- Every named piece is a Model. Its attribute `Here` is its pivot as it should stand, and one rule works for all of them:
+-- Every named piece is a Model (only the Puddles are parts). Its attribute `Here` is its pivot as it should stand, and one rule works for all of them:
 --   show   p:PivotTo(p:GetAttribute("Here"))          hide   p:PivotTo(p:GetAttribute("Here") - Vector3.new(0, 200, 0))
 --   move   p:PivotTo(p:GetAttribute("Here") + offset)  turn   p:PivotTo(p:GetAttribute("Here") * CFrame.Angles(...))
 -- "hidden" below means: it starts 200 studs under the set. Never set Transparency; some pieces are half clear.
@@ -14,12 +14,12 @@
 --                  Part Glass is the pane, 5 x 5.2. It does not open.
 --   PotatoReflection  hidden. The potato in sunglasses, mirrored faintly in that glass, at (2091.6, 16.4, -12).
 --   Bus            Here (2100.4, 0, -80), front to +Z, waiting beyond the arch where you see it small. 5.2 wide, 10.4 high, 10.6 long.
---                  Drive: PivotTo(CFrame.new(2100.4, 0, z)); free lane from z -80 to +26; its side passes 1.5 from someone at the stop.
+--                  Drive: PivotTo(CFrame.new(2100.4, 0, z)); free lane from z -80 to +20 (the street ends there; no camera may look towards +Z); its side passes 1.5 from someone at the stop.
 --                  Passenger: sits at the bus pivot * CFrame.new(0.4, 0.9, -0.4), facing forward; legs are inside the floor and do not show.
 --   LampPost       (2096, 0, -2), 9.4 high, post 0.42 thick, two flower baskets at y 6.5. Shake it with small turns round its foot.
 --   NewYear        hidden. Bunting, string lights, paper lanterns, banner HAPPY NEW YEAR, lights. One Model.
 --   Puddles        parts Puddle1 to Puddle8; centres x, z: 2101.2, 1.4 | 2093.8, 2.4 | 2106.6, 2 | 2098.8, -9 | 2102.2, -19 | 2093.6, -24 | 2100.2, -33 | 2099.4, 9
---   Not moving: BusStop (sign GREYWICK at (2104.1, 9.8, -3.1), bench seat 1.5 high at x 2106.4 to 2111, z -5.5, facing +Z), Lamps, Houses, Ground
+--   Not moving: BusStop (sign GREYWICK at (2105, 9.8, -1.7), bench seat 1.5 high at x 2106.4 to 2111, z -5.5, facing +Z), Lamps, Houses, Ground
 --                  (the street stands upside down under the half clear road: that is the wet reflection. It does not mirror people.)
 --
 -- 101_NellRoom  (x 2886 to 2899.7, back wall z -7, open at z 6; ridge 13 high at x 2896. Looks: cosy at night, rain by day)
@@ -34,11 +34,11 @@
 --   Clock          centre (2898.25, 9.6), Models HourHand and MinuteHand inside it. Here is twelve o'clock:
 --                  PivotTo(Here * CFrame.Angles(0, 0, -math.rad(degrees))). It starts at nine.
 --   Calendar       (2897.65, 5.5, -6.9). Text of Page.Gui.Month and Page.Gui.Day.
---   Jar            (2898.85, 3.28, -6.1), open to coins from above at y 4.7. Coins1 to Coins6, hidden: show them one after another, they add up.
---   LowTable       hidden. (2897.3, 0, 1.5), 2.8 x 1.7, top y 1.78. She sits behind it at z -0.6 with her legs under it.
+--   Jar            (2898.85, 3.28, -6.1), open at the top, y 4.6. Coins1 to Coins6, hidden: show them one after another, they add up.
+--   LowTable       hidden. (2897.3, 0, 1.5), 2.8 x 1.7, top y 1.78. She sits behind it at z -0.9 with her legs under it.
 --
 -- 101_Wall  (shared wall, x 2899.7 to 2900.3, z -7.3 to 5, y 0 to 11): parts NellSide and TaviSide, pictures and rails are their children.
---   Leave the set out of a shot, or hide the whole Model, when the wall turns into sea.
+--   Leave the set out of a shot, or hide the whole Model with the same rule, when the wall turns into sea.
 --
 -- 101_NellRoof  (floor y 0, x 2292 to 2308, z -6.5 to 9; looks: starry)
 --   RoofDoor       pivot is the hinge (2302.8, 0, 4.5). Here is closed. Opens outward to -Z: PivotTo(Here * CFrame.Angles(0, math.rad(0 to 110), 0)).
@@ -546,7 +546,7 @@ local function nellRoom(set)
 	named(set, "Jar", -1.15, 3.28, -6.1, function(m)
 		local g = can(m, 1.05, 1.35, -1.15, 3.28, -6.1, rgb(214, 236, 244))
 		g.Transparency, g.CastShadow = 0.72, false
-		can(m, 0.86, 0.16, -1.15, 4.62, -6.1, WOOD2)
+		can(m, 1.12, 0.14, -1.15, 4.5, -6.1, rgb(214, 236, 244)).Transparency = 0.5 -- rim; there is no lid
 		local tag = P(m, V(0.66, 0.34, 0.04), -1.15, 4.05, -5.56, CREAM, nil, 0, 180, 0)
 		text(gui(tag, "Front", 150), "TICKET", 50, 26, 92, 46, rgb(112, 72, 58))
 	end)
@@ -666,6 +666,8 @@ local function sharedWall(set)
 	for i, c in { rgb(255, 186, 166), rgb(255, 236, 210), rgb(255, 206, 140) } do blob(t, V(0.14, 0.5, 0.5), 0.36, 6.4 + (i % 2) * 0.5, -4 + i * 0.8, c) end
 	P(t, V(0.34, 11, 0.2), 0.16, 5.5, 5.08, rgb(84, 190, 190))
 	P(set, V(0.9, 0.25, 12.6), 0, 11.1, -1.15, CREAM)
+	set.WorldPivot = O
+	set:SetAttribute("Here", O)
 end
 
 ---------------------------------------------------------------- 101_Street
@@ -798,11 +800,10 @@ local function street(set)
 	row(-1, 8.6, -38, H(9, 2, 6, 2))
 	row(-1, 8, -47, H(9, 3, 7, 1, { "DRY CLEANERS", TEAL, rgb(60, 96, 120), GOODS.sock }, false))
 	row(-1, 7.6, -56, H(9, 2, 1, 4, nil, false))
-	for i, z in { 5.2, 15.6, 26 } do -- beside and behind the camera
+	for i, z in { 5.2, 15.6 } do -- beside and behind the camera
 		row(1, 13, z, H(10, 2 + i % 2, i + 1, i, nil, i == 1))
 		row(-1, 13, z, H(10, 2 + (i + 1) % 2, 7 - i, i + 1, nil, i == 1))
 	end
-	at(C(0, 0, 33) * A(0, math.pi, 0), function() for i = -1, 1 do at(C(i * 9, 0, 0), function() house(houses, H(9, 2 + i % 2, i + 4, 2, nil, false)) end) end end)
 
 	-- the end of the street: a house with an arch to drive through, and the clock tower behind it
 	at(C(0, 0, -61), function()
@@ -915,7 +916,7 @@ local function street(set)
 		for _, s in { -1, 1 } do P(m, V(1, 46, 150), s * 20, -23, -35, rgb(48, 56, 84)) end
 		P(m, V(60, 46, 1), 0, -23, -106, rgb(60, 68, 100))
 		for _, p in houses:GetDescendants() do -- the mirrored street
-			if p:IsA("BasePart") and p.Name ~= "LightHolder" and p.Position.Z > -58 and p.Position.Z < 20 and (p.Material == M.Neon or p.Size.X * p.Size.Y * p.Size.Z > 30) then
+			if p:IsA("BasePart") and p.Name ~= "LightHolder" and p.Position.Z > -58 and p.Position.Z < 12 and (p.Material == M.Neon or p.Size.X * p.Size.Y * p.Size.Z > 30) then
 				local q = p:Clone()
 				for _, d in q:GetChildren() do if d:IsA("SurfaceGui") then d:Destroy() end end
 				local x, y, z, a, b, c, d, e, f, g, h, i = p.CFrame:GetComponents()
@@ -961,13 +962,13 @@ for k, o in { { 0, 0, 1 }, { 0.62, 0.3, 0.26 }, { -0.56, 0.42, 0.16 } } do
 		box(g, 40, 116, 7, 62, rgb(150, 100, 70), 3, 0, 6)
 		text(g, "COSTA LUME", 66, 20, 118, 26, CORAL)
 		text(g, "where it never rains", 66, 178, 112, 16, rgb(120, 84, 70))
-		-- the sign
-		can(m, 0.3, 10.6, 4.1, 0, -3.1, IRON)
-		can(m, 0.9, 0.4, 4.1, 0, -3.1, IRON)
-		disk(m, 3.5, 0.3, 4.1, 9.8, -3.1, TEAL)
-		disk(m, 3.1, 0.34, 4.1, 9.8, -3.1, rgb(255, 214, 104))
+		-- the sign, clear of the bus
+		can(m, 0.3, 10.6, 5, 0, -1.7, IRON)
+		can(m, 0.9, 0.4, 5, 0, -1.7, IRON)
+		disk(m, 3.5, 0.3, 5, 9.8, -1.7, TEAL)
+		disk(m, 3.1, 0.34, 5, 9.8, -1.7, rgb(255, 214, 104))
 		for _, f in { 1, -1 } do -- a little umbrella over the name, on both sides
-			local b = P(m, V(3, 3, 0.02), 4.1, 9.8, -3.1 + f * 0.19, WHITE, nil, 0, if f == 1 then 180 else 0, 0)
+			local b = P(m, V(3, 3, 0.02), 5, 9.8, -1.7 + f * 0.19, WHITE, nil, 0, if f == 1 then 180 else 0, 0)
 			b.Transparency, b.CastShadow = 1, false
 			local g, blue = gui(b, "Front", 60), rgb(60, 72, 130)
 			local top = box(g, 90, 46, 76, 36, blue)
@@ -978,8 +979,8 @@ for k, o in { { 0, 0, 1 }, { 0.62, 0.3, 0.26 }, { -0.56, 0.42, 0.16 } } do
 			box(g, 84, 88, 16, 5, blue, true)
 			text(g, "GREYWICK", 90, 116, 168, 42, blue)
 		end
-		P(m, V(1.2, 0.7, 0.14), 4.1, 7.6, -2.95, CREAM)
-		text(gui(P(m, V(1.1, 0.6, 0.1), 4.1, 7.6, -2.9, CREAM, nil, 0, 180, 0), "Front", 80), "LATE", 44, 24, 76, 38, IRON)
+		P(m, V(1.2, 0.7, 0.14), 5, 7.6, -1.55, CREAM)
+		text(gui(P(m, V(1.1, 0.6, 0.1), 5, 7.6, -1.5, CREAM, nil, 0, 180, 0), "Front", 80), "LATE", 44, 24, 76, 38, IRON)
 		P(m, V(4, 0.14, 0.3), 8.1, 7.7, -5.4, rgb(255, 196, 130), M.Neon)
 		light(m, 8, 7.2, -3.6, rgb(255, 200, 140), 11, 0.35)
 		can(m, 1.1, 1.8, 11.9, 0, -1.6, TEAL) -- bin
@@ -988,9 +989,9 @@ for k, o in { { 0, 0, 1 }, { 0.62, 0.3, 0.26 }, { -0.56, 0.42, 0.16 } } do
 	named(set, "LampPost", -4, 0, -2, function(m)
 		streetLamp(m, -4, -2, 9.4)
 		for _, s in { -1, 1 } do
-			bar(m, V(-4, 7.4, -2), V(-4 + s * 1.3, 7.4, -2), 0.12, IRON)
-			blob(m, V(1.1, 0.7, 1.1), -4 + s * 1.3, 6.5, -2, LEAF[2])
-			for i = 0, 12 do blob(m, V(0.3, 0.26, 0.3), -4 + s * 1.3 + math.cos(i * 2.4) * (0.2 + i * 0.026), 6.8 - i * 0.022, -2 + math.sin(i * 2.4) * (0.2 + i * 0.026), if i % 3 == 0 then YELLOW else CORAL) end
+			bar(m, V(-4, 7.4, -2), V(-4 + s * 1.05, 7.4, -2), 0.12, IRON)
+			blob(m, V(1.1, 0.7, 1.1), -4 + s * 1.05, 6.5, -2, LEAF[2])
+			for i = 0, 12 do blob(m, V(0.3, 0.26, 0.3), -4 + s * 1.05 + math.cos(i * 2.4) * (0.2 + i * 0.026), 6.8 - i * 0.022, -2 + math.sin(i * 2.4) * (0.2 + i * 0.026), if i % 3 == 0 then YELLOW else CORAL) end
 		end
 	end)
 	group(set, "Lamps", function(m)
@@ -1077,6 +1078,8 @@ for k, o in { { 0, 0, 1 }, { 0.62, 0.3, 0.26 }, { -0.56, 0.42, 0.16 } } do
 		end)
 		if i % 6 == 0 then task.wait() end
 	end
+	crowd.WorldPivot = O
+	crowd:SetAttribute("Here", O)
 	crowd.Parent = set
 
 	named(set, "NewYear", 0, 0, -20, function(m)

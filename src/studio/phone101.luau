@@ -392,8 +392,12 @@ local function gull(P, letter)
 end
 
 ---------------------------------------------------------------- people
--- Three layers: the model without its drawn face, the drawn face, then only what hangs over it (glasses).
-local FRONT = { "MeshPartAccessory" } -- accessories in front of the eyes, by the start of their name
+-- Three layers: the model without its drawn face, the drawn face, then only what hangs over it (fringe, glasses, moustache).
+local FRONT = { "MeshPartAccessory", "Accessory (bg)", "Accessory (Short Chop Bangs)", "Accessory (Meshes/glasses", "Accessory (Father Jean Moustache" } -- the starts of their names
+local function inFront(a)
+	for _, n in FRONT do if a:IsA("Accessory") and a.Name:sub(1, #n) == n then return true end end
+	return false
+end
 local function scaled(x, k)
 	local function u(v) return UDim2.new(v.X.Scale, v.X.Offset * k, v.Y.Scale, v.Y.Offset * k) end
 	for _, d in x:GetDescendants() do
@@ -423,11 +427,7 @@ local function person(P, who, x, y, S, box, names, night)
 		v.Ambient, v.LightColor, v.LightDirection = if night then rgb(206, 190, 196) else rgb(222, 218, 220), if night then rgb(190, 160, 140) else rgb(190, 184, 172), V3(-0.5, -0.9, 0.9)
 		model.Faces.Archivable = true
 		for _, d in m:GetDescendants() do
-			if front and d:IsA("BasePart") then
-				local keep = false
-				for _, n in FRONT do keep = keep or d.Parent:IsA("Accessory") and d.Parent.Name:sub(1, #n) == n end
-				if not keep then d.Transparency = 1 end
-			end
+			if front and d:IsA("BasePart") and not inFront(d.Parent) then d.Transparency = 1 end
 		end
 		m:PivotTo(CFrame.new())
 		local world = Instance.new("WorldModel")
@@ -455,7 +455,7 @@ local function person(P, who, x, y, S, box, names, night)
 		end
 	end
 	for _, d in model:GetChildren() do
-		if d:IsA("Accessory") and table.find(FRONT, d.Name:sub(1, 17)) then layer(true) break end
+		if inFront(d) then layer(true) break end
 	end
 	return function(name) for n, f in faces do f.Visible = n == name end end, holder
 end
@@ -633,6 +633,7 @@ function SCREENS.home(P)
 		local u = out(t / 0.9)
 		local hop = if t > 0.9 then math.abs(sin((t - 0.9) * 9)) * math.exp(-(t - 0.9) * 5) * 46 else 0
 		bird.Position = off(mix(-420, W / 2 - 20, u), 800 - sin(u * math.pi) * 330 - mix(300, 0, u) - hop + sin(t * 2.2) * 6)
+		bird.Visible = t > 0.03 -- lines drawn off the glass would stay behind
 		flap(if t < 0.95 then sin(t * 30 + 1) else nil, t % 2.3 > 1.7 and t % 2.3 < 1.83)
 		for i, l in letters do
 			local v = (t - 0.8 - i * 0.04) / 0.3
@@ -756,7 +757,7 @@ local function talk(P, o, list, area)
 		end
 		local y = 34 + min(0, area - total)
 		for _, m in items do
-			m.f.Visible = m.e > 0
+			m.f.Visible = m.e > 0 and y + m.h > 0 -- lines drawn off the glass would stay behind
 			m.f.Position = off(m.x, y + (1 - m.e) * 60)
 			y += m.h * m.e
 			if m.dots then for j, d in m.dots do d.Position = off(105 + (j - 2) * 46, 60 - max(0, sin(t * 7 - j * 0.9)) * 18) end end

@@ -14,10 +14,13 @@
 --     Coin101, CalendarPage101 (number: CalendarPage101.Sheet.Front.Number.Text), Towel101 (hangs from the hand)
 -- STANDING props: the grip is the middle of the bottom, +Y is up, the front looks to -Z like a person. Put them down with
 --     prop:PivotTo(CFrame.new(x, floor, z) * CFrame.Angles(0, math.pi, 0)), which makes them face +Z. On a level hand: C0 = CFrame.new(0, 0, -0.52) * CFrame.Angles(-math.pi / 2, 0, 0)
---     Potato101 (1.3 tall with its leaves, 0.85 wide; the parts named Shades are its sunglasses), NoodleBowl101, PiggyBank101, Cushion101 (0.5 high),
+--     In stage101's `hold`, which already moves a prop by (0, -0.1, 0): held props grip = CFrame.new(0, -0.06, 0),
+--         standing props grip = CFrame.new(0, 0.1, -0.52) * CFrame.Angles(-math.pi / 2, 0, 0)
+--     Potato101 (1.3 tall with its leaves, 0.8 wide; the parts named Shades are its sunglasses), NoodleBowl101, PiggyBank101, Cushion101 (0.5 high),
 --     PiggyBroken101 (pieces on the floor and Coin1 to Coin3, each a part with its own weld to move)
 -- WORN props
---     Medal101: weld to UpperTorso, C0 = CFrame.new(0, 0.11 * n, -0.07 * n) for medal number n = 0, 1, 2 ... so that they pile up to the chin
+--     Medal101: weld to UpperTorso. Medal number n = 0, 1, 2 ... 10 lies on the one before, and the last ones cover his chin:
+--         C0 = CFrame.new(0, 0.9, 0) * CFrame.Angles(math.rad(6 * n), 0, 0) * CFrame.new(0, -0.9, 0)
 --     PartyHat101: weld to Head, C0 = CFrame.new(0.12, 0.84, 0) * CFrame.Angles(0, 0, -0.2)
 local SS, RS = game:GetService("ServerStorage"), game:GetService("ReplicatedStorage")
 local V, CF, ang, rgb, rad = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromRGB, math.rad
