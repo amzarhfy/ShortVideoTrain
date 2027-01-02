@@ -118,31 +118,15 @@ do
 	local add, _, tri = prop("Potato101")
 	local U, BASE = 0.0055, 0.55 -- studs for one unit of the drawing, and how high its middle is
 	local function at(x, y, zz) return V(-x * U, BASE - y * U, zz) end -- the drawing's x runs to the viewer's right, and it looks to -Z
-	local lumps, balls = {}, {} -- a row of balls that grow towards the bottom, melted into one smooth body
-	for i = 0, 11 do
-		local u = i / 11
-		local r, y = 53 + 21 * u ^ 0.8, -46 + 73 * u
-		local x = 6 - 8 * u + 5 * math.sin(u * 6)
-		table.insert(lumps, { x, y, r })
-		local b = Instance.new("Part")
-		b.Shape, b.Size, b.Position, b.Color, b.Anchored = Ball, V(r, r, r) * 2 * U, at(x, y, 0), rgb(224, 168, 100), true
-		b.Material, b.Parent = M.SmoothPlastic, workspace
-		balls[i + 1] = b
-	end
-	local body = balls[1]:UnionAsync({ table.unpack(balls, 2) })
-	for _, b in balls do b:Destroy() end
-	body.Name, body.Anchored, body.UsePartColor, body.Color, body.SmoothingAngle = "Body", false, true, rgb(224, 168, 100), 80
-	local joint = Instance.new("Weld")
-	joint.Part0, joint.Part1, joint.C0, joint.Parent = props.Potato101.Grip, body, body.CFrame, body
-	body.CanCollide, body.CanQuery, body.CanTouch, body.Massless, body.Parent = false, false, false, true, props.Potato101
+	local RX, RY, RZ, LEAN = 73, 101, 64, rad(5) -- half its size, and how far it leans
+	local c, n = math.cos(LEAN), math.sin(LEAN)
+	add(V(RX, RY, RZ) * 2 * U, CF(at(0, 0, 0)) * ang(0, 0, LEAN), rgb(226, 170, 100), "Body", Sphere)
 	local function skinAt(x, y) -- how far the front of the body stands out at x, y, and a CFrame lying on it there
-		local best, from = 0, lumps[1]
-		for _, q in lumps do
-			local r = q[3] ^ 2 - (x - q[1]) ^ 2 - (y - q[2]) ^ 2
-			if r > best ^ 2 then best, from = math.sqrt(r), q end
-		end
-		local p = at(x, y, -best * U)
-		return p.Z, CFrame.lookAt(p, p + p - at(from[1], from[2], 0))
+		local px, py = c * x + n * y, c * y - n * x
+		local out = RZ * math.sqrt(math.max(0, 1 - (px / RX) ^ 2 - (py / RY) ^ 2))
+		local nx, ny = px / RX ^ 2, py / RY ^ 2
+		local p = at(x, y, -out * U)
+		return p.Z, CFrame.lookAt(p, p + V(-(c * nx - n * ny), -(c * ny + n * nx), -out / RZ ^ 2).Unit)
 	end
 	for _, d in { { -46, 50, 9, 6 }, { 36, 70, 10, 6 }, { -14, 78, 7, 5 }, { 52, 36, 6, 5 }, { -62, 20, 5, 6 }, { 14, 54, 5, 4 }, { -34, -72, 6, 4 }, { 30, -78, 7, 5 } } do
 		for turn = 0, 1 do -- and the same behind
@@ -495,8 +479,8 @@ do
 	local p = add(V(0.9, 1, 0.02), CF(0, 0.7, 0), rgb(255, 253, 246), "Sheet")
 	local _, box, text = sheet(p, AWAY, 900, 1000)
 	box(450, 110, 900, 220, CORAL)
-	for _, x in { 250, 650 } do box(x, 60, 60, 60, rgb(200, 84, 70), 30) end
-	text("TOMORROW", 450, 125, 880, 160, 118, CREAM)
+	for _, x in { 250, 650 } do box(x, 42, 44, 44, rgb(200, 84, 70), 30) end
+	text("TOMORROW", 450, 138, 880, 150, 118, CREAM)
 	text("14", 450, 590, 900, 700, 520, NAVY).Name = "Number"
 end
 local parts = 0

@@ -266,7 +266,7 @@ function Moves.darkSea(width, t)
 			p.CFrame = home[p] * CFrame.new(k.X * (width / 2 + 0.14 * sin(t * 1.3 + k.Y)), 0, 0)
 		else -- small waves inside it
 			p.Size = Vector3.new(math.max(0.05, math.min(k.X, width * 0.5) * (0.6 + 0.4 * sin(t * 1.7 + k.Y))), p.Size.Y, p.Size.Z)
-			p.CFrame = home[p] * CFrame.new(k.Z * width * 0.3 + 0.15 * sin(t + k.Y), 0.12 * sin(t * 1.2 + k.Y), 0)
+			p.CFrame = home[p] * CFrame.new(k.Z * width * 0.2 + 0.15 * sin(t + k.Y), 0.12 * sin(t * 1.2 + k.Y), 0)
 		end
 	end
 end
@@ -773,17 +773,22 @@ local function porch()
 		section("MoonPath", function(w) strokes(w, 60, 0, 1, true) end, m)
 		for _, w in root.Village:GetChildren() do -- lit windows
 			if w.Name == "Window" and rng:NextNumber() < 0.7 then
-				local p = P(m, V(0.92, 1.42, 0.06), 0, 0, 0, pick({ rgb(255, 208, 120), rgb(255, 190, 104), rgb(255, 226, 160) }), M.Neon)
+				local p = P(m, V(0.92, 1.42, 0.06), 0, 0, 0, pick({ rgb(170, 100, 44), rgb(150, 80, 34), rgb(176, 120, 64) }), M.Neon)
 				p.CFrame = w.CFrame * C(0, 0, -0.06)
 			end
 		end
+		for i = 1, 170 do -- stars
+			local a, up, s = rng:NextNumber() * 2 * math.pi, rnd(0.12, 1.2), rnd(2, 5.5) * (i % 9 == 0 and 1.7 or 1)
+			local star = P(m, V(s, s, s * 0.2), 0, 0, 0, pick({ WHITE, rgb(255, 236, 200), rgb(200, 220, 255) }), M.Neon)
+			star.CFrame = CFrame.lookAt(O * V(math.sin(a) * math.cos(up) * 1250, math.sin(up) * 1250, math.cos(a) * math.cos(up) * 1250), O.Position) * CFrame.Angles(0, 0, math.pi / 4)
+		end
 		blob(m, V(4, 4, 4), 100, 26.5, -414, rgb(255, 232, 160), M.Neon)
-		for _, x in { 17.4, 22.6 } do for s = -1, 1, 2 do for k = -1, 1, 2 do P(m, V(0.86, 1.16, 0.04), x + s * 0.5, 5.6 + k * 0.66, -3.09, rgb(255, 208, 120), M.Neon) end end end
+		for _, x in { 17.4, 22.6 } do for s = -1, 1, 2 do for k = -1, 1, 2 do P(m, V(0.86, 1.16, 0.04), x + s * 0.5, 5.6 + k * 0.66, -3.09, rgb(160, 92, 40), M.Neon) end end end
 		for _, x in { 13.9, 18.1 } do -- lanterns at the foot of the steps
-			can(m, 0.5, 0.7, x, -3, -14.2, rgb(255, 206, 132), M.Neon)
+			can(m, 0.5, 0.7, x, -3, -14.2, rgb(170, 84, 36), M.Neon)
 			light(m, "PointLight", x, -1.9, -14.4, { Color = rgb(255, 190, 118), Brightness = 0.45, Range = 12 })
 		end
-		can(m, 0.5, 0.7, 15.4, -3, -23.4, rgb(255, 206, 132), M.Neon)
+		can(m, 0.5, 0.7, 15.4, -3, -23.4, rgb(170, 84, 36), M.Neon)
 		light(m, "PointLight", 15.2, -1.6, -24.6, { Color = rgb(255, 190, 118), Brightness = 0.45, Range = 11 })
 	end))
 	hide(section("DarkSea", function(m) -- stands in front of both homes, z 8.6

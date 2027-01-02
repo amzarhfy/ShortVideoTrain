@@ -358,18 +358,21 @@ CAST.Father101 = {
 	iris = rgb(150, 98, 52), browColor = rgb(112, 108, 112), browThick = 44, browY = 34,
 	eyeSize = 0.68, eyeX = -8, tired = true, plain = true, mouthY = 82, age = 2, blush = 0.5, bare = true,
 	faces = ELDER,
-	extra = function(m) fit(m, "Accessory (Father Jean", V3(0, -0.2, -0.13), V3(1.2, 1.25, 1.2)) end,
+	extra = function(m) fit(m, "Accessory (Father Jean", V3(0, -0.2, 0.12), V3(1.2, 1.25, 1.2)) end, -- this mesh looks the other way
 }
 CAST.Mother101 = {
 	build = { 1.1, 0.86, 0.9 },
 	skin = rgb(238, 190, 154), torso = WHITEISH, arms = rgb(238, 190, 154), legs = rgb(238, 190, 154), shoes = rgb(150, 104, 72),
 	wear = { { 103925609081132, A.Hair }, { 93134151271890, A.Hat } },
-	layers = { { 72171514575747, A.DressSkirt }, { 9097194640, A.Jacket } },
+	layers = { { 12788750272, A.DressSkirt }, { 9097194640, A.Jacket } },
 	girl = true, iris = rgb(112, 132, 76), browColor = rgb(122, 112, 112), browThick = 15, browY = 22,
 	eyeSize = 0.8, eyeX = -4, mouthY = 24, age = 1, blush = 0.7, bare = true,
 	faces = ELDER,
 	extra = function(m)
 		tint(m, "Flower Cardigan", rgb(214, 232, 206))
+		tint(m, "Long Flowy", rgb(150, 190, 214))
+		local look = worn(m, "Long Flowy"):FindFirstChildWhichIsA("SurfaceAppearance")
+		look.MetalnessMap, look.RoughnessMap, look.NormalMap = "", "", ""
 		hang(m, "Accessory (ChapeuPalha", m.UpperTorso, CF(0, 0.1, 0.66) * CFrame.Angles(math.rad(98), 0, 0), 1)
 	end,
 }
@@ -379,7 +382,7 @@ CAST.Teacher101 = {
 	layers = { { 12788744268, A.DressSkirt }, { 9130866293, A.Jacket } },
 	girl = true, iris = rgb(98, 82, 132), browColor = rgb(104, 72, 50), browThick = 15, browY = 16, eyeSize = 0.84, mouthY = 14, age = 1, blush = 0.7, bare = true,
 	faces = { "neutral", "smile", "happy", "shocked", "sweating", "stern", "proud" },
-	extra = function(m) fit(m, "Accessory (Meshes/glasses", V3(0, 0.05, -0.1), V3(0.9, 0.9, 0.9)) end,
+	extra = function(m) fit(m, "Accessory (Meshes/glasses", V3(-0.1, 0.05, 0), V3(0.9, 0.9, 0.9)) end, -- turned a quarter
 }
 -- Students, people at the bus stop, people who clap.
 local function extra(n, o)
@@ -410,8 +413,8 @@ extra(5, { -- man, 30s, short brown waves, green jumper
 	build = { 1.05, 1, 1 },
 	wear = { { 116251891347481, A.Hair } }, layers = { { 139777699969341, A.Sweater } },
 })
-extra(6, { -- woman, 60s, ash grey bob, blue cardigan, long denim skirt
-	skin = rgb(240, 200, 176), legs = rgb(240, 200, 176), shoes = rgb(120, 40, 48), iris = rgb(110, 96, 150), browColor = rgb(132, 116, 112), girl = true,
+extra(6, { -- woman, 60s, ash grey bob, blue cardigan, long denim skirt with boots
+	skin = rgb(240, 200, 176), legs = rgb(240, 200, 176), iris = rgb(110, 96, 150), browColor = rgb(132, 116, 112), girl = true,
 	eyeSize = 0.76, mouthY = 24, age = 1, build = { 0.94, 1.05, 1.05 },
 	wear = { { 83844137395450, A.Hair } }, layers = { { 80240602853400, A.DressSkirt }, { 9097228887, A.Jacket } },
 })
@@ -473,6 +476,11 @@ local function build(name, o)
 	end
 	drawFaces(m, o)
 	if o.extra then o.extra(m) end
+	if o.build then -- in the world the Humanoid stretches every added part once more, the face too
+		for _, p in m:GetChildren() do
+			if p:IsA("BasePart") and not p:FindFirstChild("OriginalSize") then p.Size /= V3(o.build[2], o.build[1], o.build[3]) end
+		end
+	end
 	return m
 end
 

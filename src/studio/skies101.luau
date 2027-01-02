@@ -27,7 +27,7 @@ local ONLY = nil -- "set" or "fx" rebuilds only that half
 --
 -- firework { at, color (gold), color2 = the small inner flower (color), when = the second it OPENS (0); it rises for `rise` (1.1) before that,
 --     size = radius (14), style = "willow" for long falling gold (round), life (2.8, willow 4.2), stars (80), seed, from = where it starts,
---     light = where its light stands: put it 6 to 10 studs from the people, not up in the sky. power (1), range (50),
+--     light = where its light stands: put it about 9 studs from the people, not up in the sky. power (1; 0.55 on faces in "starry"), range (50),
 --     mirror = { { y, z0, z1, x0, x1, count, power, wide, thick, bend } }: its light lying broken on water or wet ground from z0 (near) to z1,
 --     eye = the camera (needed for the mirror),
 --     again = seconds: start again and again; `at` and the colours may then be functions of the round number }
@@ -48,7 +48,8 @@ local ONLY = nil -- "set" or "fx" rebuilds only that half
 -- coins { a, b = from, to, when, count (5), every (0.35), fall (0.5 s), hop (0.6), size (1) } a coin vanishes at b with a glint.
 -- confetti { at, floor = y (at - 5), when, count (90), spread (Vector3 5, 1, 3), up (13; 0 = it only falls, from a box as big as spread),
 --     length = seconds until all are out (0.15) } it lies on the floor in the end.
--- glow { at f(t) = the phone's screen, face f(t) = the face (moves the light a little towards it), on f(t) 0 to 1 (1), power (1), range (6),
+-- glow { at f(t) = the phone's screen, face f(t) = the face (moves the light a little towards it), on f(t) 0 to 1 (1), range (6),
+--     power (1 in "cosy"; about 0.35 in "starry", which is a much brighter look),
 --     color (pale blue-white), size = a soft shine round the phone (0 = none) }
 
 local SS, RS = game:GetService("ServerStorage"), game:GetService("ReplicatedStorage")
@@ -201,7 +202,7 @@ local function buildSet()
 		for j = 0, 7 do
 			local w = j == 0 and r:NextNumber(1.6, 2.7) or 2
 			local x1 = L - j * 2 + (j == 0 and w - 2 or 0)
-			local p = box(left, V3(w + (j == 0 and 0 or 0) - 0.06, 0.34, 1.94), CF(x1 - w / 2, -0.17 + r:NextNumber(-0.02, 0.02), -6 + i * 2) * ang(0, 0, r:NextNumber(-0.006, 0.006)), shade(TILE, r:NextNumber(-0.16, 0.14)))
+			local p = box(left, V3(w - 0.06, 0.34, 1.94), CF(x1 - w / 2, -0.17 + r:NextNumber(-0.02, 0.02), -6 + i * 2) * ang(0, 0, r:NextNumber(-0.006, 0.006)), shade(TILE, r:NextNumber(-0.16, 0.14)))
 			p.Reflectance = r:NextNumber(0.1, 0.24)
 		end
 	end
@@ -649,7 +650,7 @@ function FX.rain(folder, o)
 		local clear = 1 - (o.strength or 0.55) * (0.45 + 0.55 * near)
 		for copy = 0, 1 do -- the second copy follows one box height behind
 			local b, a0, a1 = beam(folder, layers[i % 3 + 1].hub, 0.3)
-			local top = p + dir * (H - y0 - copy * H) + UP * 0
+			local top = p + dir * (H - y0 - copy * H)
 			a0.Position, a1.Position = top - dir.Unit * long, top
 			b.Width0, b.Width1, b.Segments, b.Color = thin * 0.5, thin, 2, ColorSequence.new(o.color or rgb(214, 228, 250))
 			b.Transparency = NumberSequence.new(1, clear)
@@ -824,7 +825,7 @@ local function drawing(folder, shape, color)
 		p.Position, g.Size, all.Rotation = pos, UDim2.fromScale(math.max(size, 0.01), math.max(size, 0.01)), tilt or 0
 	end
 end
-local function risers(folder, o, shapes, colors, count, size, every) -- drawings that float up one after another
+local function risers(folder, o, shapes, colors, size, every) -- drawings that float up one after another
 	local all, life = {}, o.life or 1.8
 	local slots = math.ceil(life / every) + 1
 	for i = 1, slots * #shapes do all[i] = drawing(folder, shapes[(i - 1) % #shapes + 1], colors[(i - 1) % #colors + 1]) end
@@ -844,10 +845,10 @@ local function risers(folder, o, shapes, colors, count, size, every) -- drawings
 end
 function FX.notes(folder, o)
 	local colors = o.colors or { rgb(255, 150, 170), rgb(255, 200, 90), rgb(130, 190, 255), rgb(170, 150, 255) }
-	return risers(folder, o, { "note", "notes" }, colors, o.count, o.size or 0.55, o.every or 0.4)
+	return risers(folder, o, { "note", "notes" }, colors, o.size or 0.55, o.every or 0.4)
 end
 function FX.hearts(folder, o)
-	return risers(folder, o, { "heart" }, { o.color or rgb(255, 92, 128), rgb(255, 140, 160) }, o.count, o.size or 0.4, o.every or 0.7)
+	return risers(folder, o, { "heart" }, { o.color or rgb(255, 92, 128), rgb(255, 140, 160) }, o.size or 0.4, o.every or 0.7)
 end
 
 function FX.pages(folder, o)
