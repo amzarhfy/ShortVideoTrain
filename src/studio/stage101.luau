@@ -252,8 +252,8 @@ function Stage.setup(s)
 	tone = cam:FindFirstChild("Tone") or Instance.new("ColorCorrectionEffect")
 	tone.Name, tone.Parent = "Tone", cam
 	if Stage.keep then
-		if shot then park() else -- filming: the other episodes' places only cost time
-			for _, n in { "Town", "Interiors", "Legend", "Shop", "Bridge", "Roof" } do if workspace:FindFirstChild(n) then workspace[n]:Destroy() end end
+		if shot then park() else -- filming: the other episodes' places only cost time, and the last still's people and lamps would be in the picture
+			for _, n in { "Town", "Interiors", "Legend", "Shop", "Bridge", "Roof", "Actors", "Sets" } do if workspace:FindFirstChild(n) then workspace[n]:Destroy() end end
 		end
 		restore()
 		shot = s
