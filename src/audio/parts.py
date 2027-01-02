@@ -17,8 +17,8 @@ LIMIT = 179  # seconds; YouTube calls a vertical video a Short up to 180
 # the ones here are for shots that only follow each other in this part.
 PARTS = {
     "2": ([*range(1, 45), 80, 81, 45, 82, 83, 46, 84, 85, 86, 87],
-          [(81, 83, "Reign Supreme", 0, 1)],          # its start is set below: the swell ends on the reveal
-          [(45, 83, "amb_storm", 0, -6)]),
+          [(81, 83, "Reign Supreme", 0, 0)],          # its start is set below: the swell ends on the reveal
+          [(45, 45, "amb_storm", 0, -9), (83, 83, "amb_storm", 4, 1)]),
     "3": ([88, 34, 35, 83, 46, *range(47, 80)],        # a hook and a short reminder, then the years
           [(88, 35, "Darkest Child", 0, -3)],
           [(34, 35, "Deep Noise", 30, -12), (83, 46, "amb_storm", 0, -10)]),
