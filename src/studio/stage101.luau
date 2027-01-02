@@ -147,7 +147,6 @@ end
 local function store(name) return RS:FindFirstChild(name) or SS:FindFirstChild(name) end
 
 ---------------------------------------------------------------- changes to sets, undone at the next shot
-local function pivot(x, cf) if x:IsA("Model") then x:PivotTo(cf) else x.CFrame = cf end end
 local function remember(x)
 	if not touched[x] then touched[x] = { cf = if x:IsA("PVInstance") then x:GetPivot() else nil, parent = x.Parent } end
 	return touched[x]
@@ -167,7 +166,7 @@ function api.home(x)
 	homes[x] = homes[x] or x:GetPivot()
 	return homes[x]
 end
-function api.move(x, cf) api.home(x) remember(x) pivot(x, cf) end
+function api.move(x, cf) api.home(x) remember(x) x:PivotTo(cf) end
 function api.turn(x, hinge, angles) api.move(x, hinge * angles * hinge:ToObjectSpace(api.home(x))) end
 function api.show(x, yes)
 	local o = remember(x)

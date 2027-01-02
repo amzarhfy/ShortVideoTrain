@@ -245,9 +245,9 @@ if EPISODE == "101":
         # 4 every tomorrow
         (38, 0.0, "pages", -9), (38, 0.0, "coins_jar", -12),
         (39, 0.0, "slurp", -3), (39, 0.05, "spoon_stop", -18), (39, 0.45, "steam", -9), (39, 0.8, "flop", -7),
-        (40, 0.05, "snip_small", -4), (40, 0.45, "gliss_down", -8), (40, 0.8, "page", -7),
+        (40, 0.05, "snip_small", -4), (40, 0.45, "gliss_down", -8), (40, 0.62, "page", -7),
         (41, 0.0, "rustle", -13), (41, 0.05, "door_soft", -7), (41, 0.45, "light_switch", -4), (41, 1.4, "light_switch", -4),
-        (42, 0.0, "door_burst", -7), (42, 0.5, "run_wood", -12), last(42, 1.7, "tumble", -5), last(42, 1.35, "phone_slide", -3),
+        (42, 0.0, "door_burst", -7), (42, 0.5, "run_wood", -12), last(42, 1.7, "tumble", -5), last(42, 1.52, "phone_slide", -3),
         (43, 0.0, "rustle", -12), (43, 0.15, "spoon_stop", -16), last(43, 0.5, "glasses", -12),
         (44, 0.0, "steps_soft", -9), (44, 0.9, "door_soft", -14), last(44, 0.55, "gliss_up", -6), last(44, 0.6, "shimmer", -12),
         # 5 New Year's Eve

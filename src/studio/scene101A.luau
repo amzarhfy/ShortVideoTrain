@@ -123,7 +123,7 @@ scene[2] = { look = "rain", len = 2.8, sets = { "101_Street" }, shake = 1.4,
 			splash(t) second(t) rain(t) drips(t) wet(api.ease(t, 1.6, 1.75))
 		end
 	end }
-scene[3] = { look = "cosy", len = 2.2, sets = { "101_NellRoom" },
+scene[3] = { look = "cosy", len = 2.2, sets = { "101_NellRoom", "101_Wall" },
 	cam = { { 0, VA(2895.6, 4.4, 11.5), VA(2896.8, 3.6, 0.5), 46 }, { 0.55, VA(2894.4, 4.6, 10.4), VA(2893.8, 5.4, -2), 50, 0, ease = "linear" }, { 0.8, VA(2893.8, 4.8, 10), VA(2892.8, 5.8, -3.4), 50, 0, ease = "linear" }, { 1.05, VA(2893.6, 4.6, 8), VA(2892.6, 4, -4.4), 46, 0, ease = "out" }, { 1.42, VA(2893.6, 4.5, 7), VA(2892.6, 4.2, -4.4), 42, 0 },
 		{ 1.44, VA(2892.35, 5.85, -3.5), VA(2892.95, 4.25, -2.45), 49, -4, cut = true }, { 2.2, VA(2892.42, 5.75, -3.42), VA(2892.95, 4.25, -2.45), 46, -2, ease = "out" } },
 	actors = { { who = "NellTowel", at = { 2898.6, 0, 2.4, -120 }, pose = "idle", face = "happy", hold = { R = "PhoneN101" },
@@ -145,7 +145,7 @@ scene[4] = { look = "cosy", len = 1.4, sets = { "101_Phone" }, shake = 2,
 		local screen = api.screen(api.set("101_Phone").Screen, "swipe", { stop = 1.56 })
 		return function(t) screen(t) end
 	end }
-scene[5] = { look = "cosy", len = 3.1, sets = { "101_Phone", "101_NellRoom" },
+scene[5] = { look = "cosy", len = 3.1, sets = { "101_Phone", "101_NellRoom", "101_Wall" },
 	cam = { { 0, VA(2650, 9, 21.6), VA(2650, 9.2, 0), 40 }, { 0.74, VA(2650, 9, 21.6), VA(2650, 9.2, 0), 40 }, { 0.9, VA(2650, 10.4, 12.6), VA(2650, 10.5, 0), 40, 0, ease = "out" }, { 1.86, VA(2650, 10.4, 11.6), VA(2650, 10.5, 0), 40, 0, ease = "linear" },
 		{ 1.88, VA(2897, 4.6, -1.6), VA(2892.85, 4.95, -4.65), 38, 4, cut = true }, { 3.1, VA(2896.5, 4.65, -1.9), VA(2892.85, 5, -4.65), 36, 0, ease = "linear" } },
 	actors = { { who = "NellTowel", at = { 2892.4, 1.73, -4.4, 60 }, seat = 0, pose = "sit_floor", face = "shocked", hold = { R = "PhoneN101" },
@@ -216,7 +216,7 @@ scene[8] = { look = "day", len = 3.2, sets = { "101_Porch", "101_Wall" },
 			api.move(book, CFA(0, 2.2 * math.max(0, 1 - k / 0.06), 0) * api.home(book))
 		end
 	end }
-scene[9] = { look = "cosy", len = 1.6, sets = { "101_NellRoom" },
+scene[9] = { look = "cosy", len = 1.6, sets = { "101_NellRoom", "101_Wall" },
 	cam = { { 0, VA(2893.4, 4.7, 3), VA(2892.6, 4.5, -3.2), 42, 2 }, { 0.42, VA(2893.3, 4.7, 2.6), VA(2892.6, 4.5, -3.2), 42, 1, ease = "linear" }, { 0.62, VA(2891.6, 4.8, 4), VA(2892.1, 4, -3.1), 43, -2, ease = "out" }, { 1.6, VA(2891.6, 4.8, 3.6), VA(2892.1, 4, -3.1), 42, -1, ease = "linear" } },
 	actors = { { who = "Nell", at = { 2892.6, 0, -3.1, 8 }, seat = 1.73, pose = "sit_phone", face = "neutral", hold = { R = { "PhoneN101", from = 0.4 } }, look = { 4, 2 },
 		keys = { { 0, part = { RS = { 44, -36 }, RE = 78, LS = { 44, -36 }, LE = 78, W = { -2 } } }, { 0.1, part = { RS = { 56, -40 }, RE = 48, LS = { 56, -40 }, LE = 48, N = { -4, 0, 10 }, W = { -6 } }, face = "smile", dur = 0.22 }, { 0.34, part = { RS = { 18, -20 }, RE = 88, RW = -32, LS = { 26, -42 }, LE = 88 }, look = { -4, 9 }, dur = 0.25 }, { 0.5, part = { W = { 5 }, N = { 8, 0, -6 } }, face = "worried" }, { 1.3, face = "shy" } },
@@ -226,7 +226,7 @@ scene[9] = { look = "cosy", len = 1.6, sets = { "101_NellRoom" },
 		local glow = api.fx("glow", { at = screenA(api, 1), face = function() return api.head(1).Position end, power = 0.5, on = function(t) return api.ease(t, 0.42, 0.55) end })
 		return function(t) pane(t) screen(t) glow(t) end
 	end }
-scene[10] = { look = "cosy", len = 3.1, sets = { "101_NellRoom" },
+scene[10] = { look = "cosy", len = 3.1, sets = { "101_NellRoom", "101_Wall" },
 	cam = { { 0, VA(2892.2, 4.6, 4.4), VA(2892.5, 4.1, -3.1), 44, 0 }, { 0.7, VA(2892.2, 4.6, 4.8), VA(2892.4, 4.1, -3.1), 45, 0, ease = "linear" }, { 1.1, VA(2892, 4.8, 6.4), VA(2891.8, 3.6, -3.6), 46, 0 }, { 1.85, VA(2892, 4.7, 6), VA(2891.9, 3.6, -3.8), 46, 0, ease = "linear" }, { 2.25, VA(2891.8, 4.4, 4.9), VA(2892.4, 3, -4.6), 46, 0 }, { 3.1, VA(2892.7, 4.1, 3), VA(2892.7, 2.8, -4.6), 44, 0, ease = "linear" } },
 	actors = { { who = "Nell", at = { 2892.6, 0, -3.1, 8 }, seat = 1.73, pose = "sit_phone", face = "shy", hold = { R = { "PhoneN101", to = 0.8 } }, look = { -4, 10 },
 		keys = { { 0, part = TYPEA }, { 0.14, part = { W = { -3 }, LS = { 30, 20 }, LE = 60 }, dur = 0.25 }, { 0.3, face = "shocked", look = "cam", part = { N = { -6 }, W = { -8 } }, dur = 0.25 }, { 0.56, part = { RS = { 116, 40 }, RE = 60, RW = 0, W = { -6, -18 } }, face = "worried", dur = 0.22 }, { 0.76, part = { RS = { 74, 24 }, RE = 8, W = { 8, 16 } }, look = { -34, 10 }, dur = 0.2 },
@@ -281,7 +281,7 @@ scene[12] = { look = "cosy", len = 2.1, sets = { "101_Porch", "101_Wall" }, lamp
 		local glow = api.fx("glow", { at = screenA(api, 1), face = function() return api.head(1).Position end, color = WARMA, power = 0.8, range = 7 })
 		return function(t) step(t) glow(t) end
 	end }
-scene[13] = { look = "cosy", len = 2.0, sets = { "101_NellRoom" }, shake = 0.5,
+scene[13] = { look = "cosy", len = 2.0, sets = { "101_NellRoom", "101_Wall" }, shake = 0.5,
 	tone = function(t) local day = t >= 0.68 and t < 1.32 return { sat = if day then -0.05 else 0, bright = if day then 0.07 else -0.03, tint = if day then rgbA(226, 240, 255) else rgbA(244, 236, 255) } end,
 	cam = { { 0, VA(2892.7, 4.5, 3.4), VA(2892.4, 4, -5), 48, 0 }, { 2, VA(2892.8, 4.4, 2.8), VA(2892.5, 3.9, -5), 47, 0, ease = "linear" } },
 	actors = { { who = "Nell", at = { 2891.3, 1.73, -5.4, 16 }, seat = 0, pose = "sit_floor", face = "smile", look = { 22, 8 }, hide = { 0.68 }, keys = { { 0, part = { RS = { 20, -20 }, RE = 50, LS = { 20, -20 }, LE = 50, W = { 10 } } }, { 0.2, part = { W = { 12, 0, 6 }, N = { 0, 0, 5 } }, dur = 0.4 } } },
@@ -339,7 +339,7 @@ scene[15] = { look = "cosy", len = 2.4, sets = { "101_Phone" }, shake = 1.5,
 			screen(if t < 1.1 then t - 0.12 else math.max(1.0, t - 0.34))
 		end
 	end }
-scene[16] = { look = "cosy", len = 3.3, sets = { "101_Phone", "101_NellRoom" },
+scene[16] = { look = "cosy", len = 3.3, sets = { "101_Phone", "101_NellRoom", "101_Wall" },
 	cam = { { 0, VA(2650, 9, 24.5), VA(2650, 9, 0), 40, 0 }, { 1.38, VA(2650, 8.4, 18.6), VA(2650, 7.6, 0), 40, 2, ease = "in" },
 		{ 1.4, VA(2892.2, 4.7, 3.6), VA(2892.4, 4.4, -4), 44, 0, cut = true }, { 2.2, VA(2892.3, 4.7, 3.1), VA(2892.4, 4.4, -4), 43, 0, ease = "linear" }, { 2.6, VA(2892.5, 4.5, 5.4), VA(2892.4, 3.9, -4), 45, 0, ease = "out" }, { 3.3, VA(2892.5, 4.5, 5), VA(2892.4, 3.9, -4), 44, 0, ease = "linear" } },
 	actors = { { who = "Nell", at = { 2892.4, 1.73, -4.7, 4 }, seat = 0, pose = "sit_floor", face = "shocked", hold = { R = { "PhoneN101", to = 2.3 } },
