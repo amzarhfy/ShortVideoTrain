@@ -393,7 +393,7 @@ CAST.Teacher101 = {
 -- Students, people at the bus stop, people who clap.
 local function extra(n, o)
 	o.arms, o.torso, o.faces = o.skin, o.torso or WHITEISH, EXTRA
-	o.eyeSize, o.browY, o.mouthY, o.blush, o.bare = o.eyeSize or 0.86, o.browY or 20, o.mouthY or 14, o.blush or 0.6, o.bare ~= false
+	o.eyeSize, o.browY, o.mouthY, o.blush, o.bare = o.eyeSize or 0.86, o.browY or 20, o.mouthY or 14, o.blush or 0.6, true
 	CAST["Extra" .. n] = o
 end
 extra(1, { -- young man, big curls, yellow hoodie
@@ -423,7 +423,7 @@ extra(5, { -- man, 30s, short brown waves, green jumper
 extra(6, { -- woman, 60s, ash grey bob, blue cardigan, long denim skirt with boots
 	skin = rgb(240, 200, 176), legs = rgb(240, 200, 176), iris = rgb(110, 96, 150), browColor = rgb(132, 116, 112), girl = true,
 	eyeSize = 0.76, mouthY = 24, age = 1, build = { 0.94, 1.05, 1.05 },
-	wear = { { 83844137395450, A.Hair } }, layers = { { 80240602853400, A.DressSkirt }, { 9097228887, A.Jacket } }, bare = false,
+	wear = { { 83844137395450, A.Hair } }, layers = { { 80240602853400, A.DressSkirt }, { 9097228887, A.Jacket } },
 	extra = function(m) fit(m, "Accessory (railinq", V3(0, 0.02, -0.03), V3(1.03, 1.02, 1.06)) end,
 })
 extra(7, { -- man, 40s, very short hair, glasses, argyle vest
@@ -433,7 +433,7 @@ extra(7, { -- man, 40s, very short hair, glasses, argyle vest
 })
 extra(8, { -- young woman, ginger, pink argyle vest
 	skin = rgb(252, 220, 200), legs = rgb(84, 96, 138), shoes = rgb(232, 224, 216), iris = rgb(84, 160, 110), browColor = rgb(170, 88, 52), girl = true,
-	wear = { { 140287728323279, A.Hair } }, layers = { { 16214794124, A.Shirt }, { 9342628435, A.Sweater } }, bare = false,
+	wear = { { 140287728323279, A.Hair } }, layers = { { 16214794124, A.Shirt }, { 9342628435, A.Sweater } },
 	extra = function(m) fit(m, "Accessory (Swirly", V3(0, 0.02, -0.05), V3(1.05, 1.02, 1.08)) end,
 })
 
@@ -476,8 +476,10 @@ local function build(name, o)
 	m.Humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	m.Humanoid.EvaluateStateMachine = false
 	motors(m)
-	if o.bare then -- the plain head has two eyes pressed into its forehead; where no fringe hides them, a thin flat front does
-		add(m.Head, V3(0.94, 0.9, 0.02), CF(0, 0, -0.576), o.skin, "FlatFront").CastShadow = false
+	if o.bare then -- the usual head has two eyes pressed into its forehead, which only a fringe hides; this one is smooth
+		local size = m.Head.Size
+		m.Head:ApplyMesh(game:GetService("AssetService"):CreateMeshPartAsync(Content.fromAssetId(108958487324761)))
+		m.Head.Size = size
 	end
 	if o.shoes then
 		waistband(m, o.legs)

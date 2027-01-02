@@ -15,6 +15,11 @@
 --                        People must sit further from x 2900 than width / 2 + 2.
 --   m.home[thing]        the pivot of a Model or part as built; move it with thing:PivotTo(m.home[thing] * CFrame...).
 --
+-- DRAWINGS (photos, calendar, signs, MATH) need a moment the first time the camera sees them: their lowest layers come last. Let the camera look at
+--   them for a second before filming. For shot 30 that means the whole photo wall: from 2542.5,5,12 = 2542.5,5,-7 = 70.
+-- DUSK: the haze of the look "dusk" turns the sky over the sea brown. After setting it, set the Atmosphere to Density 0.26, Haze 0.6,
+--   Color 255,190,170, Decay 255,130,150.
+--
 -- 101_Porch: floor y 0, x 2900.3 to 2914, z -7 to 8. Look: day, dusk; starry or cosy at night. Night = show("Night", true), show("Gulls", false), light("Lanterns", true).
 --   Night -> moon, moon path, stars, lit windows, lanterns on the beach.
 --   SeaLeft              sea, land and bushes left of x 2900.3. HIDE IT WHEN 101_NellRoom IS ALSO THERE; show it in all other shots.
@@ -70,7 +75,7 @@
 --   31  2555.6,6.2,15 = 2555.6,4,-1 = 45            Tavi on Stool1 turn 0, father on Stool2 turn 50, mother on Stool3 turn -50
 --   32  2556.4,4.9,6.4 = 2553.2,4,0.6 = 45          the father
 --   40  2902.8,4.6,9 = 2902.6,3.6,0 = 42            on the floor 2902.6, 0, turn 0
---   47  2915.5,7.5,-3.6 = 2913,-1.5,-26 = 60        runs down the steps to the bench; then from behind 2912.4,1,-14 = 2912.4,2,-40 = 55
+--   47  2916.3,7.5,-4.4 = 2913,-1.5,-26 = 60        runs down the steps to the bench; then from behind 2912.4,1,-14 = 2912.4,2,-40 = 55
 --   50  2911.6,1.6,-30.5 = 2913,1.2,-20 = 42        on the bench 2913, -24.2, turn 180
 local ONLY = nil -- { Porch = true } builds only those: Porch, Exam, Kitchen
 local M, rgb, rad = Enum.Material, Color3.fromRGB, math.rad
