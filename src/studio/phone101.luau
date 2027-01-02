@@ -998,8 +998,8 @@ local function draw(part, name, o)
 	o = o or {}
 	local people = name == "call" or name == "photo"
 	for _, m in o.messages or {} do if m.picture and not PICTURES[m.picture] then people = true end end
-	for _, g in home():GetChildren() do -- what an earlier shot left behind
-		if g.Name == NAME and (g.Adornee == nil or g.Adornee == part or not g.Adornee:IsDescendantOf(workspace)) then g:Destroy() end
+	for _, g in home():GetChildren() do -- what an earlier still left behind; while filming, other shots keep theirs
+		if g.Name == NAME and (g.Adornee == nil or g.Adornee == part or not Run:IsRunning() and not g.Adornee:IsDescendantOf(workspace)) then g:Destroy() end
 	end
 	if part:FindFirstChild(NAME) then part[NAME]:Destroy() end
 	z = 0

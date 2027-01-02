@@ -299,7 +299,15 @@ local function module(name)
 	end
 	return fresh[name]
 end
-function api.screen(part, name, options) return module("Screen101")(part, name, options) or function() end end
+function api.screen(part, name, options)
+	if part:IsDescendantOf(workspace.Sets) then -- a screen in a set is shared by shots, so each shot lays its own glass on it
+		part = part:Clone()
+		part:ClearAllChildren()
+		part.CFrame *= CF(0, 0, 0.02)
+		part.Parent = shot.fxFolder
+	end
+	return module("Screen101")(part, name, options) or function() end
+end
 function api.fx(kind, options, where) return module("FX101")[kind](where or shot.fxFolder, options) end
 function api.held(i, side) return actors[i].props[side].model end
 function api.hand(i, side) return actors[i].hand[side] end

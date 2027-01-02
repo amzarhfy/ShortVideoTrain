@@ -12,7 +12,7 @@
 --                        Returns the second at which the last one starts to fall. t = 0: all stand.
 --   m.door(u)            porch: 0 shut, 1 open into the porch.
 --   m.darkSea(width, t)  porch: shot 33, a band of dark sea of that width (0 to 6) in front of the shared wall, from above the roofs to below the floors.
---                        People must sit further from x 2900 than width / 2 + 2.
+--                        With width 3, the most that fits, people sit at x 2903.4 and 2896.6.
 --   m.home[thing]        the pivot of a Model or part as built; move it with thing:PivotTo(m.home[thing] * CFrame...).
 --
 -- DRAWINGS (photos, calendar, signs, MATH) need a moment the first time the camera sees them: their lowest layers come last. Let the camera look at
@@ -23,6 +23,7 @@
 -- 101_Porch: floor y 0, x 2900.3 to 2914, z -7 to 8. Look: day, dusk; starry or cosy at night. Night = show("Night", true), show("Gulls", false), light("Lanterns", true).
 --   Night -> moon, moon path, stars, lit windows, lanterns on the beach.
 --   SeaLeft              sea, land and bushes left of x 2900.3. HIDE IT WHEN 101_NellRoom IS ALSO THERE; show it in all other shots.
+--   101_Wall (greywick101.luau) belongs in every shot that looks at the left part of the porch; without it there is open sea at x 2900.
 --   Village              the hill behind the front cameras (z 45 and more); only the beach shots see it.
 --   Chair                seat centre (2908.3, 1.5, -1.2); pivot on the floor behind its back legs, so CFrame.Angles(-rad(a), 0, 0) tips it backwards; 80 = lying.
 --   Desk                 top y 2.7, x 2905.9 to 2910.7, z -0.1 to 2.1.
@@ -60,23 +61,26 @@
 --   On the floor with straight legs: feet height -1.3. On the bench: feet (2913, -2.73, -24.2), turn 180.
 --
 -- CAMERAS THAT WORK (upright picture): position = look-at = field of view; where people are
---    6  2448.5,5,8.4 = 2447.5,4.2,0 = 45 (slide in x from 2442)   Tavi sits 2447.5, 0.1, turn 0
---    7  2450,5.2,17 = 2450,5,4 = 45                 Tavi on the podium 2450, 0.98, 4.9; clapping people at x 2447 and 2453, z 7, turned inwards
---    8  book: 2908.3,5.2,13 = 2908.3,3.8,-1 = 45    sits at the desk 2908.3, -1.2, turn 0
---       pillow: 2902.8,3.2,7 = 2902.8,1.6,-3 = 45   lies on the futon on his side, head at 2901.5, feet towards +X, face to the camera
---   11, 12  2908.3,4.9,8 = 2908.3,4.1,-1 = 42       at the desk
---   17  2907.8,5.8,13 = 2908.2,3.5,0 = 45           at the desk
---   18  2449.2,5.4,14 = 2449.5,4.6,0 = 48           teacher 2451.2, 4.6, turn -10; Tavi behind on the left
---   19, 20, 27, 33, 38, 39, 41  2900,5,24 = 2900,4.5,0 = 45      against the wall 2901.5, 0, turn 70 (39: behind LowTable 2902.6, -0.3, turn 0)
---   25  2905.6,5.4,12.5 = 2906.9,3.7,-2 = 45        stands 2908.3, -1.6; then the row alone 2911.6,3.6,-3.4 = 2907,1.9,-6.2 = 50
---   26, 34, 35, 37  2903,4.5,10 = 2902.4,3.5,-1 = 42              on the floor by the wall 2901.9, 0, turn 60
---   28, 29, 42, 43, 44  2903,5.6,10 = 2911.5,3.6,-0.4 = 50       at the desk; parents in the doorway 2913.6, 0.5, turn -90, or inside 2912.6, 1.6, turn -75
---   30  2537.5,5.1,-1 = 2537.5,5.1,-7 = 45, pan to 2548.4,5,1 = 2548.4,4.9,-7
+--    6  2448.5,5,8.4 = 2447.5,4.2,0 = 45 (slide in x from 2442)   Tavi sits 2447.5, z 0.1, turn 0
+--    7  2450,5.2,17 = 2450,5,4 = 45                 on the podium 2450, 0.98, 4.9; clapping people at x 2447 and 2453, z 7, turned inwards
+--    8  book: 2908.3,5.2,13 = 2908.3,3.8,-1 = 45    sits at the desk 2908.3, z -1.2, turn 0
+--       pillow: 2902.8,3.2,7 = 2902.8,1.6,-3 = 45   lies on his side, face to the camera: pivot CFrame.new(2903.6, 1.1, -2.6) * Angles(0, 0, rad(90)) * Angles(0, rad(160), 0)
+--   11, 12  2908.3,4.9,8 = 2908.3,4.1,-1 = 42       at the desk, TextbookOpen hidden
+--   17  2907.8,5.8,13 = 2908.2,3.5,0 = 45           at the desk, TextbookOpen hidden
+--   18  2449.2,5.4,14 = 2449.5,4.6,0 = 48           teacher 2451.2, z 4.6, turn -10; Tavi behind on the left
+--   19, 20, 27, 39, 41  2900,5,24 = 2900,4.5,0 = 45   against the wall 2901.5, z 0, turn 70 (39: behind LowTable 2902.6, z -0.3, turn 0)
+--   25  2905.6,5.4,12.5 = 2906.9,3.7,-2 = 45        stands 2908.3, z -1.6; the fallen chair needs 0.6 more towards -Z, or it cuts into his legs.
+--       Then the row alone: 2911.6,3.6,-3.4 = 2907,1.9,-6.2 = 50
+--   26, 34, 35, 37, 40  2903,4.6,9 = 2902.6,3.6,0 = 42             on the floor 2902.2, z 0, turn 22 (more than 30 hides his face)
+--   28, 29, 42, 43  2904,5.8,15 = 2910,3.4,0 = 50   at the desk; a parent at 2912.9, z 1, turn -70, or in the doorway 2913.6, z 0.5, turn -90
+--   44  like 42, then 11 for his face
+--   30  2537.5,5.1,-1 = 2537.5,5.1,-7 = 45, pan to 2548.7,5,1.6 = 2548.7,4.9,-7 = 45 (his parents, the nail and both hats)
 --   31  2555.6,6.2,15 = 2555.6,4,-1 = 45            Tavi on Stool1 turn 0, father on Stool2 turn 50, mother on Stool3 turn -50
 --   32  2556.4,4.9,6.4 = 2553.2,4,0.6 = 45          the father
---   40  2902.8,4.6,9 = 2902.6,3.6,0 = 42            on the floor 2902.6, 0, turn 0
+--   33  2900,5,24 = 2900,4.5,0 = 45                 2903.4, z 0, turn 30; Nell 2896.6, turn -30; m.darkSea(0 to 3, t)
+--   38  2900,5,24 = 2900,5.3,-6.5 = 25              both calendars and both clocks; nobody in front of them
 --   47  2916.3,7.5,-4.4 = 2913,-1.5,-26 = 60        runs down the steps to the bench; then from behind 2912.4,1,-14 = 2912.4,2,-40 = 55
---   50  2911.6,1.6,-30.5 = 2913,1.2,-20 = 42        on the bench 2913, -24.2, turn 180
+--   50  2911.6,1.6,-30.5 = 2913,1.2,-20 = 42        on the bench 2913, z -24.2, turn 180
 local ONLY = nil -- { Porch = true } builds only those: Porch, Exam, Kitchen
 local M, rgb, rad = Enum.Material, Color3.fromRGB, math.rad
 local V, C = Vector3.new, CFrame.new
@@ -421,7 +425,8 @@ local function porch()
 		for i = 0, 6 do
 			for _, z in { 7.6, -6.6 } do P(m, V(0.4, 2.8, 0.4), 0.7 + i * 2.1, -1.8, z, BEAM, M.Wood) end
 		end
-		P(m, V(0.9, 3.2, 0.3), 0.05, -1.7, 8.02, PALE) -- closes the gap under the shared wall
+		P(m, V(0.62, 3.2, 0.3), 0.1, -1.7, 8.02, PALE) -- these two close the gap in front of the shared wall
+		P(m, V(0.62, 0.3, 2.3), 0.02, -0.16, 6.78, WOOD, M.Wood)
 		for i = 1, 25 do -- lattice under the front edge
 			P(m, V(0.1, 2.5, 0.08), 0.6 + i * 0.5, -1.9, 7.75, PALE, nil, 0, 0, 28)
 			P(m, V(0.1, 2.5, 0.08), 0.6 + i * 0.5, -1.9, 7.68, PALE, nil, 0, 0, -28)

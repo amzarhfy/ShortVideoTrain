@@ -8,7 +8,9 @@ scene[1] = { look = "cosy", len = 3.1, cam = { { 0, V(1999, 5, 6), V(2000, 4.3, 
 	fx = function(f, m, api) ground(f) local g = api.fx("glow", { at = function() return api.held(1, "R").Screen.Position end, power = 0.35 }) local s = api.screen(api.held(1, "R").Screen, "call", { who = "Tavi", faces = { { 0, "shy" }, { 1.4, "happy" } } }) return function(t) s(t) g(t) end end }
 scene[2] = { look = "cosy", len = 2.8, sets = { "101_Phone" }, cam = { { 0, V(2650, 9, 25), V(2650, 9, 0), 40 }, { 2.8, V(2650, 9, 22), V(2650, 9, 0), 40 } },
 	fx = function(f, m, api) return api.screen(api.set("101_Phone").Screen, "call", { who = "Tavi", faces = { { 0, "shy" }, { 1.4, "happy" } }, talk = { { 0.5, 1.2 } } }) end }
-scene[3] = { look = "cosy", len = 2.2, cam = { { 0, V(2001.6, 6.2, -3.4), V(2000.6, 4.4, 1.5), 38 } }, actors = {
-	{ who = "Nell", at = { 2000, 0, 0 }, pose = "phone2", hold = { R = "PhoneN101", L = "Potato101" } } },
-	fx = function(f, m, api) ground(f) return api.screen(api.held(1, "R").Screen, "swipe", { stop = 1 }) end }
+scene[3] = { look = "cosy", len = 2.2, sets = { "101_Phone" }, cam = { { 0, V(2650, 9, 22), V(2650, 9, 0), 40 } },
+	fx = function(f, m, api) return api.screen(api.set("101_Phone").Screen, "swipe", { stop = 1 }) end }
+scene[4] = { look = "cosy", len = 1.4, cam = { { 0, V(1998.2, 6.4, -2.6), V(1999.3, 4.9, 1.5), 40 } }, actors = {
+	{ who = "Nell", at = { 2000, 0, 0 }, pose = "phone", hold = { R = "PhoneN101", L = "Potato101" } } },
+	fx = function(f, m, api) ground(f) return api.screen(api.held(1, "R").Screen, "call", { who = "Tavi", face = "happy" }) end }
 return scene
