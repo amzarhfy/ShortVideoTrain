@@ -53,21 +53,40 @@ http://creativecommons.org/licenses/by/4.0/
 
 Pinned comment: How many balloons would you have? Be honest. She's listening. ✂️
 
-## Part 2 (upload the YouTube version, just under 3:00, so it counts as a Short)
+## Part 2 (2:14, uploads as a Short; the same file as for TikTok)
 
 Title: In this town, she was never the monster ✂️ Part 2
 
 Description:
 
 ```
-She took every lie in town so nobody else had to carry them. This is how Clara became the Seamstress.
+She took every lie in town so nobody else had to carry them. Then came her wedding day.
 
-#inthistown #robloxanimation #animation
+#inthistown #robloxanimation #shorts
 
 Music by Kevin MacLeod (incompetech.com)
 Licensed under Creative Commons: By Attribution 4.0
 http://creativecommons.org/licenses/by/4.0/
-"Darkest Child", "Relent", "Ghost Processional", "Unseen Horrors", "Promising Relationship", "Long Note Two", "Hush", "Reign Supreme", "Dark Standoff", "Lost Time", "Wounded", "Past the Edge", "Seventh Seal", "Deep Noise"
+"Darkest Child", "Relent", "Ghost Processional", "Unseen Horrors", "Promising Relationship", "Long Note Two", "Hush", "Reign Supreme", "Deep Noise"
 ```
 
-Pinned comment: Was she wrong? 🎈
+Pinned comment: Was she wrong to trust him? 🎈
+
+## Part 3 (1:40, uploads as a Short; the same file as for TikTok)
+
+Title: In this town, nobody told her what happened to Dad ✂️ Part 3
+
+Description:
+
+```
+Juno asked where her dad is. The Seamstress has an answer, and she can't lie well.
+
+#inthistown #robloxanimation #shorts
+
+Music by Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0
+http://creativecommons.org/licenses/by/4.0/
+"Dark Standoff", "Lost Time", "Long Note Two", "Wounded", "Past the Edge", "Seventh Seal", "Darkest Child", "Deep Noise"
+```
+
+Pinned comment: Would you take the needle? 🪡

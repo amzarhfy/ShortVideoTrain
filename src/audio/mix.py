@@ -81,13 +81,13 @@ if EPISODE == "005":
         (31, 32, "Long Note Two", 30, -2),
         (33, 34, "Promising Relationship", 27, -4),
         (35, 44, "Hush", 75.8, -1),                     # its hit, at 94.3 s, lands on shot 43, everyone's balloons
-        (44, 45, "Reign Supreme", 53.1, 0),             # the swell, at 60 s, lands as her dress finishes turning red
-        # shot 46, the Seamstress standing in the silence, has no music
+        # 45 and 80-83, Clara changing, are in parts.py; shot 46, the Seamstress standing in the silence, has no music
         (47, 49, "Dark Standoff", 0, -3),
         (50, 55, "Lost Time", 3, -3),
         (56, 58, "Long Note Two", 120.7, -1),           # its hit, at 126 s, lands on shot 58, the river
         (59, 64, "Wounded", 72, -2),
         (65, 69, "Past the Edge", 19, -4),
+        (84, 86, "Long Note Two", 121.0, 0),            # the same hit, as the shears come for us
         (71, 77, "Seventh Seal", 29.5, 1),              # its peak, from 43.5 s, lands on shot 77, Juno changing; then it stops dead
     ]
     BEDS = [
@@ -97,7 +97,8 @@ if EPISODE == "005":
         (25, 30, "amb_shop", 0, -17), (25, 30, "Deep Noise", 20, -15),
         (31, 32, "amb_night", 8, -9), (31, 32, "amb_dread", 9, -11),
         (33, 42, "Deep Noise", 30, -12), (38, 43, "amb_dread", 4, -12),
-        (43, 46, "amb_storm", 0, -7),
+        (43, 44, "amb_storm", 0, -7), (80, 81, "amb_dread", 3, -20), (84, 86, "amb_storm", 6, -13), (84, 86, "amb_dread", 9, -10),
+        (87, 87, "amb_night", 2, -12), (88, 88, "amb_night", 9, -11), (88, 88, "amb_dread", 20, -12),
         (47, 49, "Deep Noise", 60, -12),
         (50, 55, "amb_night", 3, -10), (50, 55, "Deep Noise", 70, -13),
         (56, 61, "amb_river", 0, -11), (56, 61, "amb_dread", 2, -12),
@@ -130,9 +131,16 @@ if EPISODE == "005":
         (40, 0.0, "murmur", -13), (40, 1.4, "murmur", -14), *beats(41, -4, 0.1, 0.9), (42, 0.63, "swell", -5),
         (43, 0.0, "hit", -2), (43, 0.35, "balloon", -6), (43, 0.51, "balloon", -7), (43, 0.67, "balloon", -8), (43, 0.83, "balloon", -8), (43, 0.5, "gasp", -4),
         (43, 0.7, "rubber", -6), (44, 0.0, "lies", -8), (44, 0.1, "thunder", -11), *beats(44, -5, 0.5, 1.4, 2.2, 2.9, 3.5, 4.0),
-        (45, -0.2, "whoosh", -5), (45, 0.2, "thunder", -4), (45, 0.35, "whoosh", -6), (45, 0.3, "riser", -3), (45, 0.9, "whoosh", -5), (45, 0.9, "hit", -4),
+        # Clara changes: a hush, the needle, the storm, and the hit on the reveal
+        *beats(80, -9, 0.2, 1.5), (80, 0.5, "crack", -5), (80, 0.95, "crack", -9), (80, 1.3, "breath", -11),
+        *((81, 0.4 + i * 0.3, "stitch", -3) for i in range(7)), *beats(81, -5, 0.3, 1.2, 2.0, 2.7),
+        (45, -0.2, "whoosh", -5), (45, 0.2, "thunder", -4), (45, 0.35, "whoosh", -6), (45, 0.9, "whoosh", -5), (45, 0.9, "hit", -6),
         (45, 0.5, "stitch", -4), (45, 1.1, "stitch", -4), (45, 1.6, "stitch", -4), (45, 1.45, "whoosh", -5), (45, 1.9, "crack", -4), (45, 2.0, "whoosh", -5), (45, 2.55, "whoosh", -5),
-        (46, 0.0, "hit", 0), (46, 0.0, "thunder", -5), *beats(46, -6, 1.2, 2.3), (46, 1.7, "bell", -11),
+        (82, 0.45, "heartbeat", -4), (82, 0.9, "heartbeat", -3), (82, 0.9, "crack", -9), (83, -3.3, "riser", -9),  # a held breath before the hit
+        (83, 0.0, "hit", 6), (83, 0.0, "thunder", 3), (83, 0.05, "sting", 0), (83, 0.25, "gasp", -2), (83, 0.8, "thunder", 0), (83, 0.9, "hit", -1), (83, 1.7, "whoosh", -4),
+        *beats(46, -7, 0.9, 2.2), (46, 1.7, "bell", -12),
+        *beats(84, -6, 0.1, 1.0, 1.8), (84, 0.0, "steps", -14), *beats(85, -6, 0.2, 1.4), (85, 0.1, "creak", -12),
+        (86, -1.3, "riser", -6), (86, 1.7, "snip", 3), (86, 1.7, "hit", 0), (87, 0.9, "heartbeat", -8), (88, 0.0, "hit", -9), (88, 0.1, "creak", -12),
         # thirty years
         (48, 0.3, "creak", -14), (49, 2.0, "snip", -4), (49, 2.0, "hit", -9), (50, 0.2, "rubber", -14), (51, 0.9, "creak", -9),
         (52, -1.1, "steps", -6), (52, 1.1, "creak", -6), (53, 1.3, "breath", -14), (54, 0.9, "heartbeat", -8), (55, 1.9, "stitch", -12),

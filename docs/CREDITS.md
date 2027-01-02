@@ -17,5 +17,14 @@ Part 2:
 Music by Kevin MacLeod (incompetech.com)
 Licensed under Creative Commons: By Attribution 4.0
 http://creativecommons.org/licenses/by/4.0/
-"Darkest Child", "Relent", "Ghost Processional", "Unseen Horrors", "Promising Relationship", "Long Note Two", "Hush", "Reign Supreme", "Dark Standoff", "Lost Time", "Wounded", "Past the Edge", "Seventh Seal", "Deep Noise"
+"Darkest Child", "Relent", "Ghost Processional", "Unseen Horrors", "Promising Relationship", "Long Note Two", "Hush", "Reign Supreme", "Deep Noise"
+```
+
+Part 3:
+
+```
+Music by Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0
+http://creativecommons.org/licenses/by/4.0/
+"Dark Standoff", "Lost Time", "Long Note Two", "Wounded", "Past the Edge", "Seventh Seal", "Darkest Child", "Deep Noise"
 ```
