@@ -313,6 +313,7 @@ end
 local function hang(m, name, limb, cf, scale)
 	local h, a = worn(m, name), worn(m, name).Parent
 	h.AccessoryWeld:Destroy()
+	h.OriginalSize:Destroy() -- with it, the Humanoid undoes a new size in the world (so scale in fit() only shifts things a little)
 	h.Name, h.Size, h.CFrame = name, h.Size * (scale or 1), limb.CFrame * cf
 	local w = Instance.new("Weld")
 	w.Part0, w.Part1, w.C0, w.Parent = limb, h, cf, h
@@ -452,9 +453,9 @@ end, { "neutral", "smile", "happy", "shy", "shocked" })
 nell("NellFringe", { NECK, TOP, { 81663202728233, A.Hat } }, function(m)
 	waistband(m, CAST.Nell.legs)
 	fit(m, "16", V3(0, 0, -0.1), V3(1.05, 1.02, 0.96)) -- both moved back until their own fringe is inside the head
-	fit(m, "Accessory (a)", V3(0.33, 0.24, 0), V3(1, 1.06, 1.12))
+	fit(m, "Accessory (a)", V3(0.26, 0.24, 0), V3(1, 1.06, 1.12))
 	local turn = m.Head.CFrame:ToObjectSpace(worn(m, "Accessory (Short Chop").CFrame).Rotation
-	hang(m, "Accessory (Short Chop", m.Head, CF(0, 0.4, -0.48) * CFrame.Angles(0, 0, math.rad(9)) * turn, 1.5)
+	hang(m, "Accessory (Short Chop", m.Head, CF(0, 0.43, -0.59) * CFrame.Angles(0, 0, math.rad(13)) * turn, V3(1.5, 1.15, 1.5))
 end, { "neutral", "smile", "happy", "shy", "shocked", "sad", "worried" })
 nell("NellWinter", { NECK, TOP, FRINGE, { 8091936595, A.Neck }, { 98989254340993, A.Hat } }, function(m)
 	CAST.Nell.extra(m)
