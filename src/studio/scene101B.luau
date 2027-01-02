@@ -84,8 +84,8 @@ local WALLB = { base = "sit", RH = { 116, 4 }, LH = { 90, 8 }, RK = 84, LK = 14,
 local WAITB = withB(WALLB, { RS = { 30, -8 }, RE = 62, LS = { 24, 0 }, LE = 40, N = { -14, 0, 4 }, W = { -8 } })
 local HUGB = withB(WALLB, { RS = { 20, -34 }, RE = 112, LS = { 6, -36 }, LE = 96, N = { 4, 0, 8 }, W = { -8 } })
 local CALLB = { base = "sit", RH = { 90, 12 }, LH = { 90, 10 }, RK = 12, LK = 8, LS = { 54, -12 }, LE = 72, RS = { 14, 10 }, RE = 30, N = { 2 }, W = { -2 } } -- phone near the wall, the other hand free
-local HELLOB = withB(CALLB, { RS = { 74, -10 }, RE = 104, N = { 0, 0, 6 } })
-local OOPSB = withB(CALLB, { RS = { 44, -14 }, RE = 124, N = { 10, -10, 8 }, W = { 2 } })
+local HELLOB = withB(CALLB, { LS = { 56, -24 }, LE = 84, RS = { 82, -16 }, RE = 110, N = { 0, 0, 6 } })
+local OOPSB = withB(CALLB, { LS = { 56, -24 }, LE = 84, RS = { 44, -14 }, RE = 124, N = { 10, -10, 8 }, W = { 2 } })
 local SLEEPB = { base = "sit", RH = { 92, 12 }, LH = { 92, 10 }, RK = 10, LK = 6, LS = { 22, -10 }, LE = 66, RS = { 8, 8 }, RE = 34, N = { 20, 0, 18 }, W = { -2, 0, 8 } }
 local STRETCHB = { RS = { 158, 24 }, RE = 40, LS = { 166, 20 }, LE = 64, N = { -18, 0, 6 }, W = { -9 } }
 local TALKB = { base = "sit", RH = { 122, 6 }, LH = { 88, 12 }, RK = 96, LK = 14, LS = { 54, -4 }, LE = 64, RS = { 62, 2 }, RE = 22, N = { 6 }, W = { 2 } } -- phone in the left hand, the right arm over a raised knee
@@ -94,7 +94,7 @@ local SOUPB = { base = "sit", RH = { 88, 4 }, LH = { 88, 4 }, RK = 88, LK = 88, 
 local scene = {}
 
 scene[19] = { look = "cosy", len = 3.4, lamp = 0.8, sets = BOTHB,
-	cam = { { 0, V(2895.9, 4.7, 12), V(2896.1, 4.5, 0), 42 }, { 0.5, V(2896.3, 4.7, 12), V(2896.5, 4.5, 0), 42, 0, ease = "in" }, { 1.5, V(2903.4, 4.7, 12), V(2903.2, 4.5, 0), 42, ease = "linear" }, { 2.5, V(2900, 4.2, 17), V(2900, 3.9, 0), 44 }, { 3.4, V(2900, 4.9, 13.4), V(2900, 2.9, 0), 42 } },
+	cam = { { 0, V(2895.9, 4.7, 12), V(2896.1, 4.5, 0), 42 }, { 0.5, V(2896.3, 4.7, 12), V(2896.5, 4.5, 0), 42, 0, ease = "in" }, { 1.5, V(2903.4, 4.7, 12), V(2903.2, 4.5, 0), 42, ease = "linear" }, { 2.5, V(2900, 4.2, 17), V(2900, 3.9, 0), 44 }, { 3.4, V(2900, 5.1, 14.6), V(2900, 2.9, 0), 42 } },
 	actors = {
 		{ who = "Nell", at = { 2896, 0, 0.6, 10 }, pose = STRETCHB, face = "sleepy", hold = { R = "PhoneN101" },
 			keys = { { 0.55, pose = "phone", face = "smile", dur = 0.5 }, { 1.7, pose = "idle", look = { 30, 4 } }, { 2.42, pose = WALLB, seat = 0, dur = 0.42, face = "happy", look = { 30, 0 } }, { 3.0, face = "smile", look = { 30, 16 } } },
@@ -207,8 +207,8 @@ scene[25] = { look = "day", len = 3.5, sets = { "101_Phone", "101_Porch", "101_W
 		end
 	end }
 
-scene[26] = { look = "cosy", len = 2.2, lamp = 0.8, sets = BOTHB,
-	cam = { { 0, V(2900, 4.9, 14.6), V(2900, 2.8, 0), 40 }, { 2.2, V(2900, 4.8, 13.6), V(2900, 2.8, 0), 40, ease = "linear" } },
+scene[26] = { look = "cosy", len = 2.2, lamp = 0.5, sets = BOTHB,
+	cam = { { 0, V(2900, 5, 15.4), V(2900, 2.9, 0), 40 }, { 2.2, V(2900, 4.9, 14.6), V(2900, 2.9, 0), 40, ease = "linear" } },
 	actors = {
 		{ who = "Nell", at = { 2898.25, 0, 0.3, 12 }, seat = 0, pose = OOPSB, face = "shy", look = { 20, 8 }, hold = { L = "PhoneN101" }, act = { { "wave", 0.55, 1.1, 1 }, { "wave", 1.62, 2.3, 1.3 } },
 			keys = { { 0.45, pose = HELLOB, face = "happy", dur = 0.3 }, { 1.1, pose = OOPSB, face = "shy", dur = 0.25 }, { 1.52, pose = HELLOB, face = "happy", dur = 0.28 } } },
@@ -252,7 +252,7 @@ scene[28] = { look = "seadusk", len = 3.2, sets = { "101_Porch", "101_Wall" },
 			moves = { { 1.8, 2.0, { 2908.3, 0, -0.95, 0 } }, { 2.41, 2.42, { 2908.3, 0, -1.2, 0 } } },
 			reach = { { "R", 2.08, 2.38, V(2907.8, 3.1, 0.9), over = 0.12 }, { "L", 2.08, 2.38, V(2908.8, 3.1, 0.9), over = 0.12 }, { "R", 2.43, 9, V(2907.85, 2.5, 0.05), over = 0.01 }, { "L", 2.43, 9, V(2908.75, 2.5, 0.05), over = 0.01 } } },
 		{ who = "Mother101", hide = { 2, 2.42 }, at = { 2916.4, 0, 0.4, -90 }, pose = { RS = { 50, 0 }, RE = 44, LS = { 50, 0 }, LE = 44 }, face = "smile", hold = { R = "NoodleBowl101" }, look = V(2907.5, 4.4, 4.5),
-			moves = { { 0.95, 1.9, { 2912.9, 0, 0.9, -46 }, gait = "walk" }, { 2.1, 2.11, { 2911.1, 0, 0.4, -80 } } }, keys = { { 1.5, part = { N = { 0, 0, 10 } }, face = "happy" }, { 1.9, look = V(2908.5, 4.6, 1) } } },
+			moves = { { 0.95, 1.9, { 2912.9, 0, 0.9, -46 }, gait = "walk" }, { 2.1, 2.11, { 2911.5, 0, 0.3, -80 } } }, keys = { { 1.5, part = { N = { 0, 0, 10 } }, face = "happy" }, { 1.9, look = V(2908.5, 4.6, 1) } } },
 	},
 	fx = function(f, _, api)
 		local p, m = porchB(api)
@@ -274,25 +274,32 @@ scene[28] = { look = "seadusk", len = 3.2, sets = { "101_Porch", "101_Wall" },
 			m.show("TextbookOpen", t < 2.28)
 			m.show("TextbookClosed", t >= 2.28)
 			for _, n in { "Desk", "DeskLamp", "Books" } do m.show(n, t < 2.42) end -- they would stand between us and the joke
-			if t >= 2.42 then book:PivotTo(CFB(2907.5, 1.62, -0.7) * AB(radB(14), 0, 0) * AB(0, radB(55), 0)) end -- it sticks out from under him
+			if t >= 2.42 then book:PivotTo(CFB(2907.12, 1.72, -0.75) * AB(radB(20), 0, 0) * AB(0, radB(-125), 0)) end -- it sticks out from under him
 		end
 	end }
 
 scene[29] = { look = "seadusk", len = 2, sets = { "101_Porch", "101_Wall" },
-	cam = { { 0, V(2910.5, 4.7, 11.8), V(2909.9, 4.2, 2.5), 46 }, { 1.1, V(2910.6, 4.7, 11), V(2910, 4.3, 2.5), 45 }, { 1.101, V(2908.8, 4.6, 13.5), V(2910.7, 2.8, 2.6), 43, cut = true }, { 2, V(2909, 4.6, 13.3), V(2912.5, 2.8, 2.2), 43, ease = "linear" } },
+	cam = { { 0, V(2910.5, 4.7, 11.8), V(2909.9, 4.2, 2.5), 46 }, { 1.1, V(2910.6, 4.7, 11), V(2910, 4.3, 2.5), 45 }, { 1.101, V(2910.4, 3.9, 13.5), V(2910.6, 2.8, 2.6), 43, cut = true }, { 2, V(2911.9, 3.9, 13.5), V(2912.4, 2.8, 2.2), 43, ease = "linear" } },
 	actors = {
 		{ who = "Tavi", at = { 2908.3, 0, -1.2, 0 }, seat = 1.5, pose = withB({ base = "sit", RH = { 88, 4 }, LH = { 88, 4 }, RK = 88, LK = 88 }, { RS = { 60, -10 }, LS = { 60, -10 }, RE = 62, LE = 62, W = { 12 }, N = { 4 } }), face = "smile", look = { 0, 14 },
 			keys = { { 0.7, face = "happy", part = { N = { 10, 0, 8 } }, soft = true } } },
 		{ who = "Father101", at = { 2911.6, 0, 3.2, -100 }, pose = { RS = { 6, 6 }, RE = 20, LS = { 34, 4 }, LE = 92, W = { 12, 0, 6 }, N = { -8 } }, face = "smile", look = V(2908.4, 3.8, 0.4), hold = { L = "Spoon101" },
-			keys = { { 0.28, pose = { RS = { 46, -36 }, RE = 112, LS = { 34, 4 }, LE = 92, W = { -6 }, N = { -6, 0, 8 } }, dur = 0.26, face = "proud", look = { 0, -4 } }, { 1.1, pose = { RS = { 62, 4 }, RE = 104, LS = { 62, 4 }, LE = 104, W = { 16 }, N = { -6 } }, dur = 0.05, look = { 0, 0 } } },
-			moves = { { 0, 0.22, { 2910.4, 0, 3.1, -60 }, gait = "tiptoe" }, { 0.26, 0.5, { 2910.4, 0, 3.1, -8 } }, { 1.09, 1.1, { 2910.3, 0, 3, 96 } }, { 1.1, 2.1, { 2913.6, 0, 2, 104 }, gait = "tiptoe" } },
+			keys = { { 0.28, pose = { RS = { 46, -36 }, RE = 112, LS = { 34, 4 }, LE = 92, W = { -6 }, N = { -6, 0, 8 } }, dur = 0.26, face = "proud", look = { 0, -4 } }, { 1.1, pose = { RS = { 4, 10 }, RE = 100, LS = { 34, 4 }, LE = 104, W = { 6 }, N = { -6 }, RH = { 46 }, RK = { 50 } }, dur = 0.05, look = { -34, -6 } }, { 1.32, part = { RH = 0, RK = 0, LH = 46, LK = 50 }, dur = 0.2 }, { 1.78, part = { RH = 46, RK = 50, LH = 0, LK = 0 }, dur = 0.2 } }, armsFree = true,
+			moves = { { 0, 0.22, { 2910.4, 0, 3.1, -60 }, gait = "tiptoe" }, { 0.26, 0.5, { 2910.4, 0, 3.1, -8 } }, { 1.09, 1.1, { 2910.3, 0, 3, 90 } }, { 1.1, 2.1, { 2913.1, 0, 2.4, 90 }, gait = "tiptoe", stride = 1.27 } },
 			reach = { { "R", 0.5, 1.05, eyeB(2, -0.2, -1.3, -0.75), over = 0.22 } } },
 	},
 	fx = function(f, _, api)
 		local p, m = porchB(api)
 		local g = api.fx("glow", { at = V(2908.3, 3.5, 0.5), face = V(2908.3, 4.4, -0.8), power = 2.4, size = 2.4 })
 		lightB(f, V(2907.5, 6, 6), rgbB(255, 214, 190), 1.3, 14)
-		return function(t) p(t, 19.5) m.door(1) g(t) end
+		local pot = {} -- a plant in front of his feet
+		for _, d in api.set("101_Porch"):GetDescendants() do
+			if d:IsA("BasePart") and (d.Position - V(2912.9, d.Position.Y, 4.9)).Magnitude < 0.9 and d.Position.Y > 0.1 and d.Position.Y < 3.2 then table.insert(pot, d) end
+		end
+		return function(t)
+			p(t, 19.5) m.door(1) g(t)
+			for _, d in pot do d.Transparency = 1 end
+		end
 	end }
 
 scene[30] = { look = "office", len = 2.6, tone = COOLB, sets = { "101_Kitchen" },
@@ -300,19 +307,19 @@ scene[30] = { look = "office", len = 2.6, tone = COOLB, sets = { "101_Kitchen" }
 
 scene[31] = { look = "office", len = 2.1, lamp = 1.2, sets = { "101_Kitchen" },
 	tone = function(t) for i, a in scene[31].actors do a.mouthing = if i == 3 then t > 0.85 and t < 1.6 else t < 1.1 + i * 0.1 end return COOLB end, -- everybody talks; then nobody
-	cam = { { 0, V(2555.6, 5.7, 11), V(2555.6, 4.6, -1), 44 }, { 1.75, V(2555.6, 5.3, 8.9), V(2555.6, 4.6, -1), 43 }, { 2.1, V(2555.6, 5.3, 8.8), V(2555.6, 4.6, -1), 43 } },
+	cam = { { 0, V(2555.6, 5.7, 11.4), V(2555.6, 4.6, -1), 44 }, { 1.75, V(2555.6, 5.5, 9.6), V(2555.6, 4.6, -1), 43 }, { 2.1, V(2555.6, 5.5, 9.5), V(2555.6, 4.6, -1), 43 } },
 	actors = {
-		{ who = "Father101", at = { 2553.95, 0, -0.9, 26 }, seat = 1.5, pose = "sit_eat", face = "happy", hold = { R = "Spoon101" }, act = { { "eat", 0, 1.74, 1, 1.5 } }, look = V(2557, 4.8, 4),
-			keys = { { 0.9, look = V(2555.6, 4.4, -2) }, { 1.72, face = "shocked", part = { W = { 2 } }, dur = 0.2 } } },
-		{ who = "Mother101", at = { 2557.25, 0, -0.9, -26 }, seat = 1.5, pose = SOUPB, face = "smile", hold = { L = "Spoon101" }, look = V(2554, 4.6, 4),
-			keys = { { 0.1, part = { LE = 104 } }, { 0.5, face = "happy", part = { LE = 84 } }, { 0.95, part = { LE = 102 } }, { 1.1, look = V(2555.6, 4.4, -2) }, { 1.75, face = "shocked", part = { W = { 2 } }, dur = 0.2 } } },
-		{ who = "Tavi", at = { 2555.6, 0, -2.5, 0 }, seat = 1.5, pose = "sit_desk", face = "worried", look = { 0, 22 },
+		{ who = "Father101", at = { 2553.8, 0, -0.9, 26 }, seat = 1.5, pose = "sit_eat", face = "happy", hold = { R = "Spoon101" }, act = { { "eat", 0, 1.74, 1, 1.5 } }, look = V(2557, 4.8, 4),
+			keys = { { 0.9, look = { 30, 2 } }, { 1.72, face = "shocked", part = { W = { 2 } }, dur = 0.2 } } },
+		{ who = "Mother101", at = { 2557.4, 0, -0.9, -26 }, seat = 1.5, pose = SOUPB, face = "smile", hold = { L = "Spoon101" }, look = V(2554, 4.6, 4),
+			keys = { { 0.1, part = { LE = 104 } }, { 0.5, face = "happy", part = { LE = 84 } }, { 0.95, part = { LE = 102 } }, { 1.1, look = { -30, 2 } }, { 1.75, face = "shocked", part = { W = { 2 } }, dur = 0.2 } } },
+		{ who = "Tavi", at = { 2555.6, 0.25, -2, 0 }, seat = 1.5, pose = "sit_desk", face = "worried", look = { 0, 4 },
 			keys = { { 0.45, look = { 44, 6 } }, { 0.7, look = { -44, 6 } }, { 0.9, look = { 0, 8 }, face = "shy", part = { RS = { 40, -16 }, RE = 104 } }, { 1.7, face = "worried", look = { -40, 4 }, part = { W = { -4 } } } } },
 	},
 	fx = function(_, _, api)
 		local s = api.fx("steam", { at = V(2555.6, 3.7, 0.4), height = 2, width = 0.5, strength = 0.35 })
 		local k = api.set("101_Kitchen")
-		k.Stool2:PivotTo(CFB(2553.95, 0, -0.9)) k.Stool3:PivotTo(CFB(2557.25, 0, -0.9)) -- closer together than the table needs
+		k.Stool2:PivotTo(CFB(2553.8, 0, -0.9)) k.Stool3:PivotTo(CFB(2557.4, 0, -0.9)) -- closer together than the table needs
 		return function(t) s(t) end
 	end }
 
@@ -321,7 +328,7 @@ scene[32] = { look = "office", len = 3.1, lamp = 1.2, tone = COOLB, sets = { "10
 	actors = {
 		{ who = "Father101", at = { 2552.9, 0, 0.6, 72 }, seat = 1.5, pose = withB({ base = "sit", RH = { 88, 4 }, LH = { 88, 4 }, RK = 88, LK = 88 }, { RS = { 54, -14 }, RE = 96, LS = { 40, -6 }, LE = 70, W = { 8 }, N = { 4 } }), face = "worried", look = V(2556.4, 4.5, 0.5), talk = true,
 			reach = { { "R", -1, 99, spoonB } },
-			keys = { { 0.75, face = "stern", part = { W = { 2 }, N = { 0 } }, dur = 0.35 }, { 1.85, face = "worried", look = V(2555.6, 3, 1) } } },
+			keys = { { 0.75, face = "stern", part = { W = { 2 }, N = { 0 } }, dur = 0.35 }, { 1.85, face = "worried", look = V(2556.4, 4, 1) } } },
 		{ who = "Mother101", at = { 2558.3, 0, 0.6, -38 }, seat = 1.5, hide = { -1, 2.3 }, pose = SOUPB, face = "worried", hold = { L = "Spoon101" }, look = V(2554, 4.4, 2), keys = { { 2.42, look = V(2556.4, 2.6, 2.4), part = { W = { 13 }, LS = { 26, -2 }, LE = 72 }, soft = true, dur = 0.5 } } },
 		
 		{ who = "Tavi", at = { 2555.6, 0, -2.2, 0 }, seat = 1.5, pose = "sit_desk", face = "worried", look = V(2553, 4.4, 2), keys = { { 1.5, face = "sad" }, { 2.5, look = { -6, 14 }, part = { W = { 14 } }, soft = true, dur = 0.5 } } },
@@ -335,7 +342,7 @@ scene[32] = { look = "office", len = 3.1, lamp = 1.2, tone = COOLB, sets = { "10
 		mesh.MeshType, mesh.Scale, mesh.Parent = Enum.MeshType.Sphere, V(3, 4.3, 1.5), soup
 		return function(t)
 			s(t)
-			local h, bowl = api.hand(1, "R").Position, spoonB(t) + V(-0.1, 0.55, -1.15)
+			local h, bowl = api.hand(1, "R").Position, spoonB(t) + V(-0.1, 0.55, -0.9)
 			local y = (bowl - h).Unit
 			local x = y:Cross(V(0, 1, 0)).Unit
 			local at = CFrame.fromMatrix(h, x, y, x:Cross(y))
