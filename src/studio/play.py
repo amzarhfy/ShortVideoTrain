@@ -111,10 +111,16 @@ def install(s, jobs):
 for _, o in RS:GetChildren() do if o.Name == {lua(name)} or o.Name:match("Tmp$") then o:Destroy() end end
 local m = Instance.new("ModuleScript") m.Name = {lua(name)} m.Source = {lua(src)} m.Parent = RS""")
     luau(s, f"""local RS, SS = game:GetService("ReplicatedStorage"), game:GetService("ServerStorage")
-for _, n in {{"Cast", "Props", "Sets"}} do
+for _, n in {{"Cast", "Props", "Sets"}} do -- Play can't see ServerStorage, so it gets copies; stills read ServerStorage itself
 	if RS:FindFirstChild(n) then RS[n]:Destroy() end
-	if SS:FindFirstChild(n) then SS[n]:Clone().Parent = RS end
+	if {lua(bool(jobs) or EPISODE != "101")} and SS:FindFirstChild(n) then
+		local f = Instance.new("Folder")
+		f.Name = n
+		for _, m in SS[n]:GetChildren() do if {lua(EPISODE != "101")} or RS.Scene.Source:find(m.Name, 1, true) or m.Name == "Nell" or m.Name == "Tavi" then m:Clone().Parent = f end end
+		f.Parent = RS
+	end
 end
+game:GetService("ChangeHistoryService"):ResetWaypoints() -- the undo history once grew to 7 GB
 local sps = game:GetService("StarterPlayer").StarterPlayerScripts
 if sps:FindFirstChild("Director") then sps.Director:Destroy() end
 local d = Instance.new("LocalScript") d.Name = "Director" d.Source = {lua(DIRECTOR)} d.Parent = sps
@@ -145,6 +151,7 @@ return game:GetService("HttpService"):JSONEncode({ e.X, e.Y, e.Z, l.X, l.Y, l.Z 
 AFTER = """for _, n in {"Actors", "Sets"} do local f = workspace:FindFirstChild(n) if f then f:Destroy() end end
 for _, a in workspace.Terrain:GetChildren() do if a:IsA("Attachment") and a.Name == "Hold" then a:Destroy() end end
 if workspace.CurrentCamera:FindFirstChild("Tone") then workspace.CurrentCamera.Tone:Destroy() end
+game:GetService("ChangeHistoryService"):ResetWaypoints()
 workspace.CurrentCamera.FieldOfView = 70"""
 
 
