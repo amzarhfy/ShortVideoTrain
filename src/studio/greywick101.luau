@@ -406,7 +406,7 @@ local function nellRoom(set)
 		P(m, V(0.6, 0.2, 4.2), -7.4, 1.86, -4.72, CREAM, M.Fabric) -- the turned-back edge
 	end)
 	named(set, "BlanketOver", -7.6, 1.7, -4.6, function(m)
-		blob(m, V(5.8, 8, 4.2), -7.6, 1.7, -4.6, LILAC, M.Fabric)
+		blob(m, V(5.8, 6.2, 4), -7.6, 2.6, -4.6, LILAC, M.Fabric)
 		for i = 0, 15 do -- the hem lies in folds on the mattress
 			local a = rad(i * 22.5)
 			blob(m, V(1.5, 0.8 + 0.3 * (i % 2), 1.3), -7.6 + math.cos(a) * 2.7, 1.9, -4.6 + math.sin(a) * 1.85, if i % 2 == 0 then LILAC else rgb(178, 156, 222), M.Fabric, 0, -i * 22.5, 0)
@@ -414,9 +414,9 @@ local function nellRoom(set)
 		for i, c in { YELLOW, CREAM, CORAL, rgb(150, 196, 200), CREAM, YELLOW, CORAL } do -- patches
 			local yaw, up = rad(-70 + i * 21), rad(12 + (i * 37 % 60))
 			local d = V(math.sin(yaw) * math.cos(up), math.sin(up), math.cos(yaw) * math.cos(up))
-			local pos = V(-7.6, 1.7, -4.6) + V(d.X * 2.88, d.Y * 3.98, d.Z * 2.08)
-			local nrm = V(d.X / 2.88, d.Y / 3.98, d.Z / 2.08).Unit
-			local p = P(m, V(0.8, 0.8, 0.12), 0, 0, 0, c, M.Fabric)
+			local pos = V(-7.6, 2.6, -4.6) + V(d.X * 2.86, d.Y * 3.06, d.Z * 1.96)
+			local nrm = V(d.X / 2.9, d.Y / 3.1, d.Z / 2).Unit
+			local p = P(m, V(0.66, 0.66, 0.1), 0, 0, 0, c, M.Fabric)
 			p.CFrame = O * CFrame.lookAt(pos, pos + nrm) * A(0, 0, rad(i * 20))
 		end
 	end, true)
@@ -475,7 +475,7 @@ local function nellRoom(set)
 		blob(m, V(2, 1.8, 2), -5, 9, 2.2, rgb(226, 130, 66), M.Neon)
 		for i = -2, 2 do local d = 2.04 * math.sqrt(1 - (i * 0.36 / 0.92) ^ 2) can(m, d, 0.04, -5, 8.98 + i * 0.36, 2.2, rgb(236, 176, 120)) end
 		for _, p in m:GetChildren() do p.CastShadow = false end
-		light(m, -5, 7.6, 2.2, rgb(255, 206, 150), 17, 0.7, true)
+		light(m, -4.2, 6.8, 4.6, rgb(255, 210, 160), 17, 0.75, true) -- forward of the lantern, so that it lights faces
 	end)
 	task.wait()
 

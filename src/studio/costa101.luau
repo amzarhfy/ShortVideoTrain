@@ -811,7 +811,7 @@ end
 ---------------------------------------------------------------- 101_Exam: the front row stands at z 2, the camera at z 8
 local function exam()
 	rng, O, root = Random.new(33), C(2450, 0, 0), Instance.new("Model")
-	local WALL, GREEN, TRIM, WOOD = rgb(255, 240, 210), rgb(116, 176, 160), rgb(250, 250, 240), rgb(214, 154, 100)
+	local WALL, GREEN, TRIM, WOOD = rgb(250, 244, 230), rgb(116, 176, 160), rgb(250, 250, 240), rgb(214, 154, 100)
 	local BACK, FRONT = -26, 19
 	section("Hall", function(m)
 		for i = 0, 29 do P(m, V(24, 0.3, 1.48), 0, -0.15, BACK + 0.75 + i * 1.5, WOOD:Lerp(rgb(196, 134, 84), rnd(0, 1)), M.Wood) end
@@ -914,12 +914,12 @@ local function exam()
 		local one = gui(P(m, V(1, 0.7, 0.04), 0, 0.45, 6.02, rgb(214, 74, 78)), nil, 80)
 		text(one, 40, 28, 60, 56, "1", rgb(255, 232, 160))
 		P(m, V(2.2, 0.05, 8), 0, 0.03, 10, rgb(214, 74, 78), M.Fabric)
-		local b = gui(P(m, V(7, 1.5, 0.08), 0, 8.3, 2.6, rgb(255, 250, 236)), nil, 60)
-		box(b, 210, 45, 420, 90, rgb(244, 132, 106))
-		box(b, 210, 45, 404, 74, rgb(255, 250, 236), 6)
-		text(b, 180, 34, 330, 46, "STUDENT OF THE YEAR", rgb(206, 84, 72))
-		text(b, 206, 68, 200, 22, "once again", INK)
-		for s = -1, 1, 2 do bar(m, V(s * 3.3, 9, 2.6), V(s * 4.5, 14.2, 2.6), 0.05, TRIM) end
+		local b = gui(P(m, V(5, 1.7, 0.08), 0, 8.4, 2.6, rgb(255, 250, 236)), nil, 60)
+		box(b, 150, 51, 300, 102, rgb(244, 132, 106))
+		box(b, 150, 51, 284, 86, rgb(255, 250, 236), 6)
+		text(b, 150, 36, 262, 40, "STUDENT OF THE YEAR", rgb(206, 84, 72))
+		text(b, 150, 72, 200, 24, "once again", INK)
+		for s = -1, 1, 2 do bar(m, V(s * 2.4, 9.2, 2.6), V(s * 3.4, 14.2, 2.6), 0.05, TRIM) end
 	end))
 	return finish("101_Exam", { "Clock", "HourHand", "MinuteHand", "Desk1_2", "Desk6_4", "Prize", "RoomLight" })
 end

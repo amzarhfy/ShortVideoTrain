@@ -1004,6 +1004,7 @@ local function draw(part, name, o)
 	z = 0
 	local g = Instance.new("SurfaceGui")
 	g.Name, g.Face, g.SizingMode, g.CanvasSize, g.LightInfluence, g.ZIndexBehavior = NAME, Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.FixedSize, V2(W, H), 0, Enum.ZIndexBehavior.Sibling
+	g.ClipsDescendants = true
 	g.Brightness = 1.35 * 2 ^ (-0.79 * game:GetService("Lighting").ExposureCompensation) * (o.bright or 1) -- the same white by day and by night
 	if people then
 		g.Archivable, g.ResetOnSpawn, g.Adornee, g.Parent = false, false, part, home()
