@@ -364,7 +364,7 @@ CAST.Father101 = {
 	iris = rgb(150, 98, 52), browColor = rgb(112, 108, 112), browThick = 44, browY = 34,
 	eyeSize = 0.68, eyeX = -8, tired = true, plain = true, mouthY = 82, age = 2, blush = 0.5, bare = true,
 	faces = ELDER,
-	extra = function(m) fit(m, "Accessory (Father Jean", V3(0, -0.2, 0.12), V3(1.2, 1.25, 1.2)) end, -- this mesh looks the other way
+	extra = function(m) fit(m, "Accessory (Father Jean", V3(0, -0.2, 0.05), V3(1.2, 1.25, 1.2)) end, -- this mesh looks the other way
 }
 CAST.Mother101 = {
 	build = { 1.1, 0.86, 0.9 },
@@ -439,22 +439,24 @@ extra(8, { -- young woman, ginger, pink argyle vest
 })
 
 -- Nell again with one thing changed.
-local function nell(name, wear, extraFn)
+local function nell(name, wear, extraFn, faces)
 	local o = table.clone(CAST.Nell)
 	o.wear, o.extra, o.bare = wear, extraFn, name ~= "NellWinter"
+	o.faces = faces or o.faces
 	CAST[name] = o
 end
 local NECK, TOP, FRINGE = CAST.Nell.wear[1], CAST.Nell.wear[2], CAST.Nell.wear[3]
 nell("NellTowel", { { 113601411226442, A.Hat } }, function(m)
 	waistband(m, CAST.Nell.legs)
 	fit(m, "Accessory (towel", V3(0, 0.05, 0), V3(1.02, 1.05, 1.02))
-end)
+end, { "neutral", "smile", "happy", "shy", "shocked" })
 nell("NellFringe", { NECK, TOP, { 81663202728233, A.Hat } }, function(m)
 	waistband(m, CAST.Nell.legs)
 	fit(m, "16", V3(0, 0, -0.1), V3(1.05, 1.02, 0.96)) -- both moved back until their own fringe is inside the head
 	fit(m, "Accessory (a)", V3(0.33, 0.24, 0), V3(1, 1.06, 1.12))
-	fit(m, "Accessory (Short Chop", V3(0.06, 0.1, 0.07), V3(1.5, 1.05, 1.1), 9)
-end)
+	fit(m, "Accessory (Short Chop", V3(0.06, 0.1, 0.07), V3(1.5, 1.05, 1.5), 9)
+	add(m.Head, V3(1.19, 0.26, 0.6), CF(0, 0.39, -0.288), rgb(98, 58, 40), "HairRoots") -- or the temples are bald
+end, { "neutral", "smile", "happy", "shy", "shocked", "sad", "worried" })
 nell("NellWinter", { NECK, TOP, FRINGE, { 8091936595, A.Neck }, { 98989254340993, A.Hat } }, function(m)
 	CAST.Nell.extra(m)
 end)

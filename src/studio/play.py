@@ -4,9 +4,10 @@ python src/studio/play.py still 1:0.8 9:0.5            photos of shot 1 at 0.8 s
 python src/studio/play.py film 1-6 renders/out.mp4     plays shots 1 to 6 and records them, trimmed to start exactly on shot 1
                                                        (a number after the file name = seconds to settle first, default 4)
 Shot lengths and mouth movement come from the episode's timeline.json when it exists. EPISODE=005 picks the episode, as in
-src/audio/voices.py; its shots are in scene005.luau.
+src/audio/voices.py; its shots are in scene005.luau. PART=A reads scene101A.luau, a part of the film that is still being staged.
 """
 import json
+import os
 import subprocess
 import sys
 import time
@@ -24,7 +25,7 @@ def slow(jobs):
     return min(SLOW, 28 / (jobs[-1]["stop"] - jobs[0]["start"])) if jobs else SLOW
 
 
-LOCAL = {"Stage": "stage101.luau" if EPISODE == "101" else "stage.luau", "Scene": "scene.luau" if EPISODE == "004" else f"scene{EPISODE}.luau", "Face": "face.luau"}
+LOCAL = {"Stage": "stage101.luau" if EPISODE == "101" else "stage.luau", "Scene": "scene.luau" if EPISODE == "004" else f"scene{EPISODE}{os.environ.get('PART', '')}.luau", "Face": "face.luau"}
 DIRECTOR = """
 local RS, run = game:GetService("ReplicatedStorage"), game:GetService("RunService")
 pcall(function() game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All, false) end)
@@ -150,11 +151,11 @@ def still(s, picks):
     for pick in picks:
         n, _, t = pick.partition(":")
         length = next((j["stop"] - j["start"] for j in job(int(n), int(n))), 2.0)
-        with CameraLock():
-            e = json.loads(luau(s, STILL % (int(n), float(t or 0.5), length)))
-            show(s.call("screen_capture", {"datamodel_type": "Edit", "capture_id": "still",
-                                           "camera_position": e[:3], "look_at_position": e[3:]}), ("" if EPISODE == "004" else f"{EPISODE}-") + f"shot{int(n):02d}" + (f"_{t}" if EPISODE == "101" else ""))
-            luau(s, AFTER)
+        CameraLock.path.touch()  # a lock older than 60 s counts as abandoned
+        e = json.loads(luau(s, STILL % (int(n), float(t or 0.5), length)))
+        show(s.call("screen_capture", {"datamodel_type": "Edit", "capture_id": "still",
+                                       "camera_position": e[:3], "look_at_position": e[3:]}), ("" if EPISODE == "004" else f"{EPISODE}-") + f"shot{int(n):02d}" + (f"_{t}" if EPISODE == "101" else ""))
+        luau(s, AFTER)
 
 
 def film(s, jobs, out, settle=4):
@@ -201,7 +202,7 @@ def slate_end(raw):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     if sys.argv[1] == "still":
-        with Studio() as st:
+        with Studio() as st, CameraLock():  # from the install to the last photo, so nobody swaps the scene in between
             install(st, [])
             still(st, sys.argv[2:])
     else:
