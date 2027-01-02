@@ -1,70 +1,76 @@
 # 101: See you tomorrow
 
-One video, about 110 seconds (an estimate until the voices exist). A funny, gentle love story between two adults who meet online and live an ocean apart. It starts quick and dry, goes quiet in the middle, and ends warm.
+One video, about 140 seconds (an estimate until the voices exist). A funny, gentle love story between two adults who meet online, live an ocean apart, and grow closer one step at a time: words, voices, faces, video calls. They never meet. On New Year's Eve they watch the fireworks together on a call, at the same midnight.
 
-**The line that comes back:** "See you tomorrow." First it's how they end a call. Then it's all he can say when things look hopeless. At midnight on New Year's Eve it finally comes true.
+**The line that comes back:** "See you tomorrow." First it's how every night ends. Then it's what Tavi says even though he's scared. At midnight it comes true.
 
 **The picture that comes back:** the potato in sunglasses.
 
-**Who speaks:** NELL tells it and is in most of it. TAVI speaks only in their messages and calls, and on the hill. NELL'S FATHER has two lines. There is no outside narrator, so nothing has to be recorded by hand.
+**Who speaks:** the NARRATOR (the same deep voice as Parts 1 to 3, but warmer) tells most of it. NELL, TAVI and his FATHER have only a few short lines.
 
 **People (new, original)**
 
-- NELL, 22: two low buns, round glasses, big lilac jumper, yellow rain boots. Sells umbrellas.
-- TAVI, 23: curly black hair, open coral shirt, sandals. Fixes boats. Shy, bad with words.
-- Her father (grey moustache, soup spoon) and mother (green apron).
+- NELL, 22: two low buns, round glasses, big lilac jumper, yellow rain boots. She writes first.
+- TAVI, 23: curly black hair, open coral shirt, sandals. Paints boats, all of them grey, until she writes to him; from then on his world slowly gets its colour back. Shy, bad with words, and unsure, because marrying a foreigner is rare where he lives and people find it strange.
+- His father (grey moustache, soup spoon) and mother (sun hat).
 
-**Places (all made up):** Greywick, where it always rains, and Costa Lume, where it never does. The app is called Gullmail.
+**Places (all made up):** Greywick, where it always rains, and Costa Lume, where it never does. Both are in the same time zone. The app is called Gullmail.
 
-**Music and sound (suggested):** light plucked strings and piano at the start; only a few piano notes and the sea in part 4; a warm, growing tune from part 5; fireworks, a far clock and soft strings at the end. Rain on her side, waves and gulls on his, all the way through.
+**Music and sound (suggested):** light plucked strings and piano at the start; only a few piano notes and the sea in part 3; a warm, growing tune from part 4; fireworks, two clocks and soft strings at the end. Rain on her side, waves on his.
 
-**Not in it:** blood, balloons, red thread, villains. The parents are worried, not cruel.
+**Not in it:** blood, balloons, red thread, villains. His father is worried, not cruel.
 
-**Left open for more:** he hasn't met her parents in person yet.
+**Left open for more:** the day they meet.
 
-Lines marked *(voice)* are heard while the mouth stays shut: her storytelling and their text messages.
+Lines marked *(voice)* are text or voice messages: heard while the mouth stays shut.
 
 ---
 
 ## 1. The potato (quick, dry, funny)
 
-NELL *(voice)*: I fell in love with a potato.
+NARRATOR: She fell in love with a potato.
 > Dark room, rain on the window; Nell's face lit by her phone, and in her glasses the reflection of a potato wearing sunglasses.
 
-NELL *(voice)*: Let me explain.
-> She looks up, straight at us.
-
-NELL *(voice)*: I live in Greywick. It rains. That's the news.
+NARRATOR: Nell lives in Greywick. It rains there. That's the news.
 > Her view: wet grey roofs all the way to the edge of the world, rain running down the glass, yellow boots drying on the sill.
 
-NELL *(voice)*: So I joined Gullmail, to meet a stranger.
+NARRATOR: One night she joined Gullmail, to talk to a stranger.
 > On her bed, under a blanket, she opens an app with a little white gull on it.
 
-NELL *(voice)*: Everyone was showing off.
+NARRATOR: Everybody was showing off.
 > Profile pictures swipe past: a flexed arm, a sports car, a man holding a very big fish, a man holding a bigger fish.
 
-NELL *(voice)*: Except him.
+NARRATOR: Except him.
 > The swiping stops on a potato in sunglasses.
 
-## 2. Hello (two worlds, side by side)
+NARRATOR: Behind the potato was Tavi. He painted boats. All of them grey.
+> Costa Lume with the colour drained out: grey sky, flat sea, a row of grey boats; Tavi paints one more, shoulders down, no expression at all.
+
+NARRATOR: Same soup. Same chair. Every day, the same day.
+> Three matching frames: soup, chair, grey paint; only the clock moves.
+
+NARRATOR: Until she wrote first.
+> She cracks her knuckles, then types with one finger.
 
 NELL *(voice)*: Hello. Why are you a potato?
-> She types, one finger ready over the block button.
+> She presses send and hides behind her pillow.
 
 TAVI *(voice)*: It's my best angle.
-> A blaze of sunlight: Costa Lume, blue sea, a small boat half painted. Tavi, barefoot on the porch, types and winces at his own joke.
+> His phone lights up, the first warm colour we have seen there; behind him the lanterns come on and the stars come out. He types and winces at his own joke.
 
-NELL *(voice)*: Then he disappeared for a whole day.
-> The phone lies face up on the pillow; the light in the window goes from day to night.
+NARRATOR: It was his first joke in a year.
+> The corner of his mouth moves; he touches it, as if checking what it is.
 
-NELL *(voice)*: I wasn't angry. I only checked forty times.
+NARRATOR: Then he disappeared for a whole day.
+> The phone lies face up on the pillow; the light in the window goes from night to day to night.
+
+NARRATOR: She wasn't angry. She only checked forty times.
 > She pokes the phone with a pencil.
 
-NELL *(voice)*: He came back with clouds. He was bad with words.
-> Photo after photo of clouds over the sea; the last one is shaped like a potato.
+## 2. Closer (words, then voices, then faces)
 
-NELL *(voice)*: And my face started smiling without asking me.
-> She catches her smile in the dark window and covers it with her sleeve.
+NARRATOR: He came back with pictures of clouds. He wasn't good with words.
+> Photo after photo of clouds over the sea; the last one is shaped like a potato.
 
 NELL *(voice)*: Sorry. I talk too much.
 > A wall of her own messages on the screen; she pulls the blanket over her head.
@@ -72,71 +78,99 @@ NELL *(voice)*: Sorry. I talk too much.
 TAVI *(voice)*: Keep going.
 > He has put the paintbrush down to read all of it.
 
-## 3. See you tomorrow
+NARRATOR: The next boat he painted was yellow.
+> Bright morning, blue sea; one yellow boat in a long row of grey ones, and Tavi humming.
 
-NELL *(voice)*: His morning was my night. So we never said goodbye. We said,
-> Her room and his porch stand side by side with one wall between them: moon on her side, sun on his. They sit back to back against it, and lift their phones at the same moment.
+NARRATOR: There was an ocean between them. But their clocks said the same time.
+> Her room and his porch stand side by side with one wall between them, rain on her side, stars on his. They sit back to back against it; the same clock hangs on both sides.
 
-TAVI: See you tomorrow.
-> He says it out loud, on a call, and waves at a phone.
+NARRATOR: So every night ended the same way.
+> Both lift their phones at the same moment.
 
-## 4. The problem with tomorrow (the music thins out)
+NELL *(voice)*: See you tomorrow.
+> She types it, smiling; his side of the wall lights up.
 
-NELL *(voice)*: But tomorrow was an ocean away.
-> The wall between them slides apart; dark sea fills the gap and keeps growing.
+NARRATOR: Then one night, he sent his voice.
+> A small sound wave appears on her screen; she sits up straight.
 
-NELL *(voice)*: We could afford the suitcase.
-> Coins in a row on the blanket beside an empty suitcase.
+TAVI *(voice)*: Um. Hi. It's me.
+> She listens with both hands round the phone.
 
-NELL *(voice)*: Both our families had one question.
-> Dinner; steam from the soup, three bowls, nobody eating.
+NARRATOR: Four seconds. She played it all week.
+> Brushing her teeth, tying her boots, lying in the dark: always the phone at her ear.
+
+NARRATOR: Then, a photo. He was not a potato.
+> The picture loads slowly from the top: curly hair, kind eyes, a very nervous smile.
+
+NARRATOR: She sent hers. He forgot how to type.
+> He stares at the screen; the paintbrush in his hand drips on his foot.
+
+NARRATOR: And then, they called.
+> Two faces, two screens; they both wave at the same time, then both stop, then both wave again.
+
+NARRATOR: They didn't say much. It took three hours.
+> Both asleep, the phones still on, each screen showing the other one asleep.
+
+## 3. The hard part (the music thins out)
+
+NARRATOR: But where Tavi lived, nobody married a foreigner.
+> A wall of wedding photos, couple after couple in the same two hats; Tavi looks at one empty nail.
+
+NARRATOR: He said her name at dinner. Once.
+> Steam from the soup, three bowls, nobody eating.
 
 FATHER: A foreigner?
-> His spoon stops halfway to his moustache; her mother looks at the table.
+> His spoon stops halfway to his moustache; the mother looks at the table.
 
-NELL: What if it never works?
-> On a call, in the dark, the phone against her cheek.
+NARRATOR: And a ticket cost more than both of them had.
+> A few coins on her blanket, a few coins on his step; between them, the wall has become dark sea.
 
-TAVI: Then... see you tomorrow.
-> He has no good words, so he uses the ones he has.
+NARRATOR: For three nights, he typed something, and deleted it.
+> His face lit, dark, lit, dark.
 
-## 5. Work (the music comes back)
+TAVI: Here, people would think we're strange.
+> On a video call; he can't look at the screen.
 
-NELL *(voice)*: So he fixed boats, and I sold umbrellas.
-> Left and right, in step: he hammers, she opens an umbrella; a jar of coins fills up on each side.
+NELL: You were a potato. I like strange.
+> On the call; she doesn't laugh until he does.
 
-NELL *(voice)*: He even learned my mother's language.
-> A tablet leans on the soup pot; on it, Tavi with his hair combed flat. Her parents sit very straight.
+NARRATOR: He was still scared. But he said it anyway.
+> He wipes his eyes with the back of his painted hand and looks straight at her.
 
-TAVI: Good evening. You are a beautiful chicken.
-> On the tablet, very formal, a small bow.
+TAVI: See you tomorrow.
+> A small, real smile; blue paint on his cheek.
 
-> Nobody moves. Then the father's moustache shakes, and he laughs until he has to hold the table; the mother is already laughing.
+## 4. Every tomorrow (the music comes back)
 
-FATHER: Is he eating enough?
-> He wipes his eyes and pretends he wasn't laughing.
+NARRATOR: And he did. Every single tomorrow.
+> Day after day across the wall: the same noodles for dinner, a haircut each has to approve, two jars of coins slowly filling up.
 
-NELL *(voice)*: In my family, that means yes.
-> Nell, hands over her mouth, eyes shining.
+NARRATOR: One evening, his father walked past the screen. He stopped.
+> The father leans in, far too close to the phone, spoon in hand; Nell sits up very straight.
 
-## 6. New Year's Eve
+FATHER: Is she eating enough?
+> He frowns at Nell, then at Tavi, then walks off.
 
-NELL *(voice)*: New Year's Eve. No rain.
-> A bench on a hill above Greywick, stars, the town's small lights below; Nell sits alone, far too early.
+NARRATOR: In that house, that's almost a yes.
+> Tavi and the tiny Nell on the screen stare at each other, mouths open.
 
-> Footsteps in the grass. She turns. Tavi, in a winter coat far too big for him, holds out a real potato in tiny sunglasses.
+## 5. New Year's Eve
 
-NELL: You look just like your picture.
-> She laughs, and her eyes fill.
+NARRATOR: New Year's Eve. They had still never met.
+> Nell's roof above Greywick, a bench, the town's small lights, and for once no rain; she sits down with her phone.
 
-> He sits down. A careful gap between them. She moves over, and the gap is gone. Her head on his shoulder.
+NARRATOR: So she took him up to the roof. And he took her down to the sea.
+> Tavi sets his phone on a bench by the water, so that Nell can see; on her bench, she does the same. Beside her sits a real potato in tiny sunglasses.
 
-> Far below, the town clock strikes twelve; the first firework opens gold over the roofs and lights both faces.
+NARRATOR: Two countries. One midnight.
+> The two benches seen side by side, roof on the left, sea on the right, a dark gap between them; a clock on each side reaches twelve.
+
+> The first firework opens over Greywick and over Costa Lume at the same second; gold light on both faces.
 
 TAVI: It's tomorrow.
-> He isn't watching the fireworks; he's looking at her.
+> He isn't watching the fireworks; he's looking at her on the screen.
 
 NELL: I see you.
 > She looks back at him, colours moving across her glasses.
 
-> The two of them from behind, leaning together, the potato between them in its sunglasses, the whole sky full of fireworks.
+> From behind: the gap between the two places is gone and the two benches have become one. They seem to sit together, the potato between them, under one sky full of fireworks.
