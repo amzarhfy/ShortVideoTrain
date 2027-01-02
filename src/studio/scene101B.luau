@@ -60,11 +60,25 @@ local function lightB(folder, at, color, bright, range)
 	return l
 end
 local function coralB(api) for _, p in api.set("101_Phone").Case:GetDescendants() do if p:IsA("BasePart") then p.Color = rgbB(255, 122, 100) end end end
-local function glassesB(model) -- moves Tavi's glasses: f(up, forward, pitch, roll)
-	local w = model.MeshPartAccessory.Handle.AccessoryWeld
-	local home = w.C1
-	local c = (home * w.C0:Inverse()).Position
-	return function(up, out, pitch, roll) w.C1 = CFB(c + V(0, up, -out)) * AB(radB(pitch), 0, radB(roll)) * CFB(-c) * home end
+local function glassesB(folder, model, api) -- Tavi's glasses in our own hands: f(up, forward, pitch, roll)
+	local real = model.MeshPartAccessory.Handle
+	local pin = real:FindFirstChildWhichIsA("Attachment")
+	local home = model.Head:FindFirstChild(pin.Name).CFrame * pin.CFrame:Inverse()
+	local mine = real:Clone()
+	for _, d in mine:GetDescendants() do if d:IsA("JointInstance") or d:IsA("WeldConstraint") then d:Destroy() end end
+	mine.Anchored, mine.CanCollide, mine.Parent, real.Transparency = true, false, folder, 1
+	local c = home.Position
+	return function(up, out, pitch, roll) mine.CFrame = api.head(1) * CFB(c + V(0, up, -out)) * AB(radB(pitch), 0, radB(roll)) * CFB(-c) * home end
+end
+local function pigB(i, x) -- where the piggy bank is: over the head, then down on the floor
+	return function(t, api)
+		local u = math.clamp((t - 0.06) / 0.18, 0, 1) ^ 1.6
+		return (api.head(i).Position + V(0, 1.45, 0.25)):Lerp(V(x, 1.5, 1.9), u)
+	end
+end
+local function palmB(i, x, side) -- and the two hands on it
+	local pig, yaw = pigB(i, x), if i == 1 then 16 else -16
+	return function(t, api) return pig(t, api) + AB(0, radB(yaw), 0) * V(side * 0.75, 0.3, 0) end
 end
 local function eyeB(i, x, y, z) return function(_, api) return api.head(i) * V(x, y, z) end end -- a point in front of somebody's face
 
@@ -319,19 +333,20 @@ scene[32] = { look = "office", len = 3.1, lamp = 1.2, tone = COOLB, sets = { "10
 	end }
 
 scene[33] = { look = "cosy", len = 2, lamp = 1.2, tone = COOLB, sets = BOTHB,
-	cam = { { 0, V(2900, 4.2, 14), V(2900, 3.2, 0), 44 }, { 0.42, V(2900, 3.9, 14.4), V(2900, 2.7, 0), 44, ease = "in" }, { 2, V(2900, 6.4, 27), V(2900, 4.2, 0), 44, ease = "out" } },
+	cam = { { 0, V(2900, 4.4, 18), V(2900, 3.6, 0), 44 }, { 0.45, V(2900, 4, 17.4), V(2900, 2.7, 0), 44, ease = "in" }, { 2, V(2900, 5.6, 25.5), V(2900, 3.9, 0), 44 } },
 	actors = {
-		{ who = "Nell", at = { 2897.2, 0, 0, 16 }, pose = { RS = { 158, -8 }, RE = 30, LS = { 158, -8 }, LE = 30, N = { -8 }, W = { -8 } }, face = "worried", hold = { R = { "PiggyBank101", from = 0, to = 0.24 } },
-			keys = { { 0.1, pose = { RS = { 62, -8 }, RE = 20, LS = { 62, -8 }, LE = 20, W = { 30 }, N = { 6 }, y = -0.7 }, dur = 0.22 }, { 0.75, pose = { RS = { 30, 0 }, RE = 40, LS = { 30, 0 }, LE = 40, W = { 18 }, N = { 16 }, y = -0.5 }, face = "sad", soft = true }, { 1.2, pose = "droop", look = { 40, 4 }, soft = true, dur = 0.6 } } },
-		{ who = "Tavi", at = { 2902.8, 0, 0, -16 }, pose = { RS = { 158, -8 }, RE = 30, LS = { 158, -8 }, LE = 30, N = { -8 }, W = { -8 } }, face = "worried", hold = { L = { "PiggyBank101", from = 0, to = 0.24 } },
-			keys = { { 0.1, pose = { RS = { 62, -8 }, RE = 20, LS = { 62, -8 }, LE = 20, W = { 30 }, N = { 6 }, y = -0.7 }, dur = 0.22 }, { 0.75, pose = { RS = { 30, 0 }, RE = 40, LS = { 30, 0 }, LE = 40, W = { 18 }, N = { 16 }, y = -0.5 }, face = "sad", soft = true }, { 1.2, pose = "droop", look = { -40, 4 }, soft = true, dur = 0.6 } } },
+		{ who = "Nell", at = { 2897.2, 0, 0, 16 }, pose = { RS = { 158, -8 }, RE = 30, LS = { 158, -8 }, LE = 30, N = { -8 }, W = { -8 } }, face = "worried", reach = { { "R", -1, 0.26, palmB(1, 2896.9, -1) }, { "L", -1, 0.26, palmB(1, 2896.9, 1) } }, moves = { { 1.0, 1.6, { 2896.45, 0, -0.3, 22 }, gait = "walk" } },
+			keys = { { 0.1, pose = { RS = { 62, -8 }, RE = 20, LS = { 62, -8 }, LE = 20, W = { 30 }, N = { 6 }, y = -0.7 }, dur = 0.22 }, { 0.75, pose = { RS = { 30, 0 }, RE = 40, LS = { 30, 0 }, LE = 40, W = { 18 }, N = { 16 }, y = -0.5 }, face = "sad", soft = true }, { 1.2, pose = "droop", look = { 16, 2 }, soft = true, dur = 0.6 } } },
+		{ who = "Tavi", at = { 2902.8, 0, 0, -16 }, pose = { RS = { 158, -8 }, RE = 30, LS = { 158, -8 }, LE = 30, N = { -8 }, W = { -8 } }, face = "worried", reach = { { "R", -1, 0.26, palmB(2, 2903.1, -1) }, { "L", -1, 0.26, palmB(2, 2903.1, 1) } }, moves = { { 1.05, 1.65, { 2903.55, 0, -0.3, -22 }, gait = "walk" } },
+			keys = { { 0.1, pose = { RS = { 62, -8 }, RE = 20, LS = { 62, -8 }, LE = 20, W = { 30 }, N = { 6 }, y = -0.7 }, dur = 0.22 }, { 0.75, pose = { RS = { 30, 0 }, RE = 40, LS = { 30, 0 }, LE = 40, W = { 18 }, N = { 16 }, y = -0.5 }, face = "sad", soft = true }, { 1.2, pose = "droop", look = { -16, 2 }, soft = true, dur = 0.6 } } },
 	},
 	fx = function(f, _, api)
 		local n, p, m = nellB(api), porchB(api, true, true)
 		local wall = api.set("101_Wall")
+		local sill = sillB(f)
 		local sides = {}
-		for s, x in { [-1] = 2897.5, [1] = 2902.5 } do
-			local o = { s = s, x = x, broken = api.prop("PiggyBroken101"), coins = {}, puff = api.fx("puff", { at = V(x, 0.2, 2.2), when = 0.28, size = 1.6, color = rgbB(255, 210, 218) }) }
+		for s, x in { [-1] = 2896.9, [1] = 2903.1 } do
+			local o = { s = s, x = x, pig = api.prop("PiggyBank101"), at = pigB(if s < 0 then 1 else 2, x), broken = api.prop("PiggyBroken101"), coins = {}, puff = api.fx("puff", { at = V(x, 0.2, 2.2), when = 0.28, size = 1.6, color = rgbB(255, 210, 218) }) }
 			for _, d in o.broken:GetDescendants() do if d.Name:match("^Coin") then d.Transparency = 1 end end
 			for i = 1, 3 do
 				local c = {}
@@ -349,8 +364,11 @@ scene[33] = { look = "cosy", len = 2, lamp = 1.2, tone = COOLB, sets = BOTHB,
 			local width = 3 * api.ease(t, 0.4, 1.7)
 			m.darkSea(width, t)
 			api.show(wall, width < 0.7)
+			sill.Transparency = if width < 0.7 then 0 else 1
 			for _, o in sides do
 				o.puff(t)
+				local c = o.at(t, api)
+				o.pig:PivotTo(CFB(c.X, if t < 0.28 then c.Y - 0.5 - 1.1 * api.ease(t, 0.22, 0.29) else -40, c.Z) * AB(0, math.pi + radB(-16 * o.s), 0))
 				o.broken:PivotTo(CFB(o.x, if t >= 0.28 then 0.03 else -40, 2.2) * AB(0, math.pi, 0))
 				for i, c in o.coins do -- each rolls away towards us, slows down and tips over
 					local u = math.clamp((t - 0.3) / (0.75 + i * 0.2), 0, 1)
@@ -366,7 +384,7 @@ scene[33] = { look = "cosy", len = 2, lamp = 1.2, tone = COOLB, sets = BOTHB,
 	end }
 
 scene[34] = { look = "cosy", len = 3.5, lamp = 0.45, tone = COOLB, sets = { "101_Phone", "101_Porch", "101_Wall" }, -- what he types, then what it does to him
-	cam = { { 0, V(2650, 4.6, 15), V(2650, 4.3, 0), 40 }, { 1.4, V(2650, 4.6, 13.8), V(2650, 4.4, 0), 40, ease = "linear" }, { 1.401, V(2907.4, 4.3, 4.6), V(2908.3, 4.25, -1), 40, cut = true }, { 3.5, V(2907.5, 4.3, 4.1), V(2908.3, 4.25, -1), 40, ease = "linear" } },
+	cam = { { 0, V(2650.3, 8, 22), V(2650, 8, 0), 40, 2 }, { 1.4, V(2650.1, 7.4, 20), V(2650, 7.3, 0), 40, 1, ease = "linear" }, { 1.401, V(2907.2, 3.9, 4.9), V(2908.3, 4.15, -1), 40, cut = true }, { 3.5, V(2907.3, 3.9, 4.2), V(2908.3, 4.15, -1), 40, ease = "linear" } },
 	actors = { { who = "Tavi", at = { 2908.3, 0, -1.2, 0 }, seat = 1.5, still = true, pose = withB({ base = "sit", RH = { 88, 4 }, LH = { 88, 4 }, RK = 88, LK = 88 }, { RS = { 46, -12 }, RE = 78, LS = { 46, -12 }, LE = 78, N = { 12 }, W = { 8 } }), face = "worried", look = { 0, 16 }, hold = { R = "PhoneT101" }, act = { { "type", 1.7, 2.4, 1 } },
 		keys = { { 2.5, face = "sad", soft = true, part = { W = { 12 }, N = { 16 } }, dur = 0.5 }, { 2.95, look = { 26, 2 } } } } },
 	fx = function(_, _, api)
@@ -381,9 +399,10 @@ scene[34] = { look = "cosy", len = 3.5, lamp = 0.45, tone = COOLB, sets = { "101
 	end }
 
 scene[35] = { look = "cosy", len = 4.1, lamp = 0.9, tone = COOLB, sets = { "101_Porch", "101_Wall" },
-	cam = { { 0, V(2904.7, 3.5, 7), V(2902.3, 3.1, 0), 40 }, { 4.1, V(2904.1, 3.4, 5.1), V(2902.25, 3.25, 0), 38, ease = "linear" } },
+	cam = { 
+{ 0, V(2904.9, 3.1, 7), V(2902.4, 3.1, 0), 40 }, { 4.1, V(2904.5, 3, 5.1), V(2902.4, 3.2, 0), 38, ease = "linear" } },
 	actors = { { who = "Tavi", at = { 2902.2, 0, 0, 14 }, seat = 0, pose = mirB(TALKB), face = "worried", look = { -20, 20 }, hold = { R = "PhoneT101" }, talk = true,
-		keys = { { 0.35, look = { 16, 10 } }, { 0.8, look = { 50, 18 }, face = "sad", part = { N = { 8, 4, 4 } }, soft = true, dur = 0.5 }, { 2.0, look = { 44, 26 }, part = { W = { 7 } }, soft = true, dur = 0.7 }, { 2.9, part = { RS = { 44, -6 }, RE = 52 }, soft = true, dur = 0.6 }, { 3.2, look = { 8, 12 }, face = "worried" }, { 3.65, look = { 46, 26 }, face = "sad" } } } },
+		keys = { { 0.35, look = { 16, 10 } }, { 0.8, look = { 30, 8 }, face = "sad", part = { N = { 2, 2, 4 } }, soft = true, dur = 0.5 }, { 2.0, look = { 24, 14 }, part = { W = { 7 } }, soft = true, dur = 0.7 }, { 2.9, part = { RS = { 44, -6 }, RE = 52 }, soft = true, dur = 0.6 }, { 3.2, look = { 8, 12 }, face = "worried" }, { 3.65, look = { 28, 13 }, face = "sad" } } } },
 	fx = function(_, _, api)
 		local p, m = porchB(api, true)
 		local g = glowB(api, 1, "R", 1, 1.1)
@@ -402,13 +421,13 @@ scene[36] = { look = "cosy", len = 4.1, lamp = 1, tone = COOLB, sets = { "101_Ne
 	end }
 
 scene[37] = { look = "cosy", len = 3.7, lamp = 0.9, tone = function(t) local u = math.clamp((t - 2.4) / 0.8, 0, 1) return { sat = -0.14 * (1 - u), tint = COOLB.tint:Lerp(Color3.new(1, 1, 1), u) } end, sets = { "101_Porch", "101_Wall" },
-	cam = { { 0, V(2903.5, 3, 4.5), V(2902.3, 3.2, 0), 38 }, { 3.7, V(2903.3, 3.05, 3.7), V(2902.3, 3.25, 0), 37, ease = "linear" } },
+	cam = { { 0, V(2904.2, 3.1, 6), V(2902.3, 3.15, 0), 38 }, { 2.4, V(2903.5, 3.05, 4.3), V(2902.3, 3.2, 0), 38 }, { 3.7, V(2903.35, 3.05, 3.8), V(2902.3, 3.25, 0), 37, ease = "out" } },
 	actors = { { who = "Tavi", at = { 2902.2, 0, 0, 16 }, seat = 0, pose = withB(TALKB, { RS = { 30, 0 }, RE = 60, LS = { 70, 22 }, LE = 30 }), face = "tear", look = { 10, 18 }, talk = true,
 		keys = { { 0.5, part = { N = { 14, 0, 4 } }, soft = true }, { 1.55, look = "cam", part = { N = { 2 } }, soft = true, dur = 0.5 }, { 2.3, face = "shy" }, { 2.6, face = "smile", part = { N = { 2, 0, 7 } }, soft = true, dur = 0.6 } },
-		reach = { { "R", 0.12, 0.4, eyeB(1, 0.5, 0.25, -0.75), over = 0.16 }, { "R", 0.5, 1.4, function(t, api) return api.head(1) * V(0.1 + 0.28 * math.cos(t * 7), 0.12, -0.78) end, over = 0.16 }, { "R", 1.6, 1.95, eyeB(1, 0.5, 0.2, -0.75), over = 0.2 } } } },
-	fx = function(_, models, api)
+		reach = { { "R", 0.12, 0.4, eyeB(1, 0.66, 0.2, -0.7), over = 0.16 }, { "R", 0.5, 1.4, function(t, api) return api.head(1) * V(0.52 + 0.14 * math.cos(t * 9), 0.02, -0.72) end, over = 0.16 }, { "R", 1.6, 1.95, eyeB(1, 0.66, 0.15, -0.7), over = 0.2 } } } },
+	fx = function(f, models, api)
 		local p, m = porchB(api, true)
-		local glasses = glassesB(models[1])
+		local glasses = glassesB(f, models[1], api)
 		local g = api.fx("glow", { at = V(2903.2, 2.9, 3.2), face = function() return api.head(1).Position end, power = 1 })
 		return function(t)
 			p(t, 23.7) m.show("Cushion", false) g(t)

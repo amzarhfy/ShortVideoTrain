@@ -34,16 +34,6 @@ local function porchA(api, shown, night) -- shown = { Name = true or false }
 		for n, on in shown do m.show(n, on) end
 	end, m
 end
--- the left hand types on the phone that the right hand holds: one tap every `every` seconds
-local function tapA(i, every, from)
-	return function(t, api)
-		local h = api.hand(i, "R")
-		if not h then return VA() end
-		local k = ((t - (from or 0)) % every) / every
-		local up = 0.3 * math.abs(math.cos(k * math.pi)) ^ 0.7
-		return (h * CFA(-0.3 + 0.1 * sinA(math.floor((t - (from or 0)) / every) * 2.4), 0.3 + up, -0.5)).Position
-	end
-end
 local function greyA(look, bright) -- his world without any colour; the look's own colour and tint are taken out as well
 	return { sat = if look == "day" then -1.16 else -1.1, contrast = 0.05, bright = bright, tint = if look == "day" then rgbA(238, 244, 255) else rgbA(224, 236, 255) }
 end
@@ -286,11 +276,11 @@ scene[12] = { look = "cosy", len = 2.1, sets = { "101_Porch", "101_Wall" }, lamp
 	end }
 scene[13] = { look = "cosy", len = 2.0, sets = { "101_NellRoom" }, shake = 0.5,
 	tone = function(t) local day = t >= 0.68 and t < 1.32 return { sat = if day then -0.05 else 0, bright = if day then 0.07 else -0.03, tint = if day then rgbA(226, 240, 255) else rgbA(244, 236, 255) } end,
-	cam = { { 0, VA(2892.8, 4.5, 2.8), VA(2892.6, 4, -5), 48, 0 }, { 2, VA(2892.9, 4.4, 2.2), VA(2892.7, 3.9, -5), 47, 0, ease = "linear" } },
-	actors = { { who = "Nell", at = { 2891.3, 1.73, -5.4, 16 }, seat = 0, pose = "sit_floor", face = "smile", look = { 22, 8 }, hide = { 0.68 }, keys = { { 0, part = { RS = { 20, -20 }, RE = 50, LS = { 20, -20 }, LE = 50, W = { 10 } } }, { 0.2, part = { W = { 12, 0, -5 }, N = { 0, 0, 8 } }, dur = 0.4 } } },
+	cam = { { 0, VA(2892.7, 4.5, 3.4), VA(2892.4, 4, -5), 48, 0 }, { 2, VA(2892.8, 4.4, 2.8), VA(2892.5, 3.9, -5), 47, 0, ease = "linear" } },
+	actors = { { who = "Nell", at = { 2891.3, 1.73, -5.4, 16 }, seat = 0, pose = "sit_floor", face = "smile", look = { 22, 8 }, hide = { 0.68 }, keys = { { 0, part = { RS = { 20, -20 }, RE = 50, LS = { 20, -20 }, LE = 50, W = { 10 } } }, { 0.2, part = { W = { 12, 0, 6 }, N = { 0, 0, 5 } }, dur = 0.4 } } },
 		{ who = "Nell", at = { 2891.5, 1.73, -5.4, 20 }, seat = 0, pose = "sit_floor", face = "worried", look = { 24, 10 }, hide = { 0, 0.68 }, moves = { { 1.31, 1.32, { 2891.5, -60, -5.4, 20 }, gait = "slide" } },
-			keys = { { 0, part = { RS = { 20, 6 }, RE = 20, LS = { 20, 6 }, LE = 20, W = { 2 } } }, { 0.7, part = { W = { 10, 0, -6 }, N = { 0, 0, 10 } }, dur = 0.5 } } },
-		{ who = "Nell", at = { 2891.5, 1.73, -5.4, 14 }, seat = 0, pose = "sit_floor", face = "sad", look = { 14, 6 }, hide = { 0, 1.32 }, keys = { { 0, part = { RS = { 20, 6 }, RE = 20, LS = { 20, 6 }, LE = 20, W = { 6, 0, 6 } } }, { 1.4, part = { W = { 10, 0, -24 }, N = { 4, 0, -14 } }, dur = 0.6, soft = true }, { 1.62, face = "sleepy" } } } },
+			keys = { { 0, part = { RS = { 20, 6 }, RE = 20, LS = { 20, 6 }, LE = 20, W = { 2 } } }, { 0.7, part = { W = { 10, 0, 7 }, N = { 0, 0, 7 } }, dur = 0.5 } } },
+		{ who = "Nell", at = { 2891.5, 1.73, -5.4, 14 }, seat = 0, pose = "sit_floor", face = "sad", look = { 14, 6 }, hide = { 0, 1.32 }, keys = { { 0, part = { RS = { 20, 6 }, RE = 20, LS = { 20, 6 }, LE = 20, W = { 6 } } }, { 1.4, part = { W = { 8, 0, 11 }, N = { 4, 0, 16 } }, dur = 0.6, soft = true }, { 1.62, face = "sleepy" } } } },
 	fx = function(f, m, api)
 		local set, pane, phone = api.set("101_NellRoom"), paneA(api), api.prop("PhoneN101")
 		local moon, sun = set.SkyNight.Panel.Gui.Moon, set.SkyDay.Panel.Gui.Sun
@@ -302,25 +292,25 @@ scene[13] = { look = "cosy", len = 2.0, sets = { "101_NellRoom" }, shake = 0.5,
 			moon.Position, sun.Position = at, at
 			for _, d in set.FairyLights:GetDescendants() do if d:IsA("Light") then d.Enabled = not day end end
 			pane(t * 2.5)
-			api.move(phone, CFA(2893.6, 2.75, -4.3) * ANGA(0, -0.1, 0) * ANGA(radA(56), 0, 0))
+			api.move(phone, CFA(2893.75, 2.75, -4) * ANGA(0, -0.1, 0) * ANGA(radA(56), 0, 0))
 		end
 	end }
 scene[14] = { look = "rain", len = 3.1, sets = { "101_Street" }, shake = 1.5,
-	cam = { { 0, VA(2105.4, 5.2, -0.3), VA(2100.9, 4.75, -2.3), 40, 0 }, { 0.9, VA(2105.4, 5.2, 3.7), VA(2100.9, 4.75, 1.7), 38, 0, ease = "linear" },
-		{ 0.92, VA(2103.9, 3.6, 6.4), VA(2102.5, 4.7, 0), 44, -4, cut = true }, { 1.48, VA(2103.9, 3.6, 7.2), VA(2102.5, 4.6, 1.6), 44, -2, ease = "linear" },
-		{ 1.5, VA(2100.6, 5, 2.4), VA(2096.6, 4.7, -4.4), 44, 0, cut = true }, { 2.34, VA(2100.2, 4.9, 1.7), VA(2096.4, 4.8, -2.8), 42, 0, ease = "linear" }, { 2.42, VA(2099.6, 4.9, 1), VA(2096.3, 4.9, -2.9), 40, 5, ease = "out" }, { 3.1, VA(2099.6, 4.9, 1), VA(2096.3, 4.8, -3), 40, 0 } },
+	cam = { { 0, VA(2106.6, 5.2, 0.1), VA(2100.9, 4.6, -2.3), 42, 0 }, { 0.9, VA(2106.3, 5.2, 4), VA(2100.9, 4.6, 1.7), 40, 0, ease = "linear" },
+		{ 0.92, VA(2103.9, 3.6, 7.6), VA(2102.3, 4.9, 0), 48, -4, cut = true }, { 1.48, VA(2103.9, 3.6, 8.2), VA(2102.3, 4.8, 1.6), 48, -2, ease = "linear" },
+		{ 1.5, VA(2101.2, 5, 2.6), VA(2096.3, 4.8, -3.6), 46, 0, cut = true }, { 2.34, VA(2100.9, 4.9, 1.3), VA(2096.1, 4.8, -2.5), 44, 0, ease = "linear" }, { 2.42, VA(2100.5, 4.9, 1), VA(2096.1, 4.9, -2.5), 41, 5, ease = "out" }, { 3.1, VA(2100.4, 4.9, 0.9), VA(2096.1, 4.8, -2.8), 41, 0 } },
 	actors = { { who = "Nell", at = { 2100.8, 0.9, -2.4, 46 }, seat = 1.7, pose = "sit_phone", face = "neutral", hold = { R = "PhoneN101" }, moves = { { 0, 0.9, { 2100.8, 0.9, 1.6, 46 }, gait = "slide", ease = "linear" } }, hide = { 0.91 },
 			keys = { { 0, part = { RS = { 34, -6 }, RE = 88, RW = -36, LS = { 30, -20 }, LE = 86, N = { 8 } } }, { 0.42, face = "sad", part = { N = { 12, 0, 8 }, W = { 6 } }, dur = 0.3 }, { 0.7, look = { -30, 0 } } }, act = { { "type", 0.12, 0.45, 1.6, 0.8 } } },
 		{ who = "Nell", at = { 2102.5, 0, -1.2, 4 }, pose = "umbrella", face = "neutral", hold = { L = "Umbrella101", R = "PhoneN101" }, moves = { { 0.9, 1.5, { 2102.5, 0, 1.4, 4 }, gait = "walk" } }, hide = { 0, 0.91 },
-			keys = { { 0, part = { RS = { 40, -4 }, RE = 90, RW = -42, LS = { 58, 6 }, LE = 78, N = { 12 } } }, { 1.3, face = "sad" } } },
-		{ who = "Nell", at = { 2096.25, 0, -8, 0 }, pose = "phone", face = "neutral", hold = { R = "PhoneN101" }, hide = { 0, 1.49 }, moves = { { 1.5, 2.34, { 2096.15, 0, -2.86, 0 }, gait = "walk" }, { 2.36, 2.6, { 2096.15, 0, -3.5, 4 }, gait = "slide", ease = "out" } },
-			keys = { { 0, part = READA }, { 1.6, face = "smile" }, { 2.34, part = { N = { -24 }, W = { -12 }, RS = { 60, 30 }, RE = 50, LS = { 60, 40 }, LE = 50 }, face = "shocked", dur = 0.16 }, { 2.62, part = { N = { 0 }, W = { 0 }, LS = { 64, -14 }, LE = 138, RS = { 10, 8 }, RE = 40 }, look = VA(2096, 7, -2), dur = 0.3 }, { 2.84, face = "shy", part = { W = { 20 } }, look = { 0, 10 }, dur = 0.28 } } } },
+			keys = { { 0, part = { RS = { 40, -4 }, RE = 90, RW = -42, LS = { 58, 6 }, LE = 78, N = { 12 } } }, { 1.12, face = "sad", part = { N = { 14, 0, 6 } } } } },
+		{ who = "Nell", at = { 2096.25, 0, -8, 0 }, pose = "phone", face = "neutral", hold = { R = "PhoneN101" }, hide = { 0, 1.49 }, moves = { { 1.5, 2.34, { 2096.15, 0, -2.86, 0 }, gait = "walk" }, { 2.46, 2.7, { 2096.15, 0, -3.35, 4 }, gait = "slide", ease = "out" } },
+			keys = { { 0, part = READA }, { 1.6, face = "smile" }, { 2.33, part = { N = { -12 }, W = { 6 }, LS = { 30, 30 }, LE = 40 }, face = "shocked", dur = 0.08 }, { 2.46, part = { N = { -14 }, W = { -12 } }, dur = 0.2 }, { 2.62, part = { N = { 0 }, W = { 0 } }, look = { 12, -24 }, dur = 0.3 }, { 2.82, face = "shy", look = { 46, 0 }, dur = 0.25 } } } },
 	fx = function(f, m, api)
 		local set = api.set("101_Street")
 		local rain = api.fx("rain", { at = VA(2100, 11, -16), size = VA(34, 22, 36), count = 420 })
 		local rings = api.fx("ripples", { spots = { { set:FindFirstChild("Puddle1", true).Position + VA(0, 0.04, 0), 1.6, 0.6 } }, count = 30 })
 		local petals, r = {}, Random.new(4)
-		for i = 1, 12 do petals[i] = { p = boxA(f, VA(0.16, 0.03, 0.12), CFA(0, -50, 0), if i % 2 == 0 then rgbA(255, 150, 160) else rgbA(255, 214, 90)), at = VA(2096 + (if i % 2 == 0 then 1 else -1) * r:NextNumber(0.9, 1.9), 6.2, -2 + r:NextNumber(-0.6, 0.8)), v = r:NextNumber(3.4, 5), k = r:NextNumber(0, 6) } end
+		for i = 1, 12 do petals[i] = { p = boxA(f, VA(0.12, 0.02, 0.09), CFA(0, -50, 0), if i % 2 == 0 then rgbA(255, 150, 160) else rgbA(255, 214, 90)), at = VA(2096 + (if i % 2 == 0 then 1 else -1) * r:NextNumber(0.9, 1.9), 6.2, -2 + r:NextNumber(-0.6, 0.8)), v = r:NextNumber(3.4, 5), k = r:NextNumber(0, 6) } end
 		return function(t)
 			awayA(api, set.Umbrellas)
 			api.move(set.Bus, if t < 0.91 then CFA(2100.4, 0.04 * sinA(t * 33), -2 + t / 0.9 * 4) else CFA(2100.4, 0, -60 - t * 3))
@@ -346,7 +336,7 @@ scene[16] = { look = "cosy", len = 3.3, sets = { "101_Phone", "101_NellRoom" },
 	cam = { { 0, VA(2650, 9, 24.5), VA(2650, 9, 0), 40, 0 }, { 1.38, VA(2650, 8.4, 18.6), VA(2650, 7.6, 0), 40, 2, ease = "in" },
 		{ 1.4, VA(2892.2, 4.7, 3.6), VA(2892.4, 4.4, -4), 44, 0, cut = true }, { 2.2, VA(2892.3, 4.7, 3.1), VA(2892.4, 4.4, -4), 43, 0, ease = "linear" }, { 2.6, VA(2892.5, 4.5, 5.4), VA(2892.4, 3.9, -4), 45, 0, ease = "out" }, { 3.3, VA(2892.5, 4.5, 5), VA(2892.4, 3.9, -4), 44, 0, ease = "linear" } },
 	actors = { { who = "Nell", at = { 2892.4, 1.73, -4.7, 4 }, seat = 0, pose = "sit_floor", face = "shocked", hold = { R = { "PhoneN101", to = 2.3 } },
-		keys = { { 0, part = { RS = { 36, -10 }, RE = 90, RW = -36, LS = { 30, -14 }, LE = 90, N = { 8 } } }, { 1.75, face = "worried", look = "cam", part = { N = { 0 } }, dur = 0.3 }, { 2.0, face = "shy", look = { 16, 10 } }, { 2.1, part = { RS = { 30, 10 }, RE = 40, LS = { 30, 10 }, LE = 40, W = { 10 } }, dur = 0.2 }, { 2.3, pose = { base = "sit", RH = { 86, 8 }, LH = { 86, 8 }, RK = 6, LK = 6, RS = { 30, -10 }, RE = 110, LS = { 30, -10 }, LE = 110, N = { 20 }, W = { 14 } }, seat = -0.75, dur = 0.3 } } } },
+		keys = { { 0, part = { RS = { 36, -10 }, RE = 90, RW = -36, LS = { 30, -14 }, LE = 90, N = { 8 }, RH = { 116, 6 }, LH = { 116, 6 }, RK = 120, LK = 120 } }, { 1.75, face = "worried", look = "cam", part = { N = { 0 } }, dur = 0.3 }, { 2.0, face = "shy", look = { 16, 10 } }, { 2.1, part = { RS = { 30, 10 }, RE = 40, LS = { 30, 10 }, LE = 40, W = { 10 } }, dur = 0.2 }, { 2.3, pose = { base = "sit", RH = { 116, 4 }, LH = { 116, 4 }, RK = 120, LK = 120, RS = { 16, -24 }, RE = 130, LS = { 16, -24 }, LE = 130, N = { 16 }, W = { 8 } }, seat = -0.6, dur = 0.3 } } } },
 	fx = function(f, m, api)
 		local set, pane = api.set("101_NellRoom"), paneA(api)
 		local list = { { from = "them", text = "Hi.", at = -2 }, { from = "me", text = "Hi! It is raining here. Is it raining there?", at = -1 }, { from = "me", text = "It is always raining here.", at = -1 } }

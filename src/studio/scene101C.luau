@@ -86,8 +86,9 @@ end
 -- her scissors in shot 40: along the fringe, then they sink
 local function cutC(head, t, api)
 	local down = api.ease(t, 0.3, 0.56)
-	return standC(head * VC(0.98 + 0.25 * down, 0.3 - 1 * down, -0.9 - 0.2 * down), head:VectorToWorldSpace(VC(0, 0, 1)), head:VectorToWorldSpace(VC(-1, 0.1 + 0.9 * down, 0)))
+	return standC(head * VC(0.98 + 0.25 * down, 0.12 - 0.82 * down, -0.9 - 0.2 * down), head:VectorToWorldSpace(VC(0, 0, 1)), head:VectorToWorldSpace(VC(-1, 0.1 + 0.9 * down, 0)))
 end
+local function cardC(t, api) return VC(2903.3, 0.6 + 1.75 * api.spring(t, 0.62, 0.34), 1.5) end -- where his hand holds the 99 in shot 40
 local function allC(list) return function(t) for _, f in list do f(t) end end end
 
 local scene = {}
@@ -178,15 +179,15 @@ scene[39] = { look = "cosy", len = 1.1, sets = { "101_NellRoom", "101_Wall", "10
 	end }
 -- snip; then the two-shot with his verdict
 scene[40] = { look = "cosy", len = 1.1, sets = { "101_NellRoom", "101_Wall", "101_Porch" },
-	cam = { { 0, VC(2898.3, 3.1, 7.6), VC(2897.75, 2.95, 0), 32 }, { 0.6, VC(2898.2, 3.1, 6.6), VC(2897.75, 2.95, 0), 32 }, { 0.62, VC(2900, 4, 13), VC(2900, 2.9, 0), 40, cut = true }, { 1.1, VC(2900, 3.9, 12.2), VC(2900, 2.9, 0), 40 } },
+	cam = { { 0, VC(2898.3, 3.1, 7.6), VC(2897.75, 2.95, 0), 32 }, { 0.6, VC(2898.2, 3.1, 6.6), VC(2897.75, 2.95, 0), 32 }, { 0.62, VC(2900.2, 3.9, 16.4), VC(2900.2, 3.1, 0), 40, cut = true }, { 1.1, VC(2900.2, 3.8, 15.2), VC(2900.2, 3.1, 0), 40 } },
 	actors = {
 		{ who = "Nell", at = { 2897.75, 0, -0.4, 8 }, seat = 0, pose = withC(FLOORC, { RS = { 60, 10 }, RE = 110 }), face = "neutral", hide = { 0.22 }, look = { 0, 2 },
 			reach = { { "R", -1, 9, function(t, api) return cutC(api.head(1), t, api).Position end } } },
 		{ who = "NellFringe", at = { 2897.75, 0, -0.4, 8 }, seat = 0, pose = withC(FLOORC, { RS = { 60, 10 }, RE = 110 }), face = "neutral", hide = { -9, 0.22 }, look = { 0, 2 },
 			keys = { { 0.42, face = "shocked", part = { RS = { 40, 20 }, RE = 70, N = { -4 } }, dur = 0.24, look = { 0, -4 } }, { 0.72, part = { LS = { 72, -16 }, LE = 124 }, dur = 0.26, look = { 18, 0 } }, { 0.95, face = "worried" } },
 			reach = { { "R", -1, 9, function(t, api) return cutC(api.head(2), t, api).Position end } } },
-		{ who = "Tavi", at = { 2902.1, 0, -0.4, -8 }, seat = 0, pose = withC(FLOORC, { RS = { 30, 10 }, RE = 70, LS = { 62, -8 }, LE = 34, N = { 2 } }), face = "worried", hold = { R = "Card99", L = "PhoneT101" }, look = { -14, 2 },
-			keys = { { 0.64, part = { RS = { 104, 16 }, RE = 34, RW = -46 }, dur = 0.26, face = "smile" }, { 0.86, face = "happy" } } },
+		{ who = "Tavi", at = { 2902.1, 0, -0.4, -8 }, seat = 0, pose = withC(FLOORC, { LS = { 50, 10 }, LE = 70 }), face = "worried", hold = { R = "PhoneT101" }, look = { -14, 2 },
+			keys = { { 0.6, face = "smile" }, { 0.86, face = "happy" } }, reach = { { "L", -1, 9, function(t, api) return cardC(t, api) end } } },
 	},
 	fx = function(folder, models, api)
 		local home = homesC(api)
@@ -194,7 +195,7 @@ scene[40] = { look = "cosy", len = 1.1, sets = { "101_NellRoom", "101_Wall", "10
 		for i = 1, 11 do bits[i] = { p = pieceC(folder, VC(0.03, r:NextNumber(0.08, 0.16), 0.02), rgbC(110, 58, 42)), x = r:NextNumber(-0.42, 0.42), d = r:NextNumber(0, 0.1), s = r:NextNumber(-5, 5) } end
 		local phone = api.prop("PhoneN101")
 		phone:PivotTo(screenAtC(VC(2898.9, 0.62, 2.3), VC(-0.35, 0.5, -1)))
-		local snip = api.prop("Scissors101")
+		local snip, card = api.prop("Scissors101"), api.prop("Card99")
 		return function(t)
 			home(t)
 			require(api.set("101_Porch").Moves).show("Cushion", false)
@@ -203,6 +204,7 @@ scene[40] = { look = "cosy", len = 1.1, sets = { "101_NellRoom", "101_Wall", "10
 			snip.HalfB.Weld.C0 = snip.HalfB:GetAttribute("Shut") * AC(0, 0, -a)
 			local head = api.head(if t < 0.22 then 1 else 2)
 			snip:PivotTo(cutC(head, t, api))
+			card:PivotTo(standC(cardC(t, api), VC(0.1, 0.1, -1), VC(-0.1, 1, 0)))
 			for _, b in bits do
 				local k = t - 0.1 - b.d
 				b.p.Transparency = if k > 0 and k < 0.6 then 0 else 1
@@ -239,7 +241,7 @@ scene[41] = { look = "cosy", len = 1.6, sets = { "101_NellRoom", "101_Wall", "10
 	end }
 -- caught: he dives for the book, the phone slides on to his father's shoe
 scene[42] = { look = "cosy", len = 2.8, sets = { "101_Wall", "101_Porch" },
-	cam = { { 0, VC(2908, 4.4, 17), VC(2910.1, 3.6, 1.5), 49 }, { 0.5, VC(2908.5, 4.2, 16), VC(2910.1, 3.4, 1.5), 49 }, { 1.1, VC(2911.6, 2.3, 12.4), VC(2910.1, 1.8, 3.4), 46 }, { 1.5, VC(2912.1, 1.9, 11), VC(2910.9, 1.2, 3.6), 44 }, { 2.2, VC(2911.3, 1.9, 8.6), VC(2912.35, 0.8, 3.5), 38 }, { 2.8, VC(2911.6, 2.1, 7.6), VC(2912.4, 0.8, 3.5), 36 } },
+	cam = { { 0, VC(2908, 4.4, 17), VC(2909.8, 3.6, 1.5), 50 }, { 0.5, VC(2908.4, 4.2, 16.2), VC(2909.8, 3.4, 1.5), 50 }, { 1.1, VC(2911.6, 2.3, 12.4), VC(2910.1, 1.8, 3.4), 46 }, { 1.5, VC(2912.1, 1.9, 11), VC(2910.9, 1.2, 3.6), 44 }, { 2.2, VC(2910.7, 2, 8.6), VC(2911.75, 0.9, 3.5), 38 }, { 2.8, VC(2910.5, 2.1, 7.6), VC(2911.75, 0.9, 3.5), 36 } },
 	actors = {
 		{ who = "Tavi", at = { 2906.9, 0, 3, 24 }, pose = { RS = { 150, 16 }, LS = { 140, 30 }, RE = 30, LE = 40, N = { -6 } }, face = "happy",
 			keys = { { 0.14, pose = { RS = { 62, -10 }, RE = 110, LS = { 50, 30 }, LE = 90, W = { -8 }, N = { -6 }, y = -0.3 }, dur = 0.2, face = "shocked", look = { 40, -4 } }, { 0.5, pose = "idle", dur = 0.2, look = VC(2910, 1, 6) }, { 0.84, pose = DIVEC, seat = 0, dur = 0.3, look = false }, { 1.5, part = { N = { -64, -18 } }, face = "worried" }, { 2.2, face = "shocked" } },
@@ -247,7 +249,7 @@ scene[42] = { look = "cosy", len = 2.8, sets = { "101_Wall", "101_Porch" },
 			act = { { "dance", -1, 0.16, 1, 1.7 } } },
 		{ who = "Father101", at = { 2914.6, 0, 0.7, -80 }, pose = { RS = { 10, 10 }, LS = { 90, 10 }, RE = 20, LE = 20, W = { 6 } }, face = "shocked", look = VC(2907.8, 3.8, 3.8),
 			keys = { { 0.35, pose = { RS = { -18, 46, 30 }, LS = { -18, 46, -30 }, RE = 96, LE = 96 }, dur = 0.5, face = "stern" }, { 1.3, look = VC(2910, 0.5, 3.4) }, { 2.1, look = VC(2912.3, 0.3, 3.5) } },
-			moves = { { 0.02, 0.8, { 2913.1, 0, 2.3, -46 }, gait = "walk" } } },
+			moves = { { 0.02, 0.8, { 2912.7, 0, 2.3, -46 }, gait = "walk" } } },
 	},
 	fx = function(folder, models, api)
 		local night, m = porchC(api)
@@ -262,20 +264,20 @@ scene[42] = { look = "cosy", len = 2.8, sets = { "101_Wall", "101_Porch" },
 			local place = CFC(2910.1, 0.02, 6.1)
 			book:PivotTo(place * AC(-fall * piC / 2, 0, 0) * CFC(2908.3, 2.7, 1.1):ToObjectSpace(m.home[book]))
 			local hand = api.hand(1, "R") * CFC(0, -0.06, 0)
-			local from, land, stop = hand.Position, VC(2911.1, 0.12, 3.9), VC(2912.25, 0.12, 3.55)
+			local from, land, stop = hand.Position, VC(2910.9, 0.12, 3.8), VC(2911.8, 0.12, 3.55)
 			if t < 1 then phone:PivotTo(hand) return end
 			local u, v = math.clamp((t - 1) / 0.28, 0, 1), 1 - (1 - math.clamp((t - 1.28) / 0.85, 0, 1)) ^ 2
 			local p = from:Lerp(land, u) + VC(0, 1.2 * u * (1 - u), 0)
 			if t > 1.28 then p = land:Lerp(stop, v) end
 			local flat = standC(p, VC(0, 1, 0), VC(math.sin(v * 9 + 0.3), 0, -math.cos(v * 9 + 0.3))) -- face up, turning as it slides
 			flat = flat * CFC(0, -0.02, 0.9)
-			local lean = screenAtC(VC(2912.3, 0.5, 3.6), VC(-0.15, 0.62, 1), VC(0.1, 1, -0.5))
+			local lean = screenAtC(VC(2911.85, 0.5, 3.6), VC(-0.15, 0.62, 1), VC(0.1, 1, -0.5))
 			phone:PivotTo(if t < 1.28 then hand:Lerp(flat, u) else flat:Lerp(lean, api.ease(t, 1.95, 2.18)))
 		end
 	end }
 -- far too close
 scene[43] = { look = "cosy", len = 2.2, sets = { "101_Wall", "101_Porch" },
-	cam = { { 0, VC(2910.9, 4, 10), VC(2911.5, 3.9, 3), 36 }, { 0.5, VC(2910.9, 4, 9.1), VC(2911.4, 3.9, 3), 34 }, { 1.38, VC(2910.8, 4, 8.8), VC(2911.35, 3.9, 3), 34 }, { 1.6, VC(2910, 4, 13.4), VC(2910.3, 3.1, 3), 42 }, { 2.2, VC(2909.9, 4, 12.9), VC(2910.2, 3.1, 3), 42 } },
+	cam = { { 0, VC(2910.9, 4, 10), VC(2911.5, 3.9, 3), 36 }, { 0.5, VC(2910.7, 4, 9.1), VC(2911.2, 3.9, 3), 35 }, { 1.38, VC(2910.6, 4, 8.8), VC(2911.15, 3.9, 3), 35 }, { 1.6, VC(2909.6, 4, 13.8), VC(2909.9, 3.1, 3), 43 }, { 2.2, VC(2909.5, 4, 13.3), VC(2909.8, 3.1, 3), 43 } },
 	actors = {
 		{ who = "Father101", at = { 2912.1, 0, 3, -36 }, talk = true, pose = { RS = { 60, -4 }, RE = 60, LS = { -6, 8 }, LE = 16, N = { 0 } }, face = "neutral", look = VC(2910.7, 3.9, 4.3),
 			keys = { { 0.08, part = { W = { 20 }, N = { -12 } }, dur = 0.5, soft = true }, { 0.3, face = "stern" }, { 1.34, part = { W = { 4 }, N = { 2 } }, look = VC(2909, 2.9, 5), dur = 0.35 } },
@@ -297,9 +299,9 @@ scene[43] = { look = "cosy", len = 2.2, sets = { "101_Wall", "101_Porch" },
 	end }
 -- almost a yes
 scene[44] = { look = "cosy", len = 2.7, sets = { "101_Wall", "101_Porch" },
-	cam = { { 0, VC(2907.9, 3.9, 14.6), VC(2910.3, 3.3, 2), 42 }, { 1.02, VC(2908, 3.8, 13.8), VC(2910.3, 3.3, 2), 42 }, { 1.04, VC(2909.2, 2.9, 10.4), VC(2909.05, 2.75, 3), 36, cut = true }, { 2.08, VC(2909.2, 2.9, 9.8), VC(2909.05, 2.75, 3), 36 }, { 2.22, VC(2909.1, 2.9, 9), VC(2908.95, 2.85, 3), 37, ease = "out" }, { 2.7, VC(2909.1, 2.9, 8.8), VC(2908.95, 2.85, 3), 37 } },
+	cam = { { 0, VC(2907.9, 3.9, 14.6), VC(2910.3, 3.3, 2), 42 }, { 1.02, VC(2908, 3.8, 13.8), VC(2910.3, 3.3, 2), 42 }, { 1.04, VC(2909.2, 2.9, 10.4), VC(2909.05, 2.75, 3), 36, cut = true }, { 2.08, VC(2909.2, 2.9, 9.8), VC(2909.05, 2.75, 3), 36 }, { 2.22, VC(2909.35, 2.9, 9.2), VC(2909.15, 2.85, 3), 37, ease = "out" }, { 2.7, VC(2909.35, 2.9, 9), VC(2909.15, 2.85, 3), 37 } },
 	actors = {
-		{ who = "Tavi", at = { 2908.5, 0, 2.9, 30 }, seat = 0, pose = { base = "sit", RH = { 110, 12 }, LH = { 110, 12 }, RK = 90, LK = 90, RS = { 46, -10 }, RE = 70, LS = { 46, -10 }, LE = 70, N = { 4 } }, face = "worried", look = VC(2914, 4.2, 0.8),
+		{ who = "Tavi", at = { 2908.5, 0, 2.9, 24 }, seat = 0, pose = { base = "sit", RH = { 110, 12 }, LH = { 110, 12 }, RK = 90, LK = 90, RS = { 46, -10 }, RE = 70, LS = { 46, -10 }, LE = 70, N = { 4 } }, face = "worried", look = { 44, -6 },
 			keys = { { 1.0, face = "shocked", look = VC(2909.6, 2.7, 4.3), dur = 0.2 }, { 2.1, face = "happy", part = { W = { -5 }, N = { -8 }, RS = { 70, 30 }, RE = 130 }, dur = 0.22, look = { 6, -8 } } },
 			reach = { { "L", -1, 9, VC(2909.85, 1.86, 3.95) } },
 			act = { { "shiver", 2.14, 3, 1.5 } } },
