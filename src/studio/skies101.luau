@@ -804,18 +804,12 @@ function FX.pages(folder, o)
 	for i = 1, count do
 		local p = part(folder, V3(size.X, size.Y, 0.03), rgb(252, 248, 240))
 		p.CastShadow = true
-		for _, face in { Enum.NormalId.Front, Enum.NormalId.Back } do
-			local g = Instance.new("SurfaceGui")
-			g.Face, g.SizingMode, g.PixelsPerStud, g.LightInfluence = face, Enum.SurfaceGuiSizingMode.PixelsPerStud, 100, 1
-			if face == Enum.NormalId.Front then
-				local top = Instance.new("Frame")
-				top.Size, top.BackgroundColor3, top.BorderSizePixel, top.Parent = UDim2.fromScale(1, 0.24), o.color or rgb(236, 98, 96), 0, g
-				local n = Instance.new("TextLabel")
-				n.Size, n.Position, n.BackgroundTransparency, n.TextScaled = UDim2.fromScale(0.8, 0.6), UDim2.fromScale(0.1, 0.32), 1, true
-				n.Font, n.TextColor3, n.Text, n.Parent = Enum.Font.FredokaOne, rgb(70, 60, 84), tostring(((o.first or 1) + i - 2) % 31 + 1), g
-			end
-			g.Parent = p
-		end
+		local g, top, n = Instance.new("SurfaceGui"), Instance.new("Frame"), Instance.new("TextLabel")
+		g.Name, g.SizingMode, g.PixelsPerStud, g.LightInfluence = "Gui", Enum.SurfaceGuiSizingMode.PixelsPerStud, 100, 1
+		top.Size, top.BackgroundColor3, top.BorderSizePixel, top.Parent = UDim2.fromScale(1, 0.24), o.color or rgb(236, 98, 96), 0, g
+		n.Size, n.Position, n.BackgroundTransparency, n.TextScaled = UDim2.fromScale(0.8, 0.6), UDim2.fromScale(0.1, 0.32), 1, true
+		n.Font, n.TextColor3, n.Text, n.Parent = Enum.Font.FredokaOne, rgb(70, 60, 84), tostring(((o.first or 1) + i - 2) % 31 + 1), g
+		g.Parent = p
 		all[i] = { p = p, a = rnd(i, 1), b = rnd(i, 2) - 0.5, c = rnd(i, 3) - 0.5 }
 	end
 	return function(t)
@@ -823,7 +817,7 @@ function FX.pages(folder, o)
 			local a = t - (o.when or 0) - (i - 1) * every
 			local seen = a < life and a > -every - 1e-9 or (i == 1 and a <= 0) -- each one lies there until it goes
 			k.p.Transparency = seen and 0 or 1
-			for _, g in k.p:GetChildren() do g.Enabled = seen end
+			k.p.Gui.Enabled = seen
 			local cf, x = o.at, math.max(a, 0)
 			local go = x * x / (x + 0.25) -- it peels off slowly, then the wind has it
 			local push = wind or o.at.LookVector * 4 + o.at.RightVector * -3 + UP * 2.5

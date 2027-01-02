@@ -178,7 +178,7 @@ if EPISODE == "101":
         (33, 37, "Promises to Keep", 0.45, -5),
         (38, 41, "Autumn Day", 0, 0),
         (42, 43, "Investigations", 15.4, -5),
-        (44, 47, "Autumn Day", 159.97, -1),             # the same tune, now with everybody playing
+        (44, 47, "Autumn Day", 159.97, 1),             # the same tune, now with everybody playing
         # shot 48, just before midnight, has no music
         (49, 52, "Reunited", 40.47, 1),                # a downbeat of its big part, on the first firework; about 10.5 s later it is home in C
     ]
@@ -254,10 +254,9 @@ if EPISODE == "101":
         (45, 0.0, "run_wet", -9), (45, 0.1, "sparkler", -9), (45, 0.4, "party_horn", -17), (45, 1.1, "cheer", -16), last(45, 0.6, "sparkler", -13),
         (46, -0.3, "run_wood", -8), (46, 0.15, "door_burst", -3), (46, 0.7, "whoosh", -11), (46, 0.8, "cheer", -18),
         (47, 0.0, "run_wood", -8), (47, 0.75, "run_sand", -6), last(47, 1.6, "big_wave", -7),
-        # her clock and his come together, stop, and then there is only the thin line of a rocket
-        *((49, -1.0 - i * 0.36 - 0.045 * i, "tick_left", -6) for i in range(4)), *((49, -1.0 - i * 0.36, "tick_right", -6) for i in range(4)),
-        (49, -0.8, "fw_launch", -12),
-        (49, 0.0, "fw_burst", 1), (49, 0.0, "chimes", -9), (49, 0.3, "fw_crackle", -7), (49, 0.35, "cheer", -14), (49, 1.1, "fw_burst", -6), (49, 1.5, "fw_crackle", -11),
+        # her clock and his come together and stop, and for half a second there is nothing at all
+        *((49, -0.6 - i * 0.36 - 0.045 * i, "tick_left", -6) for i in range(4)), *((49, -0.6 - i * 0.36, "tick_right", -6) for i in range(4)),
+        (49, 0.0, "fw_burst", 1), (49, 0.0, "chimes", -9), (49, 0.3, "fw_crackle", -7), (49, 0.35, "cheer", -14), (49, 0.3, "fw_launch", -12), (49, 1.1, "fw_burst", -6), (49, 1.5, "fw_crackle", -11),
         (50, 0.3, "fw_far", -6), (50, 0.7, "fw_crackle", -14), last(50, 1.0, "fw_far", -8), last(50, 0.7, "shimmer", -13),
         (51, 0.3, "fw_far", -8), (51, 1.0, "fw_crackle", -14), last(51, 1.1, "fw_far", -6),
         (52, 0.0, "fw_burst", -2), (52, 0.35, "fw_crackle", -7), (52, 0.5, "cheer", -16), (52, 0.8, "fw_burst", -6), (52, 1.3, "fw_burst", -4), (52, 1.6, "fw_crackle", -8),

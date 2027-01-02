@@ -155,7 +155,7 @@ function Moves.light(name, on)
 		if d:IsA("Light") then d.Enabled = on end
 		if d.Name == "Bulb" then
 			d.Material = if on then Enum.Material.Neon else Enum.Material.SmoothPlastic
-			d.Color = if on then Color3.fromRGB(226, 152, 78) else Color3.fromRGB(246, 232, 208)
+			d.Color = if on then Color3.fromRGB(216, 122, 62) else Color3.fromRGB(246, 232, 208)
 		end
 	end
 end
@@ -356,7 +356,7 @@ local function porch()
 		for i = 0, 29 do if i % 10 ~= 0 then P(m, V(0.09, 2.3, 0.09), 0.5 + i * 0.443, 1.6, -7, PALE, nil) end end
 	end)
 	section("Roof", function(m) -- open beams with flowers, so that the sun comes in
-		for _, x in { 0.62, 13.72 } do P(m, V(0.4, 9.6, 0.4), x, 4.8, 5.6, PALE, nil) end
+		P(m, V(0.4, 9.6, 0.4), 13.72, 4.8, 5.6, PALE) -- no post on the left: it would hide him in the shots with both homes
 		for _, x in { 0.62, 13.72 } do P(m, V(0.36, 6.6, 0.36), x, 6.3, -7, PALE, nil) end
 		for _, z in { 5.6, -7 } do P(m, V(14.2, 0.5, 0.4), 7.4, 9.7, z, PALE, nil) end
 		for i = 0, 10 do
@@ -396,7 +396,7 @@ local function porch()
 		local g = gui(p)
 		box(g, 65, 20, 130, 40, CORAL)
 		text(g, 65, 21, 120, 32, "MARCH", WHITE).Name = "Month"
-		text(g, 65, 82, 110, 80, "4").Name = "Day"
+		text(g, 65, 82, 110, 80, "12").Name = "Day"
 		for i = 0, 20 do box(g, 17 + i % 7 * 16, 132 + i // 7 * 13, 9, 7, i < 9 and rgb(250, 190, 170) or rgb(206, 214, 220), 2) end
 		for _, x in { 0.75, 1.45 } do P(m, V(0.05, 0.16, 0.12), x, 5.92, -6.54, INK) end
 	end)
@@ -639,7 +639,7 @@ local function porch()
 			local wide = d * rnd(0.05, 0.16)
 			local s = rng:NextNumber()
 			local col = neon and rgb(255, 240, 196) or s < 0.5 and rgb(244, 254, 252) or s < 0.8 and rgb(132, 222, 226) or rgb(34, 116, 190)
-			local x = neon and d * 0.03 + rnd(-1, 1) * (3 + d * 0.03) or rnd(x0, math.min(x1, d * 0.9))
+			local x = neon and 8 + d * 0.064 + rnd(-1, 1) * (3 + d * 0.03) or rnd(x0, math.min(x1, d * 0.9))
 			local p = blob(m, V(neon and wide * 0.6 or wide, 0.12, d * d * 0.00013 * rnd(0.7, 1.3) + 0.2), x, -3.58, -d, col, neon and M.Neon or nil)
 			p.CastShadow = false
 			p:SetAttribute("K", V(p.Size.X, rnd(5, 9), rng:NextNumber()))
@@ -762,7 +762,7 @@ local function porch()
 		end
 	end)
 	hide(section("Night", function(m)
-		local moon = disk(m, 54, 1, 40, 170, -900, rgb(255, 246, 214), M.Neon)
+		local moon = disk(m, 54, 1, 66, 150, -900, rgb(255, 246, 214), M.Neon)
 		moon.Name = "Moon"
 		section("MoonPath", function(w) strokes(w, 60, 0, 1, true) end, m)
 		for _, w in root.Village:GetChildren() do -- lit windows
@@ -780,16 +780,16 @@ local function porch()
 		can(m, 0.5, 0.7, 15.4, -3, -23.4, rgb(255, 206, 132), M.Neon)
 		light(m, "PointLight", 15.2, -1.6, -24.6, { Color = rgb(255, 190, 118), Brightness = 0.45, Range = 11 })
 	end))
-	hide(section("DarkSea", function(m) -- stands in front of the shared wall, z 5.3
-		local w = P(m, V(0.05, 15, 0.1), 0, 5.6, 5.3, rgb(20, 44, 88))
+	hide(section("DarkSea", function(m) -- stands in front of the shared wall, z 5.95
+		local w = P(m, V(0.05, 15, 0.1), 0, 5.6, 5.95, rgb(20, 44, 88))
 		w.Name = "Water"
 		for s = -1, 1, 2 do for i = 0, 29 do
-			local p = blob(m, V(0.34, 0.72, 0.16), 0, -1.6 + i * 0.5, 5.36, rgb(226, 244, 250))
+			local p = blob(m, V(0.34, 0.72, 0.16), 0, -1.6 + i * 0.5, 6.01, rgb(226, 244, 250))
 			p.Name = "Foam"
 			p:SetAttribute("K", V(s, i * 0.9 + s, 0))
 		end end
 		for i = 0, 27 do
-			local p = blob(m, V(0.05, 0.07, 0.06), 0, -1.6 + i * 0.53, 5.4, i % 3 == 0 and rgb(150, 196, 226) or rgb(48, 86, 142))
+			local p = blob(m, V(0.05, 0.07, 0.06), 0, -1.6 + i * 0.53, 6.05, i % 3 == 0 and rgb(150, 196, 226) or rgb(48, 86, 142))
 			p.Name = "Wavelet"
 			p:SetAttribute("K", V(rnd(0.7, 1.7), i * 2.4, rnd(-1, 1)))
 		end

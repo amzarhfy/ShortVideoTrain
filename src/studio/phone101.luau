@@ -28,7 +28,7 @@
 --   chat       messages = { { from = "me" or "them", text = "...", at = 0.5 }, ... }; picture = "potato", "cloud1" to "cloud3", "cloudpotato",
 --              "Nell" or "Tavi" in place of text; typed = 1.2 types it letter by letter in the field during the 1.2 s before `at` (shows a keyboard).
 --              typing = { { from = "them", at = 1, till = 2.5 } } shows dots. with = "Tavi" (who the other one is; "Nell" on his phone).
---              size = 62 (letters). It scrolls by itself once it is full.
+--              size = 70 (letters). It scrolls by itself once it is full.
 --   clouds     a cloud. another cloud. big cloud. me. every = 0.45 (seconds for each; the last one stays).
 --   voice      a voice message: at = 0.2 (pops up), play = 0.6 (starts to play), length = 2.4. with, as in chat.
 --   photo      who = "Tavi" or "Nell", face = "shy", loads from the top: at = 0.3, load = 1.4. caption = "...", place as in call.
@@ -334,12 +334,12 @@ function PICTURES.cloud2(P, w, h)
 end
 function PICTURES.cloud3(P, w, h)
 	P.fade(0, 0, w, h, rgb(54, 128, 200), rgb(170, 220, 240))
-	puff(P.sub(0, h * 0.02, w * 0.0052), { { -62, 62, 34 }, { -72, 20, 30 }, { -36, 30, 40 }, { -44, -24, 36 }, { -8, -54, 40 }, { 30, -36, 38 }, { 20, 10, 48 }, { 62, 12, 32 }, { 56, 58, 36 }, { 0, 62, 40 }, { -14, -2, 44 } }, WHITE, rgb(178, 204, 232))
+	puff(P.sub(0, h * 0.02, min(w * 0.0052, h * 0.0042)), { { -62, 62, 34 }, { -72, 20, 30 }, { -36, 30, 40 }, { -44, -24, 36 }, { -8, -54, 40 }, { 30, -36, 38 }, { 20, 10, 48 }, { 62, 12, 32 }, { 56, 58, 36 }, { 0, 62, 40 }, { -14, -2, 44 } }, WHITE, rgb(178, 204, 232))
 	P.rect(0, h * 0.47, w, h * 0.06, rgb(40, 110, 150))
 end
 function PICTURES.cloudpotato(P, w, h)
 	P.fade(0, 0, w, h, rgb(64, 166, 230), rgb(206, 238, 246))
-	local C, list = P.sub(0, h * 0.01, w * 0.0047), {}
+	local C, list = P.sub(0, h * 0.05, min(w * 0.0043, h * 0.0035)), {}
 	for i, q in SPUD do
 		local n = SPUD[i % #SPUD + 1]
 		table.insert(list, { q[1] * 0.84, q[2] * 0.84, 19 + (i * 7) % 5 })
@@ -699,7 +699,11 @@ function SCREENS.potato(P) return cards(P, 0) end
 
 -- A list of bubbles that grows upwards from the bottom. Used by chat, voice and deleting.
 local function talk(P, o, list, area)
-	local size, gap = o.size or 62, 26
+	local size, gap = o.size or 70, 26
+	for i = 0, 13 do -- faint birds on the wallpaper
+		local B = P.sub(110 + (i * 397) % 900, 360 + i * 108, 0.8 + (i % 3) * 0.25, (i % 5) * 8 - 16)
+		B.curve(-34, 0, -16, -22, 0, 2, 6, rgb(245, 231, 209)) B.curve(0, 2, 16, -22, 34, 0, 6, rgb(245, 231, 209))
+	end
 	local clip, C = P.group(0, 266, W, area, true)
 	local items = {}
 	for i, m in list do
@@ -707,7 +711,7 @@ local function talk(P, o, list, area)
 		if m.picture then
 			w, h = 620, 520
 		elseif m.wave then
-			w, h = 800, 230
+			w, h = 880, 300
 		elseif m.dots then
 			w, h = 210, 120
 		else
@@ -736,7 +740,9 @@ local function talk(P, o, list, area)
 		else
 			Q.text(text, w / 2, h / 2 - 2, w - 70, h, size, if me then WHITE else NAVY, BODY, Enum.TextXAlignment.Left)
 		end
-		if not me and (not list[i + 1] or list[i + 1].from ~= m.from) then avatar(pen(f, 0, 0, 1), o.with or "Tavi", -72, h - 46, 46, CREAM) end
+		local after = i + 1
+		while list[after] and list[after].dots do after += 1 end
+		if not me and (m.dots or not list[after] or list[after].from ~= m.from) then avatar(pen(f, 0, 0, 1), o.with or "Tavi", -72, h - 46, 46, CREAM) end
 		items[i] = item
 	end
 	table.sort(items, function(a, b) return if a.at == b.at then a.n < b.n else a.at < b.at end)
@@ -789,8 +795,9 @@ end
 function SCREENS.deleting(P, o)
 	P.rect(W / 2, H / 2, W, H, CREAM)
 	local texts = o.texts or { "They said no.", "I don't know what to do", "Maybe we should", "I'm sorry" }
+	o.with = o.with or "Nell"
 	local move = talk(P, o, o.messages or { { from = "them", text = "How did it go?" }, { from = "them", text = "Tavi?" } }, H - 520 - 170 - 266)
-	header(P, o.with or "Nell")
+	header(P, o.with)
 	local write, press = field(P, H - 520 - 85), keyboard(P, H - 520)
 	local slots, round = {}, 0
 	for i, s in texts do
@@ -819,9 +826,9 @@ function SCREENS.voice(P, o)
 	local play, length = o.play or 0.6, o.length or 2.4
 	local N = 26
 	local function wave(Q, w, h)
-		Q.oval(112, h / 2, 148, 148, CORAL)
-		local a, A = Q.group(0, 0, w, h) A.blob({ { 92, h / 2 - 36 }, { 150, h / 2 }, { 92, h / 2 + 36 }, { 90, h / 2 } }, { top = WHITE, line = WHITE, thick = 8 })
-		local b, B = Q.group(0, 0, w, h) B.rect(94, h / 2, 20, 66, WHITE, 8) B.rect(130, h / 2, 20, 66, WHITE, 8)
+		Q.oval(122, h / 2, 176, 176, CORAL)
+		local a, A = Q.group(0, 0, w, h) A.blob({ { 100, h / 2 - 42 }, { 166, h / 2 }, { 100, h / 2 + 42 }, { 98, h / 2 } }, { top = WHITE, line = WHITE, thick = 8 })
+		local b, B = Q.group(0, 0, w, h) B.rect(101, h / 2, 23, 76, WHITE, 8) B.rect(143, h / 2, 23, 76, WHITE, 8)
 		local bars = {}
 		for i = 1, N do bars[i] = Q.rect(0, 0, 13, 20, SEA, 7) end
 		local time = Q.text("0:03", w - 92, h - 34, 130, 50, 38, SOFT)
@@ -832,9 +839,9 @@ function SCREENS.voice(P, o)
 				local s = (i - 0.5) / N
 				-- three short bursts of speech: "Um." "Hi." "It's me."
 				local speech = max(0.1, math.exp(-((s - 0.13) / 0.07) ^ 2) * 0.7, math.exp(-((s - 0.42) / 0.07) ^ 2) * 0.8, math.exp(-((s - 0.78) / 0.14) ^ 2))
-				local tall = 150 * speech * (0.62 + 0.38 * sin(i * 2.4)) + 16
+				local tall = 196 * speech * (0.62 + 0.38 * sin(i * 2.4)) + 16
 				if u >= 0 and u < 1 then tall *= 1 + 0.55 * math.exp(-((s - u) / 0.07) ^ 2) * (0.6 + 0.4 * sin(t * 26 + i)) end
-				f.Position, f.Size = off(222 + i * 20.5, h / 2 - 10), off(13, clamp(tall, 14, 190))
+				f.Position, f.Size = off(236 + i * 22.5, h / 2 - 14), off(14, clamp(tall, 14, 236))
 				f.BackgroundColor3 = if u > s then SEA else rgb(184, 208, 220)
 			end
 			time.Text = `0:0{clamp(math.ceil(length * (1 - clamp(u, 0, 1))), 0, 9)}`
