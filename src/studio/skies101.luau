@@ -361,8 +361,8 @@ local function aim(pos, x) -- an attachment whose X axis points along x
 	return CFrame.fromMatrix(pos, x, x:Cross(math.abs(x.Y) > 0.95 and V3(1, 0, 0) or UP).Unit)
 end
 -- One curved streak of light: set(from, its direction, to, its direction, width at from, width at to). set() hides it.
-local function streak(folder, glow, segments)
-	local b, a0, a1 = beam(folder, hubOf(folder), glow)
+local function streak(folder, glow, segments, image)
+	local b, a0, a1 = beam(folder, hubOf(folder), glow, image)
 	b.Segments = segments or 6
 	return function(p, pd, q, qd, w0, w1)
 		b.Enabled = p ~= nil
@@ -570,7 +570,7 @@ end
 
 function FX.rain(folder, o)
 	local r, size, mid = Random.new(o.seed or 1), o.size, o.at
-	local count, wind, all = o.count or 220, o.wind or V3(-0.12, 0, 0.04), {}
+	local count, wind, all = o.count or (o.solid and 120 or 260), o.wind or V3(-0.12, 0, 0.04), {}
 	local H = size.Y
 	local layers = {}
 	for k = 1, 3 do -- three layers at their own speed; each one moves as a whole, so a step costs next to nothing
@@ -579,6 +579,16 @@ function FX.rain(folder, o)
 		layers[k] = { hub = hub, speed = (o.speed or 34) * (0.85 + k * 0.12), list = {} }
 	end
 	local dir = (wind - UP)
+	if o.solid then -- thin parts, because glass hides every beam behind it
+		for i = 1, count do
+			local d = part(folder, V3(1, r:NextNumber(0.7, 1.3) * (o.long or 1.5), 1) * V3(o.thin or 0.04, 1, o.thin or 0.04), o.color or rgb(178, 198, 226))
+			all[i] = { d = d, p = V3((r:NextNumber() - 0.5) * size.X, 0, (r:NextNumber() - 0.5) * size.Z), y = r:NextNumber() * H, speed = (o.speed or 34) * r:NextNumber(0.9, 1.15) }
+		end
+		local turn = aim(V3(), dir) * ang(0, 0, pi / 2)
+		return function(t)
+			for _, k in all do k.d.CFrame = turn + mid + k.p + UP * H / 2 + dir * ((k.y + t * k.speed) % H) end
+		end
+	end
 	for i = 1, count do
 		local near = r:NextNumber()
 		local y0 = r:NextNumber() * H
@@ -646,7 +656,7 @@ function FX.ripples(folder, o)
 end
 
 function FX.splash(folder, o)
-	local r, when, high = Random.new(o.seed or 1), o.when or 0, o.high or 3.2
+	local r, when, high = Random.new(o.seed or 1), o.when or 0, o.high or 5
 	local way = (o.to - o.at) * V3(1, 0, 1)
 	local side = way.Unit:Cross(UP) * (o.width or 5)
 	local hit, G = o.reach or 0.5, 26 -- seconds until the water reaches them
@@ -657,16 +667,16 @@ function FX.splash(folder, o)
 		return p, (q - p) / hit + UP * G * hit / 2
 	end
 	local sheets, drops, mist = {}, {}, {}
-	for i = 1, 16 do
-		local j = (i - 0.5) / 16
+	for i = 1, 30 do
+		local j = (i - 0.5) / 30
 		local p, v = throw(j + r:NextNumber(-0.03, 0.03), high * (0.55 + 0.45 * sin(j * pi)) * r:NextNumber(0.75, 1.1), r:NextNumber(-0.4, 0.5))
-		local set, b = streak(folder, 0.25, 8)
+		local set, b = streak(folder, 0.35, 8, i % 3 == 0 and SOFT or SMOKE)
 		b.Color = ColorSequence.new(WATER, WHITE)
-		sheets[i] = { set = set, b = b, p = p, v = v, late = r:NextNumber(0, 0.07), wide = (o.width or 5) / 16 * r:NextNumber(1.6, 2.6) }
+		sheets[i] = { set = set, b = b, p = p, v = v, late = r:NextNumber(0, 0.07), wide = (o.width or 5) / 12 * r:NextNumber(1.4, 2.6) }
 	end
-	for i = 1, o.count or 90 do
+	for i = 1, o.count or 130 do
 		local p, v = throw(r:NextNumber(), high * r:NextNumber(0.15, 1.35), r:NextNumber(-1.6, 1.2))
-		local d = r:NextNumber(0.07, 0.24)
+		local d = 0.05 + 0.17 * r:NextNumber() ^ 2.2
 		local b = part(folder, V3(d, d, d), i % 3 == 0 and WHITE or WATER, nil, Enum.MeshType.Sphere)
 		drops[i] = { b = b, p = p, v = v * r:NextNumber(0.85, 1.1), late = r:NextNumber(0, 0.16) }
 	end
@@ -682,11 +692,11 @@ function FX.splash(folder, o)
 			local a = age - s.late
 			local v = a > 0 and 1 - smooth((a - hit * 0.75) / 0.4) or 0
 			if v > 0.01 then
-				local back = math.max(0, a - 0.3)
+				local back = math.max(0, a - 0.34)
 				local p, q = fly(s.p, s.v, back), fly(s.p, s.v, a)
 				if q.Y < base then q = V3(q.X, base, q.Z) end
 				s.set(p, fly(s.p, s.v, back + 0.02) - p, q, fly(s.p, s.v, a + 0.02) - fly(s.p, s.v, a), s.wide * 0.9, s.wide * (0.5 + a))
-				s.b.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1 - 0.35 * v), NumberSequenceKeypoint.new(0.7, 1 - 0.6 * v), NumberSequenceKeypoint.new(1, 1) })
+				s.b.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1 - 0.5 * v), NumberSequenceKeypoint.new(0.6, 1 - 0.75 * v), NumberSequenceKeypoint.new(1, 1 - 0.4 * v) })
 			else
 				s.set()
 			end
@@ -927,10 +937,91 @@ return FX
 ]==]
 
 if ONLY ~= "fx" then table.insert(report, `101_Skies {buildSet()} parts`) end
-if ONLY ~= "set" then
-	if RS:FindFirstChild("FX101") then RS.FX101:Destroy() end
-	local m = Instance.new("ModuleScript")
-	m.Name, m.Source, m.Parent = "FX101", SOURCE, RS
-	table.insert(report, "FX101 installed")
+if ONLY == "set" then return report[1] end
+
+if RS:FindFirstChild("FX101") then RS.FX101:Destroy() end
+local module = Instance.new("ModuleScript")
+module.Name, module.Source, module.Parent = "FX101", SOURCE, RS
+
+-- Self-check: the same t gives the same picture in any order and in a fresh copy ------------------------------------------------
+local copy = module:Clone()
+copy.Parent = RS
+local FX = require(copy)
+copy:Destroy()
+local V = Vector3.new
+local O = V(3700, 0, 0)
+local KINDS = {
+	firework = { at = O + V(0, 30, -70), light = O + V(0, 9, -8), mirror = { { y = -3, z0 = -16, z1 = -100 } } },
+	finale = {},
+	stars = { from = O, to = O + V(50, 50, 5) },
+	sea = { y = -3, z0 = -16, z1 = -100, x0 = 3680, x1 = 3720 },
+	rain = { at = O, size = V(20, 12, 10) },
+	ripples = { spots = { { O, 2 }, { O + V(5, 0, 0), 1, 0.5 } } },
+	splash = { at = O, to = O + V(0, 0, 5) },
+	steam = { at = O },
+	puff = { at = O },
+	notes = { at = function(t) return O + V(t, 0, 0) end },
+	hearts = { at = O },
+	pages = { at = CFrame.new(O) },
+	sparks = { at = function(t) return O + V(math.sin(t), 0, 0) end },
+	coins = { a = O + V(0, 3, 0), b = O },
+	confetti = { at = O },
+	glow = { at = O, face = O + V(0, 2, 0), on = function(t) return t % 1 end },
+}
+local function text(v)
+	if typeof(v) == "CFrame" then
+		local out = { v:GetComponents() }
+		for i, n in out do out[i] = text(n) end
+		return table.concat(out, ",")
+	elseif typeof(v) == "Vector3" then
+		return text(v.X) .. "," .. text(v.Y) .. "," .. text(v.Z)
+	end
+	return if type(v) == "number" then string.format("%.3f", math.abs(v) < 5e-4 and 0 or v) else tostring(v)
+end
+local function picture(folder) -- everything that a step can change and that can be seen, as text
+	local out = {}
+	local function add(...)
+		for _, v in { ... } do table.insert(out, text(v)) end
+	end
+	for _, d in folder:GetDescendants() do
+		if d:IsA("BasePart") and d.Transparency < 1 then
+			add("part", d.CFrame, d.Transparency)
+		elseif d:IsA("Beam") and d.Enabled then
+			add("beam", d.Attachment0.WorldCFrame, d.Attachment1.WorldCFrame, d.CurveSize0, d.CurveSize1, d.Width0, d.Width1, d.Color, d.Transparency)
+		elseif d:IsA("PointLight") and d.Enabled then
+			add("light", d.Parent.Position, d.Brightness, d.Color)
+		elseif d:IsA("LayerCollector") and d.Enabled then
+			add("gui", d.Parent.CFrame, d:IsA("BillboardGui") and d.Size or "", d:GetChildren()[1] and d:GetChildren()[1].Rotation or "")
+		end
+	end
+	return table.concat(out, " ")
+end
+for kind in FX do assert(KINDS[kind], kind .. " is not checked") end
+for kind, options in KINDS do
+	local a, b = Instance.new("Folder"), Instance.new("Folder")
+	local stepA, stepB = FX[kind](a, options), FX[kind](b, options)
+	local times, first = { -1, 0, 0.13, 0.7, 1.5, 3.1, 9 }, {}
+	local moves = false
+	for i, t in times do
+		stepA(t)
+		first[i] = picture(a)
+		assert(not first[i]:find("nan") and not first[i]:find("inf"), kind .. " has a bad number at t = " .. t)
+		moves = moves or first[i] ~= first[1]
+	end
+	assert(moves, kind .. " never changes")
+	for _, i in { 6, 2, 5, 1, 7, 3, 4, 1 } do
+		stepA(times[i])
+		stepB(times[i])
+		assert(picture(a) == first[i], kind .. " depends on what was shown before, t = " .. times[i])
+		assert(picture(b) == first[i], kind .. " differs in a fresh copy, t = " .. times[i])
+	end
+	local parts, beams = 0, 0
+	for _, d in a:GetDescendants() do
+		if d:IsA("BasePart") then parts += 1 elseif d:IsA("Beam") then beams += 1 end
+	end
+	table.insert(report, `{kind} {parts} parts {beams} beams`)
+	a:Destroy()
+	b:Destroy()
+	task.wait()
 end
 return table.concat(report, "; ")

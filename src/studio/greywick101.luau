@@ -620,6 +620,7 @@ local function pane(m, x, y, w, h, fine, lit, trim)
 		P(m, V(w, 0.12, 0.2), x, y + h * 0.6, 0.08, trim)
 
 	else
+		P(m, V(w + 0.4, h + 0.4, 0.08), x, y + h / 2, 0.02, trim)
 		P(m, V(0.14, h, 0.16), x, y + h / 2, 0.06, trim)
 	end
 end
@@ -725,13 +726,13 @@ local function street(set)
 	row(1, 12, -16.5, H(10, 3, 1, 2, { "PUDDLE BOOKS", rgb(88, 116, 176), rgb(66, 66, 116), GOODS.book }))
 	row(1, 9.5, -27, H(10, 2, 3, 3, { "BUNS & RAIN", CORAL, rgb(150, 76, 84), GOODS.bread }))
 	row(1, 8.6, -37, H(9, 3, 4, 4))
-	row(1, 8, -46, H(9, 2, 2, 1, { "TEA, AGAIN", rgb(126, 176, 130), rgb(70, 110, 96), GOODS.tea }))
-	row(1, 7.6, -55.2, H(9, 3, 7, 2))
+	row(1, 8, -46, H(9, 2, 2, 1, { "TEA, AGAIN", rgb(126, 176, 130), rgb(70, 110, 96), GOODS.tea }, false))
+	row(1, 7.6, -55.2, H(9, 3, 7, 2, nil, false))
 	row(-1, 13, -5.4, H(10, 2, 3, 4, { "UMBRELLAS & SONS", LILAC, rgb(96, 80, 140), GOODS.brolly }))
 	row(-1, 9.4, -28, H(10, 3, 5, 3, { "SOUP OF THE DAY", YELLOW, rgb(150, 92, 60), GOODS.tea }))
 	row(-1, 8.6, -38, H(9, 2, 6, 2))
-	row(-1, 8, -47, H(9, 3, 7, 1, { "DRY CLEANERS", TEAL, rgb(60, 96, 120), GOODS.sock }))
-	row(-1, 7.6, -56, H(9, 2, 1, 4))
+	row(-1, 8, -47, H(9, 3, 7, 1, { "DRY CLEANERS", TEAL, rgb(60, 96, 120), GOODS.sock }, false))
+	row(-1, 7.6, -56, H(9, 2, 1, 4, nil, false))
 	for i, z in { 5.2, 15.6, 26 } do -- beside and behind the camera
 		row(1, 13, z, H(10, 2 + i % 2, i + 1, i, nil, i == 1))
 		row(-1, 13, z, H(10, 2 + (i + 1) % 2, 7 - i, i + 1, nil, i == 1))
@@ -840,7 +841,7 @@ local function street(set)
 			for _, s in { -1, 1 } do
 				local p = P(m, V(10, 0.3, 7.46), 0.5 + s * 8.5, -0.15, z, stone:Lerp(rgb(84, 98, 128), rnd(0, 0.6)))
 				p.Transparency, p.Reflectance, p.CastShadow = 0.16, 0.05, false
-				for k = 0, 2 do P(m, V(9.8, 0.02, 0.06), 0.5 + s * 8.6, 0, z - 2.5 + k * 2.5, rgb(74, 84, 112)) end
+				for k = 0, 1 do P(m, V(9.8, 0.02, 0.06), 0.5 + s * 8.6, 0, z - 1.87 + k * 3.75, rgb(74, 84, 112)) end
 				P(m, V(0.5, 0.24, 7.4), 0.5 + s * 3.7, -0.02, z, rgb(146, 156, 178))
 			end
 		end
@@ -1208,4 +1209,14 @@ sets.Name, sets.Parent = "Sets", SS
 local log = {}
 for i, s in { { "101_Street", 2100, street }, { "101_NellRoom", 2900, nellRoom }, { "101_Wall", 2900, sharedWall }, { "101_NellRoof", 2300, nellRoof } } do
 	if ONLY and not ONLY[s[1]] then continue end
-	local t,
+	local t, m = os.clock(), Instance.new("Model")
+	m.Name, R, O = s[1], Random.new(100 + i), C(s[2], 0, 0)
+	s[3](m)
+	while sets:FindFirstChild(s[1]) do sets[s[1]]:Destroy() end
+	m.Parent = sets
+	local parts = 0
+	for _, d in m:GetDescendants() do if d:IsA("BasePart") then parts += 1 end end
+	table.insert(log, `{s[1]}: {parts} parts, {math.round((os.clock() - t) * 10) / 10} s`)
+	task.wait()
+end
+return table.concat(log, "\n")

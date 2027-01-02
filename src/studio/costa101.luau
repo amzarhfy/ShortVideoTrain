@@ -155,7 +155,7 @@ function Moves.light(name, on)
 		if d:IsA("Light") then d.Enabled = on end
 		if d.Name == "Bulb" then
 			d.Material = if on then Enum.Material.Neon else Enum.Material.SmoothPlastic
-			d.Color = if on then Color3.fromRGB(255, 206, 132) else Color3.fromRGB(246, 232, 208)
+			d.Color = if on then Color3.fromRGB(226, 152, 78) else Color3.fromRGB(246, 232, 208)
 		end
 	end
 end
@@ -462,7 +462,7 @@ local function porch()
 		bar(m, V(10.35, 3.9, 0.3), V(9.75, 4.6, 0.6), 0.1, TEAL)
 		P(m, V(0.5, 0.75, 0.75), 9.62, 4.5, 0.66, TEAL, nil, 0, -20, 60, "Part", Enum.PartType.Cylinder)
 		P(m, V(0.2, 0.5, 0.5), 9.52, 4.32, 0.7, rgb(246, 232, 208), nil, 0, -20, 60, "Part", Enum.PartType.Cylinder).Name = "Bulb"
-		light(m, "PointLight", 9.4, 4.1, 0.9, { Color = rgb(255, 196, 126), Brightness = 1.5, Range = 11, Enabled = false })
+		light(m, "PointLight", 9.4, 4.1, 0.9, { Color = rgb(255, 196, 126), Brightness = 0.35, Range = 11, Enabled = false })
 		m.WorldPivot = O * C(10.1, 2.7, 0.5)
 	end)
 	section("Books", function(m)
@@ -527,12 +527,12 @@ local function porch()
 			blob(m, V(0.9, 1, 0.9), x, y, z, rgb(246, 232, 208)).Name = "Bulb"
 			can(m, 0.5, 0.1, x, y + 0.44, z, BEAM)
 			can(m, 0.5, 0.1, x, y - 0.54, z, BEAM)
-			if i ~= 6 then light(m, "PointLight", x, y - 0.8, z, { Color = rgb(255, 190, 118), Brightness = 0.9, Range = 12, Enabled = false }) end
+			if i ~= 6 then light(m, "PointLight", x, y - 0.8, z, { Color = rgb(255, 190, 118), Brightness = 0.14, Range = 12, Enabled = false }) end
 		end
-		light(m, "PointLight", 2.2, 3.4, 2.4, { Color = rgb(255, 200, 140), Brightness = 0.6, Range = 8, Enabled = false }).Parent.Name = "NearWall"
+		light(m, "PointLight", 2.2, 3.4, 2.4, { Color = rgb(255, 200, 140), Brightness = 0.16, Range = 9, Enabled = false }).Parent.Name = "NearWall"
 	end)
 	hide(section("WallGlow", function(m) -- her message: a soft light on his side of the wall
-		light(m, "PointLight", 1.6, 2.6, 1.6, { Color = rgb(255, 176, 196), Brightness = 2.2, Range = 9 })
+		light(m, "PointLight", 1.6, 2.6, 1.6, { Color = rgb(255, 170, 196), Brightness = 0.7, Range = 9 })
 	end))
 	section("Dressing", function(m)
 		pot(m, 1.3, 12.7, 0, -5.7, CLAY, 3.2)
@@ -548,22 +548,22 @@ local function porch()
 
 	---------------- the house on the right
 	section("House", function(m)
-		local WALL = rgb(255, 230, 196)
-		P(m, V(0.4, 10.2, 1.2), 14.1, 5.1, -2.2, WALL, M.Plaster)
-		P(m, V(0.4, 10.2, 5.4), 14.1, 5.1, 5.3, WALL, M.Plaster)
-		P(m, V(0.4, 3.2, 4.2), 14.1, 8.6, 0.5, WALL, M.Plaster)
+		local WALL = rgb(255, 238, 214)
+		P(m, V(0.4, 10.2, 1.2), 14.1, 5.1, -2.2, WALL)
+		P(m, V(0.4, 10.2, 5.4), 14.1, 5.1, 5.3, WALL)
+		P(m, V(0.4, 3.2, 4.2), 14.1, 8.6, 0.5, WALL)
 		for _, z in { -1.72, 2.72 } do P(m, V(0.56, 7.3, 0.3), 14.05, 3.65, z, TEAL, nil) end
 		P(m, V(0.56, 0.34, 4.74), 14.05, 7.2, 0.5, TEAL, nil)
-		P(m, V(12, 13.2, 0.4), 20.1, 3.5, -2.8, WALL, M.Plaster) -- towards the sea
-		P(m, V(0.4, 13.2, 10.8), 26, 3.5, 2.6, WALL, M.Plaster)
-		P(m, V(12, 13.2, 0.4), 20.1, 3.5, 8, WALL, M.Plaster)
+		P(m, V(12, 13.2, 0.4), 20.1, 3.5, -2.8, WALL) -- towards the sea
+		P(m, V(0.4, 13.2, 10.8), 26, 3.5, 2.6, WALL)
+		P(m, V(12, 13.2, 0.4), 20.1, 3.5, 8, WALL)
 		P(m, V(6, 0.3, 10.4), 17, -0.15, 2.6, rgb(232, 176, 128), M.WoodPlanks) -- the hall behind the door
 		P(m, V(0.3, 10, 10.4), 19.6, 5, 2.6, rgb(255, 214, 160), M.Plaster)
 		P(m, V(0.1, 1.4, 1.1), 19.4, 5.2, 0.3, CORAL)
 		P(m, V(0.1, 1.1, 0.8), 19.34, 5.2, 0.3, rgb(150, 214, 220))
 		P(m, V(1, 2.6, 1.8), 18.9, 1.3, 1.9, WOOD2, M.Wood)
 		pot(m, 0.7, 18.8, 2.6, 1.9, TEAL, "bush", rgb(255, 160, 184))
-		light(m, "PointLight", 17, 6.4, 1, { Color = rgb(255, 200, 134), Brightness = 1.2, Range = 13 })
+		light(m, "PointLight", 17, 6.4, 1, { Color = rgb(255, 200, 134), Brightness = 0.5, Range = 13 })
 		for i = 0, 7 do -- roof
 			P(m, V(13.4, 0.4, 1.1), 20, 10.3 + i * 0.5, -3.2 + i * 0.86, CLAY:Lerp(rgb(206, 104, 74), i % 2 * 0.6), M.Plaster, 30)
 			P(m, V(13.4, 0.4, 1.1), 20, 10.3 + i * 0.5, 8.6 - i * 0.86, CLAY:Lerp(rgb(206, 104, 74), i % 2 * 0.6), M.Plaster, -30)
@@ -615,7 +615,7 @@ local function porch()
 	---------------- the beach
 	local function ground(m, x0, x1)
 		P(m, V(x1 - x0, 1, 86), (x0 + x1) / 2, -3.5, 17.5, SAND, M.Sand)
-		P(m, V(x1 - x0, 1, 22), (x0 + x1) / 2, -4.8, -36.42, SAND, M.Sand, -6.8) -- slopes under the water
+		P(m, V(x1 - x0, 1, 22), (x0 + x1) / 2, -4.797, -36.34, SAND, M.Sand, -6.8) -- slopes under the water
 	end
 	local STOPS = { { 24, rgb(164, 226, 208) }, { 38, rgb(112, 208, 198) }, { 62, rgb(62, 180, 192) }, { 120, rgb(38, 148, 192) }, { 300, rgb(40, 118, 186) }, { 900, rgb(66, 138, 212) }, { 2100, rgb(120, 180, 226) } }
 	local function water(m, x0, x1) -- bands of colour that get longer with the distance, so that they look equally thin
@@ -775,10 +775,10 @@ local function porch()
 		for _, x in { 17.4, 22.6 } do for s = -1, 1, 2 do for k = -1, 1, 2 do P(m, V(0.86, 1.16, 0.04), x + s * 0.5, 5.6 + k * 0.66, -3.09, rgb(255, 208, 120), M.Neon) end end end
 		for _, x in { 13.9, 18.1 } do -- lanterns at the foot of the steps
 			can(m, 0.5, 0.7, x, -3, -14.2, rgb(255, 206, 132), M.Neon)
-			light(m, "PointLight", x, -1.9, -14.4, { Color = rgb(255, 190, 118), Brightness = 1.2, Range = 12 })
+			light(m, "PointLight", x, -1.9, -14.4, { Color = rgb(255, 190, 118), Brightness = 0.45, Range = 12 })
 		end
 		can(m, 0.5, 0.7, 15.4, -3, -23.4, rgb(255, 206, 132), M.Neon)
-		light(m, "PointLight", 15.2, -1.6, -24.6, { Color = rgb(255, 190, 118), Brightness = 1.2, Range = 11 })
+		light(m, "PointLight", 15.2, -1.6, -24.6, { Color = rgb(255, 190, 118), Brightness = 0.45, Range = 11 })
 	end))
 	hide(section("DarkSea", function(m) -- stands in front of the shared wall, z 5.3
 		local w = P(m, V(0.05, 15, 0.1), 0, 5.6, 5.3, rgb(20, 44, 88))

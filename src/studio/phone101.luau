@@ -678,7 +678,8 @@ local function cards(P, stop)
 	return function(t)
 		for i, f in frames do -- card 1 is there from the start; card i lands at stop - (last - i) * every
 			local function landed(j) return if j == 1 then 1 elseif j > #frames then 0 else (function() local u = clamp((t - (stop - (#frames - j) * stop / n)) / 0.15 + 1, 0, 1) return u * u * (2 - u) end)() end
-			f.Position = off((1 - landed(i)) * (W + 60) - landed(i + 1) * (W + 60), 0)
+			local x = (1 - landed(i)) * (W + 60) - landed(i + 1) * (W + 60)
+			f.Position, f.Visible = off(x, 0), math.abs(x) < W -- lines drawn off the glass would stay behind
 		end
 		local u = (t - stop - 0.35) / 0.55
 		local s = if u > 0 and u < 1 then sin(u * math.pi) else 0
@@ -862,7 +863,8 @@ function SCREENS.clouds(P, o)
 	return function(t)
 		for i, f in frames do
 			local function landed(j) return if j == 1 then 1 elseif j > #frames then 0 else out((t - (j - 1) * every) / 0.16 + 1) end
-			f.Position = off((1 - landed(i)) * (W + 60) - landed(i + 1) * (W + 60), 0)
+			local x = (1 - landed(i)) * (W + 60) - landed(i + 1) * (W + 60)
+			f.Position, f.Visible = off(x, 0), math.abs(x) < W
 		end
 	end
 end
