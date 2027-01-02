@@ -198,7 +198,7 @@ if EPISODE == "101":
         (49, 52, "amb_fireworks", 0, -8), (49, 52, "amb_sea", 0, -13),
     ]
     spoken = {s["n"]: [w["start"] - s["start"] for w in s["words"]] for s in load()[0]} if (OUT / "timeline.json").exists() else {}
-    word = lambda n, i, name, level: (n, spoken[n][i] if n in spoken else 0, name, level)   # on the i-th word of the line, from 0
+    word = lambda n, i, name, level: (n, spoken[n][i] if n in spoken else 0, name, level, "voice")   # on the i-th word of the line, from 0
     last = lambda n, before, name, level: (n + 1, -before, name, level)                      # that many seconds before the end of shot n
     CUES = [
         # 1 the potato
@@ -264,6 +264,14 @@ if EPISODE == "101":
     ]
 
 
+def stretch(shot):
+    """Episode 101: the stage stretches a shot from the `len` it was staged for to its real length, so its sounds move along."""
+    if EPISODE != "101":
+        return 1
+    m = re.search(rf"^scene\[{shot['n']}\] = .*?\blen = ([\d.]+)", (ROOT / "src/studio/scene101.luau").read_text("utf-8"), re.M | re.S)
+    return (shot["end"] - shot["start"]) / float(m[1])
+
+
 def db(x):
     return 10 ** (x / 20)
 
@@ -323,7 +331,9 @@ def stems(shots):
 
     fx = array("d", bytes(16 * frames))
     dips = [db(FX_DUCK * u) for u in under]
-    for n, offset, name, level in CUES:
+    for n, offset, name, level, *voice in CUES:
+        if not voice:
+            offset *= stretch(shots[n - 1 if offset >= 0 else n - 2])
         at, gain = round((shots[n - 1]["start"] + offset) * SR), db(level)
         with wave.open(str(sounds.DIR / f"{name}.wav")) as w:
             wide = w.getnchannels()

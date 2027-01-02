@@ -30,7 +30,8 @@
    "set": "nell_room",
    "action": "a wet street full of umbrellas; the camera flies up past them to one lit window: Nell with her phone, and a potato in sunglasses reflected in the glass",
    "camera": "fast crane up, then a gentle stop at the window",
-   "hold_s": 0.4
+   "hold_s": 0.6,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -38,7 +39,8 @@
    "set": "greywick_street",
    "action": "Nell waits under the GREYWICK bus stop sign; the bus goes past and soaks her from head to boots. She doesn't even blink",
    "camera": "medium, whip pan with the bus",
-   "hold_s": 0.1
+   "hold_s": 0.25,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -46,7 +48,8 @@
    "set": "nell_room",
    "action": "hair in a towel, she runs, jumps onto the bed and bounces; the app opens with a little white gull",
    "camera": "follows her jump",
-   "hold_s": 0
+   "hold_s": 0.25,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -54,7 +57,8 @@
    "set": "phone",
    "action": "profile pictures fly past: a flexed arm, a sports car, a man with a very big fish, a man with a bigger fish",
    "camera": "close, very quick swipes",
-   "hold_s": 0
+   "hold_s": 0.3,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -62,7 +66,8 @@
    "set": "phone",
    "action": "the swiping stops dead on a potato in sunglasses",
    "camera": "snap push in",
-   "hold_s": 0.4
+   "hold_s": 0.55,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -70,7 +75,8 @@
    "set": "exam_hall",
    "action": "no colour anywhere. Rows of students sweat and scribble; Tavi puts his pen down first, pushes up his glasses and stares at nothing",
    "camera": "fast slide along the desks, stopping at him",
-   "hold_s": 0
+   "hold_s": 0.15,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -78,7 +84,8 @@
    "set": "tavi_porch",
    "action": "medal after medal is dropped over his head until they cover his chin; the people clap and leave, and he is alone",
    "camera": "slow push in while everything around him is quick",
-   "hold_s": 0.4
+   "hold_s": 0.55,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -86,7 +93,8 @@
    "set": "tavi_porch",
    "action": "three hard cuts: a book, a pillow, the same book. His back is always to the sea",
    "camera": "still, cut on each word",
-   "hold_s": 0.1
+   "hold_s": 0.3,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -94,7 +102,8 @@
    "set": "nell_room",
    "action": "she cracks her knuckles and types with one finger",
    "camera": "close",
-   "hold_s": 0
+   "hold_s": 0.25,
+   "tempo": 0.92
   },
   {
    "speaker": "nell",
@@ -102,7 +111,7 @@
    "set": "nell_room",
    "action": "she hits send, throws the phone away and dives under the pillow",
    "camera": "medium",
-   "hold_s": 0.2,
+   "hold_s": 0.35,
    "act": "careful, curious, quick",
    "vo": true
   },
@@ -112,7 +121,7 @@
    "set": "tavi_porch",
    "action": "his phone lights up, the first warm colour in his world, and his grey eyes turn honey brown; he types, then winces at his own joke",
    "camera": "close, drifting in",
-   "hold_s": 0.3,
+   "hold_s": 0.45,
    "act": "shy, proud of the joke, warm",
    "vo": true
   },
@@ -122,7 +131,8 @@
    "set": "tavi_porch",
    "action": "the corner of his mouth moves; he touches it, as if checking what it is",
    "camera": "very close",
-   "hold_s": 0.2
+   "hold_s": 0.35,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -130,7 +140,8 @@
    "set": "nell_room",
    "action": "the phone on her pillow; night, day and night race across the window",
    "camera": "high angle, still",
-   "hold_s": 0
+   "hold_s": 0.15,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -138,7 +149,8 @@
    "set": "greywick_street",
    "action": "quick cuts: she checks on the bus, in the rain, and while walking into a lamp post",
    "camera": "a new angle each time",
-   "hold_s": 0.3
+   "hold_s": 0.55,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -146,7 +158,8 @@
    "set": "phone",
    "action": "photo after photo of clouds; the last one is shaped like a potato",
    "camera": "close, quick swipes",
-   "hold_s": 0
+   "hold_s": 0.25,
+   "tempo": 0.92
   },
   {
    "speaker": "nell",
@@ -154,7 +167,7 @@
    "set": "nell_room",
    "action": "her own messages fill the whole screen; she pulls the blanket over her head",
    "camera": "medium",
-   "hold_s": 0.1,
+   "hold_s": 0.25,
    "act": "small, worried",
    "vo": true
   },
@@ -164,7 +177,7 @@
    "set": "tavi_porch",
    "action": "he sweeps every book off the desk to read all of it",
    "camera": "close",
-   "hold_s": 0.5,
+   "hold_s": 0.6,
    "act": "quiet, sincere",
    "vo": true
   },
@@ -174,7 +187,8 @@
    "set": "exam_hall",
    "action": "colour comes back into the room: the teacher holds up the paper, 99, with a potato in the corner. Everyone gasps; Tavi grins",
    "camera": "close on the paper, whip pan to his grin",
-   "hold_s": 0.3
+   "hold_s": 0.45,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -182,7 +196,8 @@
    "set": "both_homes",
    "action": "her room and his porch side by side, one wall between them, rain on her side and stars on his; both flop down against the wall at the same moment",
    "camera": "one glide straight across the wall",
-   "hold_s": 0.1
+   "hold_s": 0.2,
+   "tempo": 0.92
   },
   {
    "speaker": "nell",
@@ -190,7 +205,7 @@
    "set": "both_homes",
    "action": "she types it, smiling; his side of the wall lights up",
    "camera": "close",
-   "hold_s": 0.5,
+   "hold_s": 0.65,
    "act": "soft, happy",
    "vo": true
   },
@@ -200,7 +215,8 @@
    "set": "nell_room",
    "action": "a small sound wave appears; she falls off the bed",
    "camera": "close, tilting down with her",
-   "hold_s": 0
+   "hold_s": 0.25,
+   "tempo": 0.92
   },
   {
    "speaker": "tavi",
@@ -208,7 +224,7 @@
    "set": "nell_room",
    "action": "on the floor, she listens with both hands round the phone",
    "camera": "very close",
-   "hold_s": 0.2,
+   "hold_s": 0.25,
    "act": "a nervous voice message, shy, almost laughing at himself",
    "vo": true
   },
@@ -218,7 +234,8 @@
    "set": "greywick_street",
    "action": "phone at her ear, she dances through the puddles with her umbrella; the people at the bus stop slowly join in",
    "camera": "circling her",
-   "hold_s": 0.3
+   "hold_s": 0.6,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -226,7 +243,8 @@
    "set": "phone",
    "action": "the picture loads from the top: messy black hair, round glasses, a very nervous smile",
    "camera": "push in",
-   "hold_s": 0.3
+   "hold_s": 0.45,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -234,7 +252,8 @@
    "set": "tavi_porch",
    "action": "he stands up, staring; his chair falls, the lamp falls, and a row of books goes down like dominoes behind him",
    "camera": "follows the dominoes, then back to his face",
-   "hold_s": 0.3
+   "hold_s": 0.45,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -242,7 +261,8 @@
    "set": "both_homes",
    "action": "both wave, both stop, both wave again",
    "camera": "medium, straight across the wall",
-   "hold_s": 0.6
+   "hold_s": 0.85,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -250,7 +270,8 @@
    "set": "both_homes",
    "action": "the clocks spin; both are asleep with the call still on",
    "camera": "slow pull back",
-   "hold_s": 0.3
+   "hold_s": 0.4,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -258,7 +279,8 @@
    "set": "tavi_porch",
    "action": "the phone rings inside an open textbook: MATH HOMEWORK. His mother comes round the corner and he slams the book shut and sits on it",
    "camera": "quick push in, then a whip pan to the mother",
-   "hold_s": 0.2
+   "hold_s": 0.45,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -266,7 +288,8 @@
    "set": "tavi_porch",
    "action": "the father sees the glow behind the textbook, puts a proud hand on his heart and tiptoes away",
    "camera": "medium",
-   "hold_s": 0.4
+   "hold_s": 0.7,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -274,7 +297,8 @@
    "set": "tavi_kitchen",
    "action": "a wall of wedding photos, couple after couple in the same two hats, and one empty nail",
    "camera": "pan along the wall, slowing down at the nail",
-   "hold_s": 0.3
+   "hold_s": 0.45,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -282,7 +306,8 @@
    "set": "tavi_kitchen",
    "action": "spoons clink, soup steams, everybody is talking; then every spoon stops",
    "camera": "push in",
-   "hold_s": 0.2
+   "hold_s": 0.4,
+   "tempo": 0.92
   },
   {
    "speaker": "tavi_father",
@@ -290,7 +315,7 @@
    "set": "tavi_kitchen",
    "action": "his spoon hangs halfway to his moustache; the mother looks at the table",
    "camera": "close",
-   "hold_s": 0.8,
+   "hold_s": 0.85,
    "act": "low, worried more than angry"
   },
   {
@@ -299,7 +324,8 @@
    "set": "both_homes",
    "action": "both smash a piggy bank at the same moment; three coins roll out, and the wall between them turns into dark sea",
    "camera": "pulling back, wider and wider",
-   "hold_s": 0.4
+   "hold_s": 0.7,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -307,7 +333,8 @@
    "set": "tavi_porch",
    "action": "he types something and deletes it, again and again; his face lit, dark, lit, dark",
    "camera": "close, still",
-   "hold_s": 0.5
+   "hold_s": 0.55,
+   "tempo": 0.92
   },
   {
    "speaker": "tavi",
@@ -315,7 +342,7 @@
    "set": "tavi_porch",
    "action": "on a video call; he can't look at the screen",
    "camera": "close, very slow push in",
-   "hold_s": 1.0,
+   "hold_s": 1,
    "act": "quiet, ashamed to say it, afraid of losing her"
   },
   {
@@ -333,7 +360,7 @@
    "set": "tavi_porch",
    "action": "he lifts his glasses, wipes his eyes, and looks straight at her; a small, real smile, his glasses still crooked",
    "camera": "very close",
-   "hold_s": 1.0,
+   "hold_s": 1,
    "act": "unsteady at first, then sure, tender"
   },
   {
@@ -342,7 +369,8 @@
    "set": "both_homes",
    "action": "pages fly off two calendars; coins drop into two jars",
    "camera": "gliding back and forth across the wall",
-   "hold_s": 0
+   "hold_s": 0.25,
+   "tempo": 0.92
   },
   {
    "speaker": "",
@@ -350,7 +378,7 @@
    "set": "both_homes",
    "action": "dinner together: the same noodles on both sides; he slurps, his glasses steam up, and she falls about laughing",
    "camera": "medium, across the wall",
-   "hold_s": 1.1
+   "hold_s": 1.4
   },
   {
    "speaker": "",
@@ -358,7 +386,7 @@
    "set": "both_homes",
    "action": "she cuts her own fringe with his directions; it goes badly, and he holds up a 99",
    "camera": "medium, across the wall",
-   "hold_s": 1.1
+   "hold_s": 1.4
   },
   {
    "speaker": "",
@@ -366,7 +394,7 @@
    "set": "both_homes",
    "action": "both dance in the dark without a sound, phones in the air; a door creaks, both lights go out, and one second later both are back on",
    "camera": "circling, then a sudden stop",
-   "hold_s": 1.6
+   "hold_s": 1.85
   },
   {
    "speaker": "narrator",
@@ -374,7 +402,8 @@
    "set": "tavi_porch",
    "action": "Tavi dives for the textbook and misses; the phone slides across the floor and stops at his father's foot, with Nell on the screen",
    "camera": "low, follows the phone",
-   "hold_s": 0.8
+   "hold_s": 1.05,
+   "tempo": 0.92
   },
   {
    "speaker": "tavi_father",
@@ -382,7 +411,7 @@
    "set": "tavi_porch",
    "action": "he picks it up, leans in far too close, and frowns at Nell, then at Tavi",
    "camera": "close",
-   "hold_s": 0.3,
+   "hold_s": 0.45,
    "act": "gruff, pretending not to care"
   },
   {
@@ -391,7 +420,8 @@
    "set": "tavi_porch",
    "action": "the father leaves; Tavi and the tiny Nell stare at each other, then both scream without a sound",
    "camera": "close",
-   "hold_s": 0.5
+   "hold_s": 0.65,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -399,7 +429,8 @@
    "set": "greywick_street",
    "action": "people rush past with sparklers and hats; no rain. Nell runs the other way through the crowd, holding up her phone",
    "camera": "running with her",
-   "hold_s": 0.1
+   "hold_s": 0.3,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -407,7 +438,8 @@
    "set": "nell_roof",
    "action": "she bursts through the roof door and turns the phone round to show him the whole town",
    "camera": "spins with the phone",
-   "hold_s": 0
+   "hold_s": 0.25,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -415,7 +447,8 @@
    "set": "tavi_porch",
    "action": "he runs barefoot down the steps to a bench by the water, facing the sea at last, and holds her up to see it",
    "camera": "running with him, then opening wide",
-   "hold_s": 0.3
+   "hold_s": 0.55,
+   "tempo": 0.92
   },
   {
    "speaker": "narrator",
@@ -423,7 +456,8 @@
    "set": "both_skies",
    "action": "roof on the left, sea on the right, a dark gap between them. Two benches, two phones; beside Nell, a real potato in tiny sunglasses. Two clocks reach twelve",
    "camera": "wide, still",
-   "hold_s": 1.0
+   "hold_s": 1,
+   "tempo": 0.92
   },
   {
    "speaker": "",
@@ -431,7 +465,7 @@
    "set": "both_skies",
    "action": "the first firework opens over both places at the same second; gold light on both faces",
    "camera": "slow crane up",
-   "hold_s": 2.2
+   "hold_s": 2.4
   },
   {
    "speaker": "tavi",
@@ -439,7 +473,7 @@
    "set": "tavi_porch",
    "action": "the fireworks burst in his glasses, but he isn't watching them; he's looking at her on the screen",
    "camera": "close",
-   "hold_s": 0.9,
+   "hold_s": 1,
    "act": "very quiet, amazed, smiling"
   },
   {
@@ -448,7 +482,7 @@
    "set": "nell_roof",
    "action": "she looks back at him, colours moving across her face",
    "camera": "close",
-   "hold_s": 1.1,
+   "hold_s": 1.2,
    "act": "quiet, happy, certain"
   },
   {
@@ -457,7 +491,7 @@
    "set": "both_skies",
    "action": "from behind: the gap is gone and the two benches have become one. They seem to sit together, the potato between them, under one sky full of fireworks",
    "camera": "slow pull back until they are small",
-   "hold_s": 3.0
+   "hold_s": 3.25
   }
  ]
 }

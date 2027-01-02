@@ -50,7 +50,7 @@ for first, last, name, *_ in MUSIC + BEDS:
 if EPISODE == "004":
     swell = MUSIC[-1][3] + shots[-1]["clip_end"] - shots[MUSIC[-1][0] - 1]["start"]
     assert abs(swell - 59.6) < 0.3, f"the last track's swell misses the Seamstress by {swell - 59.6:+.1f}s: change its start in mix.py"
-for n, offset, name, _ in CUES:
+for n, offset, name, *_ in CUES:
     assert (DIR / f"{name}.wav").exists() and offset < shots[n - 1]["end"] - shots[n - 1]["start"], f"cue {n} {name} is after its shot"
 print(f"ok: {len(shots)} shots, {t:.2f}s; worst caption error {worst[1]}; "
       f"after the {len(pauses)} pauses inside lines: " + ", ".join(f"{p:+.3f}" for p in pauses))

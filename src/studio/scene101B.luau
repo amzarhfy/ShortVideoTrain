@@ -76,6 +76,7 @@ local function palmB(i, x, side) -- and the two hands on it
 	return function(t, api) return pig(t, api) + AB(0, radB(yaw), 0) * V(side * 0.75, 0.3, 0) end
 end
 local function eyeB(i, x, y, z) return function(_, api) return api.head(i) * V(x, y, z) end end -- a point in front of somebody's face
+local function waveB(i, side) return function(t, api) return api.head(i) * V(side * (1.02 + 0.13 * math.sin(t * 13)), -0.2, -0.5) end end -- waves beside the face, inside the picture
 local function spoonB(t) return V(2554.1, 3.3, 1.55) + V(0.15, -0.75, 0) * math.clamp((t - 1.75) / 1.1, 0, 1) end -- father's hand: stopped halfway to his mouth, then it sinks
 local litB = { { 1.4, 0 }, { 1.7, 0 }, { 1.78, 1 }, { 2.5, 1 }, { 2.62, 0 }, { 2.95, 0 }, { 3.02, 0.9 }, { 3.3, 0.9 }, { 3.4, 0 } } -- his phone goes dark and lights up
 
@@ -208,11 +209,11 @@ scene[25] = { look = "day", len = 3.5, sets = { "101_Phone", "101_Porch", "101_W
 	end }
 
 scene[26] = { look = "cosy", len = 2.2, lamp = 0.5, sets = BOTHB,
-	cam = { { 0, V(2900, 5, 15.4), V(2900, 2.9, 0), 40 }, { 2.2, V(2900, 4.9, 14.6), V(2900, 2.9, 0), 40, ease = "linear" } },
+	cam = { { 0, V(2900, 5, 15.2), V(2900, 2.9, 0), 40 }, { 2.2, V(2900, 4.9, 14.6), V(2900, 2.9, 0), 40, ease = "linear" } },
 	actors = {
-		{ who = "Nell", at = { 2898.25, 0, 0.3, 12 }, seat = 0, pose = OOPSB, face = "shy", look = { 20, 8 }, hold = { L = "PhoneN101" }, act = { { "wave", 0.55, 1.1, 1 }, { "wave", 1.62, 2.3, 1.3 } },
+		{ who = "Nell", at = { 2898.35, 0, 0.3, 12 }, seat = 0, pose = OOPSB, face = "shy", look = { 16, 6 }, hold = { L = "PhoneN101" }, reach = { { "L", -1, 9, eyeB(1, -0.72, -0.75, -1.1) }, { "R", 0.58, 0.95, waveB(1, 1), over = 0.2 }, { "R", 1.66, 9, waveB(1, 1), over = 0.2 } },
 			keys = { { 0.45, pose = HELLOB, face = "happy", dur = 0.3 }, { 1.1, pose = OOPSB, face = "shy", dur = 0.25 }, { 1.52, pose = HELLOB, face = "happy", dur = 0.28 } } },
-		{ who = "Tavi", at = { 2901.75, 0, 0.3, -12 }, seat = 0, pose = mirB(OOPSB), face = "shy", look = { -20, 8 }, hold = { R = "PhoneT101" }, act = { { "wave_left", 0.55, 1.1, 1 }, { "wave_left", 1.62, 2.3, 1.3 } },
+		{ who = "Tavi", at = { 2901.65, 0, 0.3, -12 }, seat = 0, pose = mirB(OOPSB), face = "shy", look = { -16, 6 }, hold = { R = "PhoneT101" }, reach = { { "R", -1, 9, eyeB(2, 0.72, -0.75, -1.1) }, { "L", 0.6, 0.97, waveB(2, -1), over = 0.2 }, { "L", 1.68, 9, waveB(2, -1), over = 0.2 } },
 			keys = { { 0.47, pose = mirB(HELLOB), face = "happy", dur = 0.3 }, { 1.12, pose = mirB(OOPSB), face = "shy", dur = 0.25 }, { 1.54, pose = mirB(HELLOB), face = "happy", dur = 0.28 } } },
 	},
 	fx = function(_, _, api)
