@@ -14,7 +14,7 @@
 --     Coin101, CalendarPage101 (number: CalendarPage101.Sheet.Front.Number.Text), Towel101 (hangs from the hand)
 -- STANDING props: the grip is the middle of the bottom, +Y is up, the front looks to -Z like a person. Put them down with
 --     prop:PivotTo(CFrame.new(x, floor, z) * CFrame.Angles(0, math.pi, 0)), which makes them face +Z. On a level hand: C0 = CFrame.new(0, 0, -0.52) * CFrame.Angles(-math.pi / 2, 0, 0)
---     Potato101 (1.25 tall with its leaves; the parts named Shades are its sunglasses), NoodleBowl101, PiggyBank101, Cushion101 (0.5 high),
+--     Potato101 (1.3 tall with its leaves, 0.85 wide; the parts named Shades are its sunglasses), NoodleBowl101, PiggyBank101, Cushion101 (0.5 high),
 --     PiggyBroken101 (pieces on the floor and Coin1 to Coin3, each a part with its own weld to move)
 -- WORN props
 --     Medal101: weld to UpperTorso, C0 = CFrame.new(0, 0.11 * n, -0.07 * n) for medal number n = 0, 1, 2 ... so that they pile up to the chin
@@ -118,23 +118,43 @@ do
 	local add, _, tri = prop("Potato101")
 	local U, BASE = 0.0055, 0.55 -- studs for one unit of the drawing, and how high its middle is
 	local function at(x, y, zz) return V(-x * U, BASE - y * U, zz) end -- the drawing's x runs to the viewer's right, and it looks to -Z
-	local skin, lumps = rgb(222, 168, 98), {}
-	for _, q in { { 2, -54, 54, 46, 46 }, { 5, -28, 60, 58, 52 }, { 2, 4, 68, 64, 57 }, { -2, 34, 74, 62, 60 }, { -4, 50, 68, 50, 56 }, { 8, 44, 65, 54, 58 } } do
-		table.insert(lumps, q)
-		add(V(q[3], q[4], q[5]) * 2 * U, CF(at(q[1], q[2], 0)), skin, "Body", Sphere)
+	local lumps, balls = {}, {} -- a row of balls that grow towards the bottom, melted into one smooth body
+	for i = 0, 11 do
+		local u = i / 11
+		local r, y = 53 + 21 * u ^ 0.8, -46 + 73 * u
+		local x = 6 - 8 * u + 5 * math.sin(u * 6)
+		table.insert(lumps, { x, y, r })
+		local b = Instance.new("Part")
+		b.Shape, b.Size, b.Position, b.Color, b.Anchored = Ball, V(r, r, r) * 2 * U, at(x, y, 0), rgb(224, 168, 100), true
+		b.Material, b.Parent = M.SmoothPlastic, workspace
+		balls[i + 1] = b
 	end
-	local function skinAt(x, y) -- how far the front of the body stands out at x, y
-		local best = 0
+	local body = balls[1]:UnionAsync({ table.unpack(balls, 2) })
+	for _, b in balls do b:Destroy() end
+	body.Name, body.Anchored, body.UsePartColor, body.Color, body.SmoothingAngle = "Body", false, true, rgb(224, 168, 100), 80
+	local joint = Instance.new("Weld")
+	joint.Part0, joint.Part1, joint.C0, joint.Parent = props.Potato101.Grip, body, body.CFrame, body
+	body.CanCollide, body.CanQuery, body.CanTouch, body.Massless, body.Parent = false, false, false, true, props.Potato101
+	local function skinAt(x, y) -- how far the front of the body stands out at x, y, and a CFrame lying on it there
+		local best, from = 0, lumps[1]
 		for _, q in lumps do
-			local r = 1 - ((x - q[1]) / q[3]) ^ 2 - ((y - q[2]) / q[4]) ^ 2
-			if r > 0 then best = math.max(best, q[5] * math.sqrt(r)) end
+			local r = q[3] ^ 2 - (x - q[1]) ^ 2 - (y - q[2]) ^ 2
+			if r > best ^ 2 then best, from = math.sqrt(r), q end
 		end
-		return -best * U
+		local p = at(x, y, -best * U)
+		return p.Z, CFrame.lookAt(p, p + p - at(from[1], from[2], 0))
 	end
 	for _, d in { { -46, 50, 9, 6 }, { 36, 70, 10, 6 }, { -14, 78, 7, 5 }, { 52, 36, 6, 5 }, { -62, 20, 5, 6 }, { 14, 54, 5, 4 }, { -34, -72, 6, 4 }, { 30, -78, 7, 5 } } do
-		for _, back in { 1, -1 } do add(V(d[3] * U, d[4] * U, 0.03), CF(at(d[1] * back, d[2], skinAt(d[1] * back, d[2]) * back)), rgb(160, 100, 56), "Spot", Sphere) end
+		for turn = 0, 1 do -- and the same behind
+			local _, cf = skinAt(d[1], d[2])
+			local flip = if turn == 1 then V(1, 1, -1) else V(1, 1, 1)
+			add(V(d[3] * U, d[4] * U, 0.016), CFrame.lookAt(cf.Position * flip, (cf.Position + cf.LookVector) * flip), rgb(164, 104, 58), "Spot", Sphere)
+		end
 	end
-	for _, x in { -46, 48 } do add(V(24 * U, 14 * U, 0.03), CF(at(x, 12, skinAt(x, 12) - 0.004)) * ang(0, x * -0.012, 0), rgb(240, 134, 92), "Blush", Sphere) end
+	for _, x in { -46, 50 } do
+		local _, cf = skinAt(x, 12)
+		add(V(25 * U, 15 * U, 0.02), cf, rgb(240, 140, 94), "Blush", Sphere)
+	end
 	local function line(x0, y0, cx, cy, x1, y1, thick, color, lift)
 		local pts = {}
 		for i = 0, 6 do

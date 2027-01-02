@@ -214,8 +214,7 @@ local function addPlate(head, name, depth)
 end
 
 -- Of o, only these change the drawing, and Nell and Tavi have none of them: eyeSize, eyeX, eyeY, plain, tired (half shut when others are open),
--- browThick, browY, mouthY, age (see wrinkles), blush (how much of it),
--- bare (no fringe over the forehead).
+-- browThick, browY, mouthY, age (see wrinkles), blush (how much of it).
 local function drawFaces(m, o)
 	for _, d in m.Head:GetChildren() do if d:IsA("Decal") or d:IsA("FaceControls") or d:IsA("SurfaceAppearance") then d:Destroy() end end
 	m.Head.TextureID = "" -- the plain head has a mouth printed on it
@@ -228,9 +227,6 @@ local function drawFaces(m, o)
 		g.Name, g.Face, g.Adornee, g.Enabled = name, Enum.NormalId.Front, plate, name == o.faces[1]
 		g.SizingMode, g.CanvasSize, g.LightInfluence, g.ZIndexBehavior = Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(PLATE * PX, PLATE * PX), 1, Enum.ZIndexBehavior.Global
 		local k, eyeY, browY, mouthY = o.eyeSize or 1, o.eyeY or 0, o.browY or 0, o.mouthY or 0
-		if o.bare then -- the plain head has two eyes pressed into its forehead; a fringe hides them, and otherwise this does
-			for _, s in { -1, 1 } do for i = 0, 3 do oval(g, s * 98, -239, 120 - i * 12, 230 - i * 22, o.skin, 0.6 - i * 0.2) end end
-		end
 		if o.age then wrinkles(g, o.age, k, eyeY, browY, mouthY, o.skin:Lerp(rgb(112, 52, 44), 0.42)) end
 		for _, s in { -1, 1 } do
 			if f[5] > 0 then soft(g, s * 268, 120, 190, 104, rgb(255, 104, 112), f[5] * 0.8 * (o.blush or 1)) end
@@ -362,19 +358,18 @@ CAST.Father101 = {
 	iris = rgb(150, 98, 52), browColor = rgb(112, 108, 112), browThick = 44, browY = 34,
 	eyeSize = 0.68, eyeX = -8, tired = true, plain = true, mouthY = 82, age = 2, blush = 0.5, bare = true,
 	faces = ELDER,
-	extra = function(m) fit(m, "Accessory (Father Jean", V3(0, -0.27, -0.04), V3(1.2, 1.25, 1.2)) end,
+	extra = function(m) fit(m, "Accessory (Father Jean", V3(0, -0.2, -0.13), V3(1.2, 1.25, 1.2)) end,
 }
 CAST.Mother101 = {
 	build = { 1.1, 0.86, 0.9 },
 	skin = rgb(238, 190, 154), torso = WHITEISH, arms = rgb(238, 190, 154), legs = rgb(238, 190, 154), shoes = rgb(150, 104, 72),
 	wear = { { 103925609081132, A.Hair }, { 93134151271890, A.Hat } },
-	layers = { { 12788750272, A.DressSkirt }, { 9097194640, A.Jacket } },
+	layers = { { 72171514575747, A.DressSkirt }, { 9097194640, A.Jacket } },
 	girl = true, iris = rgb(112, 132, 76), browColor = rgb(122, 112, 112), browThick = 15, browY = 22,
 	eyeSize = 0.8, eyeX = -4, mouthY = 24, age = 1, blush = 0.7, bare = true,
 	faces = ELDER,
 	extra = function(m)
 		tint(m, "Flower Cardigan", rgb(214, 232, 206))
-		tint(m, "Long Flowy", rgb(150, 190, 214))
 		hang(m, "Accessory (ChapeuPalha", m.UpperTorso, CF(0, 0.1, 0.66) * CFrame.Angles(math.rad(98), 0, 0), 1)
 	end,
 }
@@ -384,6 +379,7 @@ CAST.Teacher101 = {
 	layers = { { 12788744268, A.DressSkirt }, { 9130866293, A.Jacket } },
 	girl = true, iris = rgb(98, 82, 132), browColor = rgb(104, 72, 50), browThick = 15, browY = 16, eyeSize = 0.84, mouthY = 14, age = 1, blush = 0.7, bare = true,
 	faces = { "neutral", "smile", "happy", "shocked", "sweating", "stern", "proud" },
+	extra = function(m) fit(m, "Accessory (Meshes/glasses", V3(0, 0.05, -0.1), V3(0.9, 0.9, 0.9)) end,
 }
 -- Students, people at the bus stop, people who clap.
 local function extra(n, o)
@@ -400,9 +396,10 @@ extra(2, { -- woman, 30s, blonde bob, red turtleneck
 	wear = { { 16825388278, A.Hair } }, layers = { { 16202701868, A.Sweater } },
 })
 extra(3, { -- old man, white ring of hair, brown cardigan
-	skin = rgb(238, 196, 166), legs = rgb(96, 92, 100), shoes = rgb(70, 52, 46), iris = rgb(98, 124, 150), browColor = rgb(206, 202, 204), browThick = 36, browY = 34,
+	skin = rgb(238, 196, 166), legs = rgb(96, 92, 100), shoes = rgb(70, 52, 46), iris = rgb(98, 124, 150), browColor = rgb(164, 158, 160), browThick = 36, browY = 34,
 	eyeSize = 0.66, eyeX = -8, mouthY = 40, plain = true, tired = true, age = 2, build = { 0.95, 1, 1 },
-	wear = { { 7611004838, A.Hair } }, layers = { { 9127704513, A.Jacket } },
+	wear = { { 7611004838, A.Hair } }, layers = { { 9047336073, A.Jacket } },
+	extra = function(m) tint(m, "CreamC", rgb(206, 160, 116)) end,
 })
 extra(4, { -- young woman, long black braids, denim jacket
 	skin = rgb(166, 112, 78), legs = rgb(222, 166, 62), shoes = rgb(70, 48, 44), iris = rgb(120, 74, 44), browColor = rgb(30, 24, 26), girl = true,
@@ -413,10 +410,10 @@ extra(5, { -- man, 30s, short brown waves, green jumper
 	build = { 1.05, 1, 1 },
 	wear = { { 116251891347481, A.Hair } }, layers = { { 139777699969341, A.Sweater } },
 })
-extra(6, { -- woman, 60s, ash grey bob, blue cardigan, red skirt
+extra(6, { -- woman, 60s, ash grey bob, blue cardigan, long denim skirt
 	skin = rgb(240, 200, 176), legs = rgb(240, 200, 176), shoes = rgb(120, 40, 48), iris = rgb(110, 96, 150), browColor = rgb(132, 116, 112), girl = true,
 	eyeSize = 0.76, mouthY = 24, age = 1, build = { 0.94, 1.05, 1.05 },
-	wear = { { 83844137395450, A.Hair } }, layers = { { 12788731521, A.DressSkirt }, { 9097228887, A.Jacket } },
+	wear = { { 83844137395450, A.Hair } }, layers = { { 80240602853400, A.DressSkirt }, { 9097228887, A.Jacket } },
 })
 extra(7, { -- man, 40s, very short hair, glasses, argyle vest
 	skin = rgb(202, 148, 108), legs = rgb(72, 70, 84), shoes = rgb(48, 40, 44), iris = rgb(96, 70, 56), browColor = rgb(44, 32, 32), browThick = 26, plain = true, age = 1,
@@ -467,9 +464,12 @@ local function build(name, o)
 	m.Humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	m.Humanoid.EvaluateStateMachine = false
 	motors(m)
+	if o.bare then -- the plain head has two eyes pressed into its forehead; where no fringe hides them, a thin patch does
+		add(m.Head, V3(0.44, 0.32, 0.02), CF(0, 0.3, -0.577), o.skin, "Forehead").Material = m.Head.Material
+	end
 	if o.shoes then
 		waistband(m, o.legs)
-		for _, f in { m.LeftFoot, m.RightFoot } do add(f, f.Size + V3(0.05, 0.1, 0.16), CF(0, 0.05, -0.08), o.shoes, "Shoe") end
+		for _, f in { m.LeftFoot, m.RightFoot } do add(f, f.Size + V3(0.05, 0.1, 0.16), CF(0, 0.05, -0.055), o.shoes, "Shoe") end
 	end
 	drawFaces(m, o)
 	if o.extra then o.extra(m) end

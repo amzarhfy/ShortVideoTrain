@@ -155,7 +155,7 @@ function Moves.light(name, on)
 		if d:IsA("Light") then d.Enabled = on end
 		if d.Name == "Bulb" then
 			d.Material = if on then Enum.Material.Neon else Enum.Material.SmoothPlastic
-			d.Color = if on then Color3.fromRGB(216, 122, 62) else Color3.fromRGB(246, 232, 208)
+			d.Color = if on then Color3.fromRGB(186, 88, 40) else Color3.fromRGB(246, 232, 208)
 		end
 	end
 end
@@ -175,7 +175,7 @@ local function crossed(a, b, ta, tb) -- do two leaning books overlap? ta, tb = t
 	local qx, qy = gap + b.w - b.w * cb + b.h * sb, b.w * sb + b.h * cb -- top left corner of b, seen from the edge of a
 	if qx * ca - qy * sa < 0 and qx * sa + qy * ca < a.h then return true end
 	local px, py = a.h * sa - (gap + b.w - b.w * cb), a.h * ca - b.w * sb -- top right corner of a, seen from the left foot of b
-	return px * cb - py * sb > 0 and px * sb + py * cb < b.h and px * cb - py * sb < b.w
+	return px * cb - py * sb > 0 and px * sb + py * cb < b.h
 end
 local function free(s) return if s <= 0 then 0 else math.min(pi / 2, 0.06 * (math.exp(7.5 * s) - 1)) end
 local books
@@ -198,14 +198,20 @@ function Moves.books(t)
 		local b = books[i]
 		local turn = free(t - b.from)
 		if not after then
-			turn = math.min(turn, rad(64)) -- the last one comes to rest on the bookend
-		elseif crossed(b, after, turn, after.turn) then
-			local lo, hi = 0, turn
-			for _ = 1, 14 do
-				local mid = (lo + hi) / 2
-				if crossed(b, after, mid, after.turn) then hi = mid else lo = mid end
+			turn = math.min(turn, rad(50)) -- the last one comes to rest on the bookend
+		else
+			for step = 1, 90 do -- the first angle at which it would run into the next book
+				local hi = turn * step / 90
+				if crossed(b, after, hi, after.turn) then
+					local lo = turn * (step - 1) / 90
+					for _ = 1, 8 do
+						local mid = (lo + hi) / 2
+						if crossed(b, after, mid, after.turn) then hi = mid else lo = mid end
+					end
+					turn = lo
+					break
+				end
 			end
-			turn = lo
 		end
 		b.turn, after = turn, b
 		b.m:PivotTo(home[b.m] * CFrame.Angles(0, 0, -turn))
@@ -781,9 +787,9 @@ local function porch()
 		light(m, "PointLight", 15.2, -1.6, -24.6, { Color = rgb(255, 190, 118), Brightness = 0.45, Range = 11 })
 	end))
 	hide(section("DarkSea", function(m) -- stands in front of both homes, z 8.6
-		P(m, V(0.05, 22, 0.1), 0, 4, 8.6, rgb(24, 62, 112)).Name = "Water"
+		P(m, V(0.05, 22, 0.1), 0, 4, 8.6, rgb(40, 92, 146)).Name = "Water"
 		for s = -1, 1, 2 do for i = 0, 54 do
-			local p = blob(m, V(rnd(0.16, 0.3), 0.66, 0.1), 0, -6.8 + i * 0.4, 8.64, rgb(168, 196, 214), M.Neon)
+			local p = blob(m, V(rnd(0.16, 0.3), 0.66, 0.1), 0, -6.8 + i * 0.4, 8.64, rgb(92, 116, 138), M.Neon)
 			p.Name = "Foam"
 			p:SetAttribute("K", V(s, i * 0.5 + math.sin(i * 1.7) * 0.5, 0))
 		end end

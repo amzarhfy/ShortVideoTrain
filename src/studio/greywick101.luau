@@ -813,7 +813,7 @@ local function street(set)
 		swag(m, V(-10, 20.9, -20.9), V(-5.5, 20.6, -20.9), 0.4, 5, 0.26, LIT)
 		for _, s in { -1, 1 } do for i = 0, 2 do P(m, V(5.2, 0.34, 0.34), -10 + s * (2.5 - i * 0.28), 17, -12.75 + 0.06 * (i % 2), if i % 2 == 0 then rgb(255, 212, 124) else rgb(248, 196, 104), nil, 0, 0, 90, "Cylinder") end end
 		blob(m, V(1.5, 1.4, 1.5), -7.6, 19.9, -16.5, rgb(255, 176, 100), M.Neon)
-		light(m, -9.2, 18.6, -13.4, rgb(255, 176, 104), 13, 1.5)
+		light(m, -11.4, 18, -12.5, rgb(255, 176, 104), 13, 1.6)
 		local g = P(m, V(5, 5.2, 0.05), -10, 16.8, -12.1, rgb(226, 236, 250), nil, 0, 180, 0)
 		g.Name, g.Transparency, g.CastShadow = "Glass", 0.94, false
 		P(m, V(5, 0.14, 0.14), -10, 18.5, -12.3, CREAM)
