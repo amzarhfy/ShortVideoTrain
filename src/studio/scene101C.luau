@@ -114,7 +114,7 @@ scene[38] = { look = "cosy", len = 1.8, sets = { "101_NellRoom", "101_Wall", "10
 			day.Text, month.Text = tostring((12 + k * 5) % 30 + 1), months[math.min(#months, k + 1)]
 			day2.Text, month2.Text = day.Text, month.Text
 			for i = 1, 6 do
-				if t > 0.1 + i * 0.25 then hereC(api, n.Jar["Coins" .. i]) end
+				if t > 0.1 + i * 0.25 then hereC(api, n["Coins" .. i]) end
 				m.show("Coins" .. i, t > 0.2 + i * 0.25)
 			end
 			local hours = 21 + t * 5
