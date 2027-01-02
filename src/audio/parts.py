@@ -46,6 +46,8 @@ assert len(new) == len(order) and 61 < at <= LIMIT, f"{at:.1f}s"
 if part == "2":
     music = [(*m[:3], 59.5 - (shots[new[83] - 1]["start"] - shots[new[81] - 1]["start"]), m[4]) for m in music]
 span = lambda plan: [(new[a], new[b], *rest) for a, b, *rest in plan if a in new and b in new and new[a] <= new[b]]
+if part == "3":  # only a reminder here: the part's own ending must stay the loudest
+    mix.CUES = [(n, at_s, name, db - 5 * (n == 83)) for n, at_s, name, db in mix.CUES]
 mix.CUES = [(new[n], *rest) for n, *rest in mix.CUES if n in new]
 mix.MUSIC, mix.BEDS = span(mix.MUSIC + music), span(mix.BEDS + beds)
 print(f"part {part}: {len(shots)} shots, {at:.2f}s")
