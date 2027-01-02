@@ -24,7 +24,7 @@ def slow(jobs):
     return min(SLOW, 28 / (jobs[-1]["stop"] - jobs[0]["start"])) if jobs else SLOW
 
 
-LOCAL = {"Stage": "stage.luau", "Scene": "scene.luau" if EPISODE == "004" else f"scene{EPISODE}.luau", "Face": "face.luau"}
+LOCAL = {"Stage": "stage101.luau" if EPISODE == "101" else "stage.luau", "Scene": "scene.luau" if EPISODE == "004" else f"scene{EPISODE}.luau", "Face": "face.luau"}
 DIRECTOR = """
 local RS, run = game:GetService("ReplicatedStorage"), game:GetService("RunService")
 pcall(function() game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All, false) end)
@@ -142,6 +142,7 @@ return game:GetService("HttpService"):JSONEncode({ e.X, e.Y, e.Z, l.X, l.Y, l.Z 
 """
 AFTER = """for _, n in {"Actors", "Sets"} do local f = workspace:FindFirstChild(n) if f then f:Destroy() end end
 for _, a in workspace.Terrain:GetChildren() do if a:IsA("Attachment") and a.Name == "Hold" then a:Destroy() end end
+if workspace.CurrentCamera:FindFirstChild("Tone") then workspace.CurrentCamera.Tone:Destroy() end
 workspace.CurrentCamera.FieldOfView = 70"""
 
 
