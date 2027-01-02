@@ -918,7 +918,7 @@ function SCREENS.call(P, o)
 	local names = {}
 	for _, q in faces do names[q[2]] = true end
 	placeOf(who, o.place)(P, W, H, o.day)
-	local show, holder = person(P, who, W / 2, 850, 450, V2(W, H), names, not o.day)
+	local show, holder = person(P, who, W / 2, 910, 480, V2(W, H), names, not o.day)
 	P.fade(W / 2, 110, W, 220, rgb(20, 20, 50), rgb(20, 20, 50)).UIGradient.Transparency = NumberSequence.new(0.45, 1)
 	P.fade(W / 2, H - 190, W, 380, rgb(20, 20, 50), rgb(20, 20, 50)).UIGradient.Transparency = NumberSequence.new(1, 0.35)
 	P.text(who:match("^Nell") and "Nell" or who:match("^Tavi") and "Tavi" or who, W / 2, 150, 700, 100, 84, WHITE, TITLE)

@@ -16,6 +16,7 @@ local ONLY = nil -- "set" or "fx" rebuilds only that half
 --   Nell       x -5.1               x -3.1
 --   potato     x -2.55 (on y 1.5)   x -0.55
 --   Tavi       x +4.3               x +2.3
+--   The potato's face: turned to +Z the camera behind them sees it in the last shot; turned to -Z it watches the fireworks.
 --   From behind Nell is on the left of the picture; from the front (camera at -Z) she is on the right.
 --
 -- ============ THE EFFECTS, FX101 ============
@@ -33,12 +34,16 @@ local ONLY = nil -- "set" or "fx" rebuilds only that half
 --     again = seconds (at least rise + life): start again and again; `at` and the colours may then be functions of the round number }
 -- finale { } made for this set: nine fireworks that fill the sky for ever, at any t. Options: eye = the camera, seam = x where the roof ends
 --     (3700 joined, 3698 apart), front = true puts them behind the two people (camera at -Z), power = of the light on them (1) }
+--     The mirror is drawn for one camera place: a slow push of a few studs is fine, a big move is not.
 -- stars { from, to = two corners of a box, count (90), size (1), power (1) } twinkling, on top of the look's own stars.
 -- sea { y, z0, z1, x0, x1, count (110), power (0.5), color, eyeZ = z of the camera (30) } glints that come and go on the water.
 -- rain { at = middle of the box, size = Vector3, count (260), speed (34), wind (Vector3, sideways drift for each stud it falls), strength (0.55),
---     long (1.5), color }. Keep the box about 4 studs away from the camera.
+--     long (1.5), color }. Keep the box about 4 studs away from the camera. For the whole of 101_Street, camera at z 12 to 14:
+--     at = Vector3.new(2100, 11, -14), size = Vector3.new(34, 22, 44), count = 420.
 -- ripples { spots = { { centre, radius, squash in z (1) }, ... }, count (16), size (0.7) } rings on puddles; the centre is the water's surface.
+--     In 101_Street: centre = the position of a part Puddle1 to Puddle8 plus 0.04 up, squash 0.6, count 40.
 -- splash { at = puddle at the wheel, to = feet of the person, when, width (5), high (5), reach (0.5 s until it hits), count (130) } over in 1.5 s.
+--     In 101_Street for somebody at (2105, 0.3, -1): at = Vector3.new(2102.4, 0.1, -1).
 -- steam { at f(t), on f(t) 0 to 1 (1), height (2), width (0.5), strength (0.5), count (9) }
 -- puff { at, when, size (1.5), life (0.9), color } dust
 -- notes, hearts { at f(t), when, every (0.4, 0.7), total = how many in all (no end), size (0.55, 0.4), height (2.2), width (1), life (1.8) }
@@ -606,8 +611,8 @@ function FX.finale(folder, o)
 	local GOLD, ROSE, BLUE, VIOLET, MINT, CORAL = rgb(255, 128, 24), rgb(255, 44, 110), rgb(56, 110, 255), rgb(150, 60, 255), rgb(30, 210, 170), rgb(255, 74, 44)
 	local turn = { GOLD, ROSE, BLUE, GOLD, VIOLET, MINT, GOLD, CORAL }
 	local slots = { -- x, y, how far away, size, style, seconds into the round
-		{ -10, 36, 78, 20, nil, -0.5 }, { 14, 31, 88, 14, nil, 0.3 }, { -18, 61, 96, 16, nil, 2.2 }, { 12, 58, 96, 23, "willow", -1.3 },
-		{ -19, 23, 92, 11, nil, 1.5 }, { 19, 45, 92, 15, nil, 2.9 }, { -5, 55, 100, 21, "willow", 0.9 }, { 4, 24, 90, 12, nil, 1.9 }, { 1, 43, 104, 15, nil, 3.1 } }
+		{ -10, 36, 78, 20, nil, -0.5 }, { 14, 31, 88, 14, nil, 0.3 }, { -18, 61, 96, 16, nil, 1.25 }, { 12, 58, 96, 23, "willow", -1.3 },
+		{ -19, 23, 92, 11, nil, 1.7 }, { 19, 45, 92, 16, nil, 2.35 }, { -5, 55, 100, 21, "willow", 0.9 }, { 4, 24, 90, 13, nil, 2.05 }, { 1, 43, 104, 15, nil, 3.1 } }
 	local steps = {}
 	for i, k in slots do
 		steps[i] = FX.firework(folder, {

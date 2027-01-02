@@ -1,5 +1,69 @@
 -- Builds episode 101's sets on Nell's side in ServerStorage.Sets: 101_Street, 101_NellRoom, 101_Wall, 101_NellRoof.
---@LIST@
+--
+-- LIST OF EVERYTHING THAT MOVES, HIDES OR LIGHTS UP (world coordinates; turn 0 faces +Z)
+-- Every named piece is a Model. Its attribute `Here` is its pivot as it should stand, and one rule works for all of them:
+--   show   p:PivotTo(p:GetAttribute("Here"))          hide   p:PivotTo(p:GetAttribute("Here") - Vector3.new(0, 200, 0))
+--   move   p:PivotTo(p:GetAttribute("Here") + offset)  turn   p:PivotTo(p:GetAttribute("Here") * CFrame.Angles(...))
+-- "hidden" below means: it starts 200 studs under the set. Never set Transparency; some pieces are half clear.
+-- Lights off: in the piece, Light.Enabled = false, and its Neon parts to SmoothPlastic. Nothing else gives light in the room.
+--
+-- 101_Street  (x 2087 to 2113, road x 2097 to 2104, pavement and road both y = 0; looks: rain by day, starry or cosy for New Year)
+--   Umbrellas      24 people in raincoats under umbrellas, Models U1 to U24, pivot at the feet. Hide the whole Model for every other shot.
+--                  Made to be seen from above or from far; their faces are only two dots. Walk them with PivotTo(Here + ...).
+--   NellWindow     her lit window, glass at (2090, 16.8, -12.1), facing +Z. Floor behind it y 12.6: she stands at (2090.3, 12.6, -13.7) turn 15.
+--                  Part Glass is the pane, 5 x 5.2. It does not open.
+--   PotatoReflection  hidden. The potato in sunglasses, mirrored faintly in that glass, at (2091.6, 16.4, -12).
+--   Bus            Here (2100.4, 0, -80), front to +Z, waiting beyond the arch where you see it small. 5.2 wide, 10.4 high, 10.6 long.
+--                  Drive: PivotTo(CFrame.new(2100.4, 0, z)); free lane from z -80 to +26; its side passes 1.5 from someone at the stop.
+--                  Passenger: sits at the bus pivot * CFrame.new(0.4, 0.9, -0.4), facing forward; legs are inside the floor and do not show.
+--   LampPost       (2096, 0, -2), 9.4 high, post 0.42 thick, two flower baskets at y 6.5. Shake it with small turns round its foot.
+--   NewYear        hidden. Bunting, string lights, paper lanterns, banner HAPPY NEW YEAR, lights. One Model.
+--   Puddles        parts Puddle1 to Puddle8; centres x, z: 2101.2, 1.4 | 2093.8, 2.4 | 2106.6, 2 | 2098.8, -9 | 2102.2, -19 | 2093.6, -24 | 2100.2, -33 | 2099.4, 9
+--   Not moving: BusStop (sign GREYWICK at (2104.1, 9.8, -3.1), bench seat 1.5 high at x 2106.4 to 2111, z -5.5, facing +Z), Lamps, Houses, Ground
+--                  (the street stands upside down under the half clear road: that is the wet reflection. It does not mirror people.)
+--
+-- 101_NellRoom  (x 2886 to 2899.7, back wall z -7, open at z 6; ridge 13 high at x 2896. Looks: cosy at night, rain by day)
+--   Bed: mattress x 2888 to 2894.8, z -6.9 to -2.7, top y 1.73, head end at the right (x 2894.9). Free floor x 2894.6 to 2899.7, z -5 to 5,
+--        and the rug in front of the bed, centre (2893.1, 0, 0.9), 6.4 wide.
+--   Pillow         (2893.65, 1.73, -4.8), 1.7 x 2.7 x 0.62. Blanket (2890.4, 1.73, -4.8) flat patchwork. 
+--   BlanketOver    hidden. The lump, middle (2892.4, 1.7, -4.6). Hide Blanket when it shows. Sitting at z -4.7 she is covered; at z -3.5 her face looks out.
+--   Lamp           (2895.75, 1.9, -6.15), part Bulb and a light. FairyLights, PaperLantern (hangs at (2895, 9, 2.2)): the other two light sources.
+--   SkyNight, SkyDay (hidden)  behind the window; show one. In Panel.Gui the frame Moon or Sun can travel: .Position = UDim2.fromOffset(x, y),
+--                  x 30 to 450 (right to left is 450 to 30), y 60 to 200.
+--   Rain           Rain.Glass.Gui has 54 frames Drop. At time t: d.Position = UDim2.fromScale(d:GetAttribute("X"), (d:GetAttribute("Y") + t * d:GetAttribute("Speed")) % 1.3 - 0.15)
+--   Clock          centre (2898.25, 9.6), Models HourHand and MinuteHand inside it. Here is twelve o'clock:
+--                  PivotTo(Here * CFrame.Angles(0, 0, -math.rad(degrees))). It starts at nine.
+--   Calendar       (2897.65, 5.5, -6.9). Text of Page.Gui.Month and Page.Gui.Day.
+--   Jar            (2898.85, 3.28, -6.1), open to coins from above at y 4.7. Coins1 to Coins6, hidden: show them one after another, they add up.
+--   LowTable       hidden. (2897.3, 0, 1.5), 2.8 x 1.7, top y 1.78. She sits behind it at z -0.6 with her legs under it.
+--
+-- 101_Wall  (shared wall, x 2899.7 to 2900.3, z -7.3 to 5, y 0 to 11): parts NellSide and TaviSide, pictures and rails are their children.
+--   Leave the set out of a shot, or hide the whole Model, when the wall turns into sea.
+--
+-- 101_NellRoof  (floor y 0, x 2292 to 2308, z -6.5 to 9; looks: starry)
+--   RoofDoor       pivot is the hinge (2302.8, 0, 4.5). Here is closed. Opens outward to -Z: PivotTo(Here * CFrame.Angles(0, math.rad(0 to 110), 0)).
+--   Lantern        on the crate (2304.1, 1.3, -2.8), with a light. StringLights: bulbs on wires, with two lights.
+--   Not moving: Bench (seat 1.5 high, x 2296.8 to 2303.2, z -3.8 to -2.2, facing -Z), Hut, Things (chimneys, tank, washing, cat), Town.
+--                  The wall at the front is 1.7 high at z -7.3. Open sky above everything for the fireworks; best place (2300, 24 to 40, -90).
+--
+-- SHOTS: camera = look-at = fov, then the person (feet x, y, z, turn). Sitting: feet given for the unbent body, so the seat meets the legs.
+--    1  start 2100,24,8 = 2099,4,-8 = 50 (crowd from above), past 2097,20,4, end 2095,17.5,-3 = 2090.6,16.9,-13 = 40; stands 2089.7, 12.6, -13.9, turn 15; PotatoReflection shown at the end
+--    2  2104.9,4.8,12 = 2104.9,5.8,-3 = 46; stands 2106.5, 0, -3.2, turn -10; Bus drives from z -40 to +30 and passes at the left, close to the camera
+--    3  2893,5,14 = 2893,4.8,0 = 45; runs in from 2898.5, 0, 3, jumps on the bed at 2892, 1.73, -4.8
+--    9  2892.8,4.4,5.5 = 2892.8,4.3,-4 = 46; sits on the edge of the bed 2892.6, -0.1, -3.4, turn 5.    10 the same; dives to the right, head to the Pillow
+--   13  2893.4,3.6,0.6 = 2893.4,4.7,-6 = 50 (pillow below, window above); the phone lies at 2893.6, 2.4, -4.8; swap SkyDay and SkyNight
+--   14  bus: 2104.8,5.4,6.2 = 2100.4,5.1,2 = 42 with Bus at z 2 (she sits 2100.8, 0.9, 1.6); rain: 2102.6,5,13 = 2102.8,6,-4 = 50, she walks at 2101.5, 0, 3;
+--       lamp post: 2098.8,4.9,5 = 2096.3,5,-2.8 = 44, she comes from behind it towards the camera along x 2096.1 and stops at z -2.9
+--   16  2892.6,4.6,7.5 = 2892.6,4,-4 = 45; sits 2892.4, -0.1, -3.5 (face looks out) or z -4.7 (hidden); BlanketOver shown, Blanket hidden
+--   19, 26, 27, 33, 38, 39, 40, 41  both homes: 2900,5,26 = 2900,5,0 = 45; she sits on the floor 2897.3, -1.5, -0.4, turn 10 (39: z -0.9, LowTable shown; 41: stands 2896.8, 0, 0.5)
+--       39 and 40 closer: 2897.2,3.9,10 = 2897.2,4,0 = 45
+--   20  2895.4,3.6,6.5 = 2897,2.8,-0.8 = 45; 36 the same with fov 36; sits as in 19
+--   21, 22  2893.4,3.2,8.5 = 2893.2,2.9,-1 = 45; falls from the bed edge to the rug, sits 2893.3, -1.5, -0.4, turn 10
+--   23  2102.6,5,13 = 2102.8,6,-4 = 50; dances on the road round 2101.5, 0, 3; people at the stop 2106.5 to 2110, 0, -3.2
+--   45  2100.4,4.6,12 = 2100.4,6.4,-4 = 50, going backwards before her; she runs along x 2100.4 from z -12 to +4, turn 0; NewYear shown, Umbrellas hidden
+--   46  2303.6,4.6,-5 = 2304.6,4.4,5 = 50; she comes out of the door from 2304.7, 0, 6 to z 1, turn 180. The town: 2300,6,8 = 2300,6,-20 = 55
+--   51  2299.6,4,-9.6 = 2299.7,4.6,-3 = 45; sits on the bench 2299.6, -0.2, -2.9, turn 180 (the camera floats outside the wall). From behind: as the town in 46
+-- Drawn surfaces (window sky, signs) come up blank for the first half second after a set enters the world: wait before filming.
 local ONLY = nil -- { ["101_NellRoom"] = true } builds only those sets
 
 local M, rgb, rad = Enum.Material, Color3.fromRGB, math.rad
@@ -228,7 +292,7 @@ local function quilt(par, x0, x1, z0, z1, y, drape) -- patchwork lying on the be
 end
 
 local function skyPanel(par, night) -- what the window shows: 8 x 8 studs, drawn
-	local p = P(par, V(8, 8, 0.1), -6.4, 6.4, -8.9, if night then rgb(40, 50, 100) else rgb(170, 190, 214), nil, 0, 180, 0)
+	local p = P(par, V(8, 8, 0.1), -6.4, 6.4, -8.9, if night then rgb(44, 54, 118) else rgb(150, 172, 200), M.Neon, 0, 180, 0)
 	p.Name, p.CastShadow = "Panel", false
 	local g = gui(p, "Front", 60, 0)
 	local sky = box(g, 240, 240, 480, 480, WHITE)
@@ -820,8 +884,8 @@ local function street(set)
 		P(m, V(5, 0.14, 0.14), -10, 18.5, -12.3, CREAM)
 		P(m, V(0.14, 0.9, 0.14), -10, 19, -12.3, CREAM)
 	end)
-	named(set, "PotatoReflection", -8.7, 17, -12.02, function(m) -- what her phone shows, mirrored faintly in the glass
-		local p = P(m, V(1.5, 1.9, 0.02), -8.7, 17, -12.02, WHITE, nil, 0, 180, 0)
+	named(set, "PotatoReflection", -8.4, 16.4, -12.02, function(m) -- what her phone shows, mirrored faintly in the glass
+		local p = P(m, V(1.5, 1.9, 0.02), -8.4, 16.4, -12.02, WHITE, nil, 0, 180, 0)
 		p.Transparency, p.CastShadow = 1, false
 		local g = gui(p, "Front", 100, 0)
 		box(g, 75, 98, 104, 142, rgb(222, 176, 112), true, 0.35)
